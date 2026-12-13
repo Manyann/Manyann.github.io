@@ -27,11 +27,6 @@ public goToPage(url:string){
 private buildCardList():Array<Card>{
   const list : Array<Card> = [
     {
-      image:"assets/img/card/teleportation.PNG",
-      titre:"Téléportation",
-      url:"teleportation"
-    },
-    {
       image:"assets/img/card/ingame/shop.jpg",
       titre:"Shop",
       url:"shop"

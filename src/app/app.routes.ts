@@ -67,4 +67,7 @@ export const routes: Routes = [
     component: CompetencesComponent,
     title: 'Compétences',
   },
+  // URL inconnue (lien cassé, ancienne adresse) : retour à l'accueil
+  // au lieu d'une erreur « Cannot match any routes » et d'une page vide.
+  { path: '**', redirectTo: '' },
 ];
