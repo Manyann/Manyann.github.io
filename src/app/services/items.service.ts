@@ -6,6 +6,7 @@ import {
   Firestore,
   getDocs,
   query,
+  QueryDocumentSnapshot,
   setDoc,
   where,
 } from '@angular/fire/firestore';
@@ -70,16 +71,16 @@ export class ItemsService {
 
     if (links.length === 0) return { hero_nom: hero, armures: [] };
 
-    // Charge toutes les armes via cache, puis map en mémoire
-    const allArmes = await this.getAllArmes();
-    const armesByCode = new Map(allArmes.map((a) => [a['code'], a]));
+    // Charge toutes les armures via cache, puis map en mémoire
+    const allArmures = await this.getAllArmures();
+    const armuresByCode = new Map(allArmures.map((a) => [a['code'], a]));
 
     const result: HeroArmures = { hero_nom: hero, armures: [] };
     for (const l of links) {
-      const arme = armesByCode.get(l['armure_code']);
+      const armure = armuresByCode.get(l['armure_code']);
       result.armures.push({
         code: l['armure_code'],
-        libelle: arme?.['libelle'] ?? '(inconnu)',
+        libelle: armure?.['libelle'] ?? '(inconnu)',
         equipe: !!l['equipe'],
       });
     }
@@ -173,17 +174,8 @@ export class ItemsService {
       ),
     );
 
-    let firstDealedWith: boolean = false;
-
-    armesHero.forEach(async (document) => {
-      const docId = document.id; // Get document ID
-      const docData = document.data(); // Get document data
-      docData['equipe'] = false;
-
-      if (!firstDealedWith) {
-        firstDealedWith = true;
-        await setDoc(doc(this.firestore, 'heros_armes', docId), docData);
-      }
+    await this.updateFirst(armesHero.docs, 'heros_armes', {
+      equipe: false,
     });
   }
 
@@ -198,17 +190,8 @@ export class ItemsService {
       ),
     );
 
-    let firstDealedWith: boolean = false;
-
-    armesHero.forEach(async (document) => {
-      const docId = document.id; // Get document ID
-      const docData = document.data(); // Get document data
-      docData['equipe'] = true;
-
-      if (!firstDealedWith) {
-        firstDealedWith = true;
-        await setDoc(doc(this.firestore, 'heros_armures', docId), docData);
-      }
+    await this.updateFirst(armesHero.docs, 'heros_armures', {
+      equipe: true,
     });
   }
 
@@ -223,17 +206,8 @@ export class ItemsService {
       ),
     );
 
-    let firstDealedWith: boolean = false;
-
-    armesHero.forEach(async (document) => {
-      const docId = document.id; // Get document ID
-      const docData = document.data(); // Get document data
-      docData['equipe'] = false;
-
-      if (!firstDealedWith) {
-        firstDealedWith = true;
-        await setDoc(doc(this.firestore, 'heros_armures', docId), docData);
-      }
+    await this.updateFirst(armesHero.docs, 'heros_armures', {
+      equipe: false,
     });
   }
 
@@ -265,17 +239,8 @@ export class ItemsService {
       ),
     );
 
-    let firstDealedWith: boolean = false;
-
-    armesHero.forEach(async (document) => {
-      const docId = document.id; // Get document ID
-      const docData = document.data(); // Get document data
-      docData['supprime'] = true;
-
-      if (!firstDealedWith) {
-        firstDealedWith = true;
-        await setDoc(doc(this.firestore, 'heros_armes', docId), docData);
-      }
+    await this.updateFirst(armesHero.docs, 'heros_armes', {
+      supprime: true,
     });
   }
 
@@ -289,17 +254,26 @@ export class ItemsService {
       ),
     );
 
-    let firstDealedWith: boolean = false;
+    await this.updateFirst(armesHero.docs, 'heros_armures', {
+      supprime: true,
+    });
+  }
 
-    armesHero.forEach(async (document) => {
-      const docId = document.id; // Get document ID
-      const docData = document.data(); // Get document data
-      docData['supprime'] = true;
-
-      if (!firstDealedWith) {
-        firstDealedWith = true;
-        await setDoc(doc(this.firestore, 'heros_armures', docId), docData);
-      }
+  /**
+   * Met à jour le premier document trouvé et attend la fin de l'écriture,
+   * pour que l'appelant puisse recharger l'équipement juste après.
+   * (Avant : forEach(async) => la promesse se résolvait avant l'écriture.)
+   */
+  private async updateFirst(
+    docs: QueryDocumentSnapshot<DocumentData>[],
+    collectionName: string,
+    patch: DocumentData,
+  ): Promise<void> {
+    const first = docs[0];
+    if (!first) return;
+    await setDoc(doc(this.firestore, collectionName, first.id), {
+      ...first.data(),
+      ...patch,
     });
   }
 

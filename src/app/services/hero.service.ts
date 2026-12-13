@@ -582,7 +582,25 @@ export class HerosService {
         query(collection(this.firestore, 'heros'), where('nom', '==', nom)),
       )
     ).docs.map((entries) => entries.data())[0];
+    if (!currentHero) return [];
     let joueur = currentHero['code_joueur'];
+
+    // Synchronise le cache local, sinon la fiche affiche l'ancien or / km
+    // jusqu'à l'expiration du cache.
+    this.storage.updatePropertyInStorage<DocumentData, number>(
+      StorageKeys.HEROS,
+      'nom',
+      nom,
+      'or',
+      currentHero['or'] ?? 0,
+    );
+    this.storage.updatePropertyInStorage<DocumentData, number>(
+      StorageKeys.HEROS,
+      'nom',
+      nom,
+      'km',
+      currentHero['km'] ?? 0,
+    );
 
     let trophes = [];
     if (currentHero['or'] >= 5000) {

@@ -274,17 +274,22 @@ export class GestionComponent {
     });
   }
 
-  validerStuff() {
+  async validerStuff() {
     this.sidebarStuffVisible = false;
-    this.addArmes.forEach((arme: any) => {
-      this.armesService.addToHero(this.addhero, arme['code'], false);
-    });
-    this.addArmures.forEach((armure: any) => {
-      this.armesService.addArmureToHero(this.addhero, armure['code'], false);
-    });
+    const hero = this.addhero;
+    // On attend toutes les écritures avant de recharger, sinon les objets
+    // ajoutés n'apparaissent qu'au clic suivant.
+    await Promise.all([
+      ...this.addArmes.map((arme: any) =>
+        this.armesService.addToHero(hero, arme['code'], false),
+      ),
+      ...this.addArmures.map((armure: any) =>
+        this.armesService.addArmureToHero(hero, armure['code'], false),
+      ),
+    ]);
     this.addArmes = [];
     this.addArmures = [];
-    this.handleSelect(this.addhero);
+    this.handleSelect(hero);
   }
 
   addBonPoint(hero: string) {
@@ -302,7 +307,7 @@ export class GestionComponent {
   }
 
   addMort(hero: string) {
-    this.herosService.addMort(hero).then(() => this.handleSelect(this.addhero));
+    this.herosService.addMort(hero).then(() => this.handleSelect(hero));
   }
 
   levelUp(hero: string) {
@@ -319,18 +324,25 @@ export class GestionComponent {
     });
   }
 
-  validerStats() {
+  async validerStats() {
     this.sidebarStatsVisible = false;
-    this.addStatsHero.forEach((element) => {
-      this.herosService
-        .updateStats(element['nom'], this.addKmParcourus, this.addOrs)
-        .then((trophes) => this.handleTrophes(trophes));
-    });
+    const km = this.addKmParcourus;
+    const ors = this.addOrs;
+    const heros = this.addStatsHero;
 
     this.addStatsHero = [];
     this.addKmParcourus = 0;
     this.addOrs = 0;
-    this.handleSelect(this.addhero);
+
+    const resultats = await Promise.all(
+      heros.map((element) =>
+        this.herosService.updateStats(element['nom'], km, ors),
+      ),
+    );
+    resultats.forEach((trophes) => this.handleTrophes(trophes));
+    if (this.addhero) {
+      this.handleSelect(this.addhero);
+    }
   }
 
   handleTrophes(trophes: string[]) {
