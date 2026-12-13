@@ -78,15 +78,31 @@ export class LootboxComponent implements OnInit, OnDestroy {
   rouletteOffset = 0;
   wonItem: LootItem | null = null;
 
+  /** Minuteur de fin de roulette, annulé si on ferme ou quitte la page */
+  private resultTimer: ReturnType<typeof setTimeout> | null = null;
+  private particles: HTMLElement[] = [];
+
   constructor(private lootService: LootService) {}
 
   ngOnInit(): void {
     this.lootService.interpolateWeights(2);
   }
 
-  ngOnDestroy(): void {}
+  ngOnDestroy(): void {
+    this.clearResultTimer();
+    this.particles.forEach((p) => p.remove());
+    this.particles = [];
+  }
+
+  private clearResultTimer(): void {
+    if (this.resultTimer !== null) {
+      clearTimeout(this.resultTimer);
+      this.resultTimer = null;
+    }
+  }
 
   private resetModalState(): void {
+    this.clearResultTimer();
     this.isLoading = false;
     this.showRoulette = false;
     this.showResult = false;
@@ -139,7 +155,8 @@ export class LootboxComponent implements OnInit, OnDestroy {
       this.rouletteOffset = selectorCenter - winningItemCenter;
     });
 
-    setTimeout(() => {
+    this.resultTimer = setTimeout(() => {
+      this.resultTimer = null;
       this.showResult = true;
       this.isOpening = false;
       this.isLoading = false;
@@ -206,11 +223,11 @@ export class LootboxComponent implements OnInit, OnDestroy {
       `;
 
       document.body.appendChild(particle);
+      this.particles.push(particle);
 
       setTimeout(() => {
-        if (particle.parentNode) {
-          particle.parentNode.removeChild(particle);
-        }
+        particle.remove();
+        this.particles = this.particles.filter((p) => p !== particle);
       }, 2000);
     }
   }
