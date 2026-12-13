@@ -59,6 +59,8 @@ export class CombatComponent {
   mobsCollapsed: boolean = false;
   heroDegats: Record<string, number> = {};
   heroSoins: Record<string, number> = {};
+  /** Compteur pour donner un index unique à chaque mob du combat */
+  private nextMobIndex = 0;
 
   currentDegats: { degats: number; type: string } | undefined;
 
@@ -216,10 +218,14 @@ export class CombatComponent {
     };
 
     if (hero !== 'autre') {
+      const degats = this.addDegats;
+      const tour = this.getFakeTour(hero);
       this.herosService
-        .updateDegatsDealt(hero, this.addDegats, this.getFakeTour(hero))
+        .updateDegatsDealt(hero, degats, tour)
         .then((trophes) => {
-          this.toaster.info(`${this.addDegats} ajouté(s)`);
+          // Cumul du combat : sert au tour estimé et aux trophées de fin
+          this.heroDegats[hero] = (this.heroDegats[hero] ?? 0) + degats;
+          this.toaster.info(`${degats} ajouté(s)`);
           this.handleTrophes(trophes);
           this.addDegats = 0;
         });
@@ -334,13 +340,14 @@ export class CombatComponent {
   }
 
   updateSoins(hero: string) {
-    this.herosService
-      .updateSoins(hero, this.addSoins, this.getFakeTour(hero))
-      .then((trophes) => {
-        this.toaster.info(`${this.addSoins} ajouté(s)`);
-        this.handleTrophes(trophes);
-        this.addSoins = 0;
-      });
+    const soins = this.addSoins;
+    const tour = this.getFakeTour(hero);
+    this.herosService.updateSoins(hero, soins, tour).then((trophes) => {
+      this.heroSoins[hero] = (this.heroSoins[hero] ?? 0) + soins;
+      this.toaster.info(`${soins} ajouté(s)`);
+      this.handleTrophes(trophes);
+      this.addSoins = 0;
+    });
   }
 
   private getFakeTour(hero: string) {
@@ -361,13 +368,16 @@ export class CombatComponent {
 
   generateMob() {
     let mobCode = this.addMob?.code ?? '';
+    let mob =
+      this.mobsToSearch.find((x) => x.code == mobCode) ?? this.mobsToSearch[0];
+    if (!mob) {
+      this.toaster.warning('Aucun ennemi disponible');
+      return;
+    }
     for (let i = 0; i < this.addMobNumber; i++) {
       this.totalMobs++;
-      let mob =
-        this.mobsToSearch.find((x) => x.code == mobCode) ??
-        this.mobsToSearch[0];
       this.mobs.push({
-        index: this.mobs.length,
+        index: this.nextMobIndex++,
         armure: mob.armure,
         armureMagique: mob.armureMagique,
         attaque: mob.attaque,
@@ -388,12 +398,13 @@ export class CombatComponent {
   }
 
   generateCustomMob() {
+    const index = this.nextMobIndex++;
     this.mobs.push({
-      index: this.mobs.length,
+      index: index,
       armure: 0,
       armureMagique: 0,
       attaque: 0,
-      code: '*-' + this.mobs.length,
+      code: '*-' + index,
       degats: 'dégâts',
       experience: 0,
       informations: 'infos',

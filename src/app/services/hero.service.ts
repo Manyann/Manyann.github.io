@@ -335,16 +335,23 @@ export class HerosService {
         .filter(([k]) => k !== key)
         .reduce((sum, [, v]) => sum + v, 0);
 
-      if (value > 3 * otherTotal) {
+      if (value > 0 && value > 3 * otherTotal) {
         hyperCarry = key;
       }
     }
 
-    let trophes = [];
+    let trophes: string[] = [];
+
+    // Combat sans aucun dégât saisi : pas de trophée (sinon tout le monde
+    // gagnait « Sur un pied d'égalité » et « Spectateur »).
+    if (degats.length === 0 || moyenne === 0) {
+      return trophes;
+    }
 
     for (const hero of Object.keys(heroDegats)) {
       if (
         tousSimilaires ||
+        hyperCarry == hero ||
         (herosAvecDegats.includes(hero) && herosAvecDegats.length === 1) ||
         herosAvecZeroDegats.includes(hero)
       ) {
