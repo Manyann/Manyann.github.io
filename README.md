@@ -1,27 +1,49 @@
 # Nhbk
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.8.
+Outil de jeu de rôle médiéval fantastique inspiré de Naheulbeuk : documentation,
+boutique, création de personnage, gestion de session pour le MJ, combat, butin et
+statistiques.
 
-## Development server
+Application Angular 17 (composants standalone) + PrimeNG 16, données dans Firebase
+Firestore, publiée sur GitHub Pages depuis le dossier `docs/`.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Installation
 
-## Code scaffolding
+```bash
+npm ci
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Le fichier `.npmrc` active `legacy-peer-deps` : PrimeNG 16 déclare Angular 16 comme
+dépendance paire alors que le projet est en Angular 17.
 
-## Build
+## Développement
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+npm start          # http://localhost:4200
+```
 
-## Running unit tests
+## Publication (GitHub Pages)
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```bash
+npm run build      # génère docs/ (prerendering de toutes les routes)
+```
 
-## Running end-to-end tests
+Puis commiter le dossier `docs/`. Chaque route est prérendue dans son propre
+`index.html`, ce qui permet d'ouvrir directement une URL profonde sur GitHub Pages.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+Pendant le prerendering, le réseau Firestore est coupé (voir
+`src/app/app.config.server.ts`) : les pages sont générées vides et chargent leurs
+données dans le navigateur.
 
-## Further help
+## Organisation
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+| Dossier | Contenu |
+| --- | --- |
+| `src/app` | shell de l'application, routes, services Firestore |
+| `src/app/services` | accès Firestore + cache local (`StorageService`, expiration 2 h) |
+| `src/component` | pages et composants (documentation, in-game, gestion, statistique…) |
+| `src/services` | données statiques du jeu (objets, origines, métiers, compétences) |
+| `src/assets` | images, PDF et feuilles de style partagées |
+
+Le bouton « Vider le cache » de la page Gestion force le rechargement des données
+depuis Firestore.
