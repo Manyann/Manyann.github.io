@@ -82,6 +82,8 @@
                   <div class="stat-value-inline">
                     <span class="stat-badge">{{ hero["niveau"] }}</span>
                     <p-button
+                      ariaLabel="Monter d'un niveau"
+                      title="Monter d'un niveau"
                       (onClick)="levelUp(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -101,6 +103,8 @@
                   <div class="stat-value-inline">
                     <span class="stat-badge">{{ hero["destin"] }}</span>
                     <p-button
+                      ariaLabel="Retirer un point de destin"
+                      title="Retirer un point de destin"
                       (onClick)="removeDestin(hero['nom'])"
                       icon="pi pi-minus"
                       class="bt-sm"
@@ -115,6 +119,8 @@
                       hero["bon_point"]
                     }}</span>
                     <p-button
+                      ariaLabel="Ajouter un bon point"
+                      title="Ajouter un bon point"
                       (onClick)="addBonPoint(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -129,6 +135,8 @@
                       hero["mauvais_point"]
                     }}</span>
                     <p-button
+                      ariaLabel="Ajouter un mauvais point"
+                      title="Ajouter un mauvais point"
                       (onClick)="addMauvaisPoint(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -143,6 +151,8 @@
                       hero["morts"]
                     }}</span>
                     <p-button
+                      ariaLabel="Ajouter une mort"
+                      title="Ajouter une mort"
                       (onClick)="addMort(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -168,6 +178,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Déséquiper l'arme"
+                        title="Déséquiper l'arme"
                         (onClick)="desequipe(hero['nom'], arme.code)"
                         icon="pi pi-arrow-right"
                         class="blue-dot bt-sm"
@@ -176,6 +188,8 @@
                     <span class="equip-label">{{ arme.libelle }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'arme"
+                        title="Supprimer l'arme"
                         (onClick)="supprimer(hero['nom'], arme.code)"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -192,6 +206,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Déséquiper l'armure"
+                        title="Déséquiper l'armure"
                         (onClick)="desequipeArmure(hero['nom'], armure['code'])"
                         icon="pi pi-arrow-right"
                         class="blue-dot bt-sm"
@@ -200,6 +216,8 @@
                     <span class="equip-label">{{ armure["libelle"] }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'armure"
+                        title="Supprimer l'armure"
                         (onClick)="supprimerArmure(hero['nom'], armure['code'])"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -212,6 +230,8 @@
                   <div class="equip-title">
                     <span>Inventaire</span>
                     <p-button
+                      ariaLabel="Ajouter de l'équipement"
+                      title="Ajouter de l'équipement"
                       (onClick)="triggerAjouterStuff($event)"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -227,6 +247,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Équiper l'arme"
+                        title="Équiper l'arme"
                         (onClick)="equipe(hero['nom'], arme.code)"
                         icon="pi pi-arrow-left"
                         class="blue-dot bt-sm"
@@ -235,6 +257,8 @@
                     <span class="equip-label">{{ arme.libelle }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'arme"
+                        title="Supprimer l'arme"
                         (onClick)="supprimer(hero['nom'], arme.code)"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -251,6 +275,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Équiper l'armure"
+                        title="Équiper l'armure"
                         (onClick)="equipeArmure(hero['nom'], armure['code'])"
                         icon="pi pi-arrow-left"
                         class="blue-dot bt-sm"
@@ -259,6 +285,8 @@
                     <span class="equip-label">{{ armure["libelle"] }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'armure"
+                        title="Supprimer l'armure"
                         (onClick)="supprimerArmure(hero['nom'], armure['code'])"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -325,6 +353,8 @@
                   <div class="stat-value-inline">
                     <span class="stat-badge">{{ hero["niveau"] }}</span>
                     <p-button
+                      ariaLabel="Monter d'un niveau"
+                      title="Monter d'un niveau"
                       (onClick)="levelUp(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -344,6 +374,8 @@
                   <div class="stat-value-inline">
                     <span class="stat-badge">{{ hero["destin"] }}</span>
                     <p-button
+                      ariaLabel="Retirer un point de destin"
+                      title="Retirer un point de destin"
                       (onClick)="removeDestin(hero['nom'])"
                       icon="pi pi-minus"
                       class="bt-sm"
@@ -358,6 +390,8 @@
                       hero["bon_point"]
                     }}</span>
                     <p-button
+                      ariaLabel="Ajouter un bon point"
+                      title="Ajouter un bon point"
                       (onClick)="addBonPoint(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -372,6 +406,8 @@
                       hero["mauvais_point"]
                     }}</span>
                     <p-button
+                      ariaLabel="Ajouter un mauvais point"
+                      title="Ajouter un mauvais point"
                       (onClick)="addMauvaisPoint(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -386,6 +422,8 @@
                       hero["morts"]
                     }}</span>
                     <p-button
+                      ariaLabel="Ajouter une mort"
+                      title="Ajouter une mort"
                       (onClick)="addMort(hero['nom'])"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -411,6 +449,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Déséquiper l'arme"
+                        title="Déséquiper l'arme"
                         (onClick)="desequipe(hero['nom'], arme.code)"
                         icon="pi pi-arrow-right"
                         class="blue-dot bt-sm"
@@ -421,6 +461,8 @@
                     }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'arme"
+                        title="Supprimer l'arme"
                         (onClick)="supprimer(hero['nom'], arme.code)"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -437,6 +479,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Déséquiper l'armure"
+                        title="Déséquiper l'armure"
                         (onClick)="desequipeArmure(hero['nom'], armure['code'])"
                         icon="pi pi-arrow-right"
                         class="blue-dot bt-sm"
@@ -447,6 +491,8 @@
                     }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'armure"
+                        title="Supprimer l'armure"
                         (onClick)="supprimerArmure(hero['nom'], armure['code'])"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -459,6 +505,8 @@
                   <div class="equip-title">
                     <span>Inventaire</span>
                     <p-button
+                      ariaLabel="Ajouter de l'équipement"
+                      title="Ajouter de l'équipement"
                       (onClick)="triggerAjouterStuff($event)"
                       icon="pi pi-plus"
                       class="bt-sm"
@@ -474,6 +522,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Équiper l'arme"
+                        title="Équiper l'arme"
                         (onClick)="equipe(hero['nom'], arme.code)"
                         icon="pi pi-arrow-left"
                         class="blue-dot bt-sm"
@@ -484,6 +534,8 @@
                     }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'arme"
+                        title="Supprimer l'arme"
                         (onClick)="supprimer(hero['nom'], arme.code)"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -500,6 +552,8 @@
                   >
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Équiper l'armure"
+                        title="Équiper l'armure"
                         (onClick)="equipeArmure(hero['nom'], armure['code'])"
                         icon="pi pi-arrow-left"
                         class="blue-dot bt-sm"
@@ -510,6 +564,8 @@
                     }}</span>
                     <div class="equip-actions">
                       <p-button
+                        ariaLabel="Supprimer l'armure"
+                        title="Supprimer l'armure"
                         (onClick)="supprimerArmure(hero['nom'], armure['code'])"
                         icon="pi pi-trash"
                         class="red-dot bt-sm"
@@ -572,7 +628,7 @@
           [dropdown]="true"
           [suggestions]="herosMetiersSelect ?? []"
           optionLabel="libelle"
-          placeholder="origine"
+          placeholder="métier"
           (completeMethod)="searchMetier($event)"
         />
       </div>
@@ -601,7 +657,7 @@
       </div>
 
       <div class="sidebar-form-item form-actions">
-        <p-button (onClick)="valider()">Valider</p-button>
+        <p-button (onClick)="valider()" [disabled]="!peutValiderHero()">Valider</p-button>
       </div>
     </div>
   </app-sidebar>

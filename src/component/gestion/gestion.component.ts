@@ -141,7 +141,39 @@ export class GestionComponent {
   }
 
   resetStorage() {
-    this.herosService.resetStorage();
+    this.confirmationService.confirm({
+      header: 'Vider le cache ?',
+      message:
+        'Les données seront rechargées depuis la base. Utile si un autre appareil a modifié la session.',
+      icon: 'pi pi-refresh',
+      acceptLabel: 'Vider',
+      rejectLabel: 'Annuler',
+      accept: () => {
+        this.herosService.resetStorage();
+        this.reloadData();
+        this.toaster.info('Cache vidé, données rechargées', 'refresh');
+      },
+    });
+  }
+
+  /** Recharge les listes affichées après un vidage du cache */
+  private reloadData() {
+    this.allHeros$ = this.herosService.getAll();
+    this.herosService.getAllOrigine().then((snap) => (this.herosTypes = snap));
+    this.herosService.getAllMetier().then((snap) => (this.herosMetiers = snap));
+    if (this.addhero) {
+      this.handleSelect(this.addhero);
+    }
+  }
+
+  /** Le héros ne peut être créé que si les champs obligatoires sont remplis */
+  peutValiderHero(): boolean {
+    return (
+      !!this.addJoueur &&
+      this.addNom.trim().length > 0 &&
+      !!this.addOrigine?.code?.trim() &&
+      !!this.addMetier?.code?.trim()
+    );
   }
 
   handleSelect(hero: string) {
@@ -206,11 +238,15 @@ export class GestionComponent {
   }
 
   valider() {
+    if (!this.peutValiderHero()) {
+      this.toaster.warning('Joueur, nom, origine et métier sont obligatoires');
+      return;
+    }
     this.sidebarVisible = false;
     this.herosService
       .add(
         this.addJoueur,
-        this.addNom,
+        this.addNom.trim(),
         this.addOrigine.code,
         this.addMetier.code,
         this.addOr,
@@ -220,6 +256,7 @@ export class GestionComponent {
       .then((trophes) => {
         this.handleTrophes(trophes);
         this.allHeros$ = this.herosService.getAll();
+        this.addNom = '';
       });
   }
 
@@ -238,9 +275,11 @@ export class GestionComponent {
 
   supprimer(hero: string, armeCode: string) {
     this.confirmationService.confirm({
-      message: "T\'es sur frérot ?",
-      header: "T'es sur frérot ?",
+      message: "L'objet sera retiré de l'inventaire du héros.",
+      header: "T'es sûr frérot ?",
       icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Supprimer',
+      rejectLabel: 'Annuler',
       accept: () => {
         this.armesService
           .removeFromHero(hero, armeCode)
@@ -263,9 +302,11 @@ export class GestionComponent {
 
   supprimerArmure(hero: string, armureCode: string) {
     this.confirmationService.confirm({
-      message: "T\'es sur frérot ?",
-      header: "T'es sur frérot ?",
+      message: "L'objet sera retiré de l'inventaire du héros.",
+      header: "T'es sûr frérot ?",
       icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Supprimer',
+      rejectLabel: 'Annuler',
       accept: () => {
         this.armesService
           .removeArmureFromHero(hero, armureCode)
