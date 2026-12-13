@@ -45,7 +45,7 @@ export class MobsService {
       .normalize('NFD')
       .replace(/\p{Diacritic}/gu, '');
 
-    await setDoc(doc(this.firestore, 'mobs', code), {
+    const document = {
       code: code,
       libelle: mob.libelle,
       zone: 'autre',
@@ -55,11 +55,20 @@ export class MobsService {
       informations: mob.informations,
       degats: mob.degats,
       armure: mob.armure,
-      armureMagique: mob.armureMagique,
+      // Firestore refuse les champs undefined (anciens mobs sans armure magique)
+      armureMagique: mob.armureMagique ?? 0,
       experience: mob.experience,
-    });
+    };
+    await setDoc(doc(this.firestore, 'mobs', code), document);
 
-    await this.storage.addElementInStorageGroup(StorageKeys.MOBS, mob);
+    // On met en cache exactement ce qui a été enregistré (code calculé,
+    // zone 'autre'), et on remplace l'entrée si le mob existait déjà.
+    this.storage.upsertElementInStorageGroup(
+      StorageKeys.MOBS,
+      'code',
+      code,
+      document,
+    );
   }
 
   async bulkInsert() {
