@@ -2,10 +2,22 @@
   <p-card
     class="custom-card"
     *ngFor="let card of cards"
+    role="link"
+    tabindex="0"
+    [attr.aria-label]="card.titre"
     (click)="onClick(card.url)"
+    (keydown.enter)="onClick(card.url)"
+    (keydown.space)="$event.preventDefault(); onClick(card.url)"
   >
     <ng-template pTemplate="header">
-      <img [src]="card.image" [alt]="card.titre" />
+      <img
+        [src]="card.image"
+        alt=""
+        width="240"
+        height="128"
+        loading="lazy"
+        decoding="async"
+      />
     </ng-template>
     <div class="card-title">{{ card.titre }}</div>
   </p-card>

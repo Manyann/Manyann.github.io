@@ -5,6 +5,13 @@ p-card {
   margin: 2rem;
   font-weight: 500;
 }
+
+/* Navigation au clavier : contour visible sur la carte sélectionnée */
+p-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
 .card > div {
   height: 20%;
   display: flex;
@@ -13,6 +20,16 @@ p-card {
 }
 
 img {
+  display: block;
   height: 8rem;
   width: 15rem;
+  object-fit: cover;
+  border-radius: 10px 10px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  p-card,
+  p-card img {
+    transition: none !important;
+  }
 }
