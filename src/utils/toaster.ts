@@ -28,7 +28,8 @@ export class Toaster{
         icon : string = '',
         lifeInSeconde:number = 3) : void
     {
-        this.common(summary,'warning',icon,lifeInSeconde);
+        // PrimeNG attend 'warn' (et non 'warning') pour appliquer le style
+        this.common(summary,'warn',icon,lifeInSeconde);
     }
 
     public danger(
@@ -36,7 +37,8 @@ export class Toaster{
         icon : string = '',
         lifeInSeconde:number = 3) : void
     {
-        this.common(summary,'danger',icon,lifeInSeconde);
+        // PrimeNG attend 'error' (et non 'danger') pour appliquer le style
+        this.common(summary,'error',icon,lifeInSeconde);
     }
 
     private common(
@@ -46,7 +48,8 @@ export class Toaster{
         lifeInSeconde:number = 3){
         this.messageService.add({
             severity:severity,
-            icon: `pi pi-${icon}`,
+            // sans icône demandée, on laisse PrimeNG afficher celle par défaut
+            icon: icon ? `pi pi-${icon}` : undefined,
             closable:true,
             summary:summary,
             life:lifeInSeconde*1000
