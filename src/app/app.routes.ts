@@ -22,7 +22,7 @@ export const routes: Routes = [
     path: 'documentation',
     pathMatch: 'full',
     component: DocumentationComponent,
-    title: 'Document',
+    title: 'Documentation',
   },
   { path: 'documentation/autres', component: AutreComponent, title: 'Autre' },
   {
@@ -33,19 +33,24 @@ export const routes: Routes = [
   {
     path: 'documentation/equipements',
     component: EquipementComponent,
-    title: 'Equipement',
+    title: 'Équipement',
   },
   {
     path: 'documentation/equipements/ingredients',
     component: IngredientComponent,
     title: 'Ingrédient',
   },
-  { path: 'documentation/heros', component: HeroComponent, title: 'Heros' },
-  { path: 'documentation/heros/sorts', component: SortComponent },
+  { path: 'documentation/heros', component: HeroComponent, title: 'Héros' },
+  {
+    path: 'documentation/heros/sorts',
+    component: SortComponent,
+    title: 'Sorts',
+  },
   {
     path: 'in-game',
     pathMatch: 'full',
     component: InGameComponent,
+    title: 'En jeu',
   },
   { path: 'in-game/shop', component: ShopComponent, title: 'Shop' },
   { path: 'in-game/creer', component: CreationComponent, title: 'Création' },
@@ -53,6 +58,7 @@ export const routes: Routes = [
     path: 'gestion',
     pathMatch: 'full',
     component: GestionComponent,
+    title: 'Gestion MJ',
   },
   { path: 'gestion/combat', component: CombatComponent, title: 'Combat' },
   {
