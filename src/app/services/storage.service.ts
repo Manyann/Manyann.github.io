@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 
 export enum StorageKeys {
   HEROS = 'heros',
@@ -44,7 +45,7 @@ type StorageKey = StorageKeys | string;
 
 interface StoredEnvelope<T> {
   v: 1; // version de format
-  expiresAt: number; // timestamp ms
+  expiresAt: number | null; // timestamp ms, null = sans expiration
   value: T;
 }
 
@@ -56,6 +57,16 @@ export class StorageService {
   /** Si true: get() migrera l'ancien format (valeur brute) vers enveloppe */
   private readonly enableMigration = true;
 
+  /**
+   * localStorage n'existe pas pendant le prerendering (SSR) : on renvoie
+   * null pour que l'appelant passe par Firestore / ignore le cache.
+   */
+  private readonly store: Storage | null = isPlatformBrowser(
+    inject(PLATFORM_ID),
+  )
+    ? localStorage
+    : null;
+
   set<T>(
     key: StorageKey,
     value: T,
@@ -63,21 +74,19 @@ export class StorageService {
   ): void {
     const expiresAt = Date.now() + expirationMinutes * 60_000;
     const payload: StoredEnvelope<T> = { v: 1, expiresAt, value };
-    localStorage.setItem(String(key), JSON.stringify(payload));
+    this.write(key, payload);
   }
 
   /** Stocke une valeur "sans expiration" (si tu en as besoin) */
   setPermanent<T>(key: StorageKey, value: T): void {
-    const payload: StoredEnvelope<T> = {
-      v: 1,
-      expiresAt: Number.POSITIVE_INFINITY,
-      value,
-    };
-    localStorage.setItem(String(key), JSON.stringify(payload));
+    // Infinity n'est pas sérialisable en JSON (devient null) : on stocke null
+    const payload: StoredEnvelope<T> = { v: 1, expiresAt: null, value };
+    this.write(key, payload);
   }
 
   get<T>(key: StorageKey): T | null {
-    const raw = localStorage.getItem(String(key));
+    if (!this.store) return null;
+    const raw = this.store.getItem(String(key));
     if (!raw) return null;
 
     // 1) Tentative lecture au nouveau format
@@ -85,7 +94,7 @@ export class StorageService {
 
     if (envelope) {
       if (this.isExpired(envelope.expiresAt)) {
-        localStorage.removeItem(String(key));
+        this.store.removeItem(String(key));
         return null;
       }
       return envelope.value;
@@ -102,7 +111,7 @@ export class StorageService {
       return legacyValue;
     } catch {
       // données corrompues -> on nettoie
-      localStorage.removeItem(String(key));
+      this.store.removeItem(String(key));
       return null;
     }
   }
@@ -113,27 +122,28 @@ export class StorageService {
   }
 
   remove(key: StorageKey): void {
-    localStorage.removeItem(String(key));
+    this.store?.removeItem(String(key));
   }
 
   /** Nettoie uniquement les clés expirées (utile si tu veux le faire au démarrage) */
   purgeExpired(prefix?: string): void {
-    const keys = Object.keys(localStorage);
+    if (!this.store) return;
+    const keys = Object.keys(this.store);
     for (const k of keys) {
       if (prefix && !k.startsWith(prefix)) continue;
 
-      const raw = localStorage.getItem(k);
+      const raw = this.store.getItem(k);
       if (!raw) continue;
 
       const env = this.tryParseEnvelope<unknown>(raw);
       if (env && this.isExpired(env.expiresAt)) {
-        localStorage.removeItem(k);
+        this.store.removeItem(k);
       }
     }
   }
 
   clear(): void {
-    localStorage.clear();
+    this.store?.clear();
   }
 
   /** Update sûr d'une propriété d'un élément dans un tableau stocké */
@@ -185,8 +195,27 @@ export class StorageService {
 
   // ----------------- internals -----------------
 
-  private isExpired(expiresAt: number): boolean {
-    return Number.isFinite(expiresAt) && expiresAt <= Date.now();
+  /**
+   * Écrit dans le localStorage sans faire planter l'appelant si le quota
+   * est dépassé (navigation privée Safari, gros caches...). Le cache n'est
+   * qu'une optimisation : en cas d'échec on continue sans.
+   */
+  private write<T>(key: StorageKey, payload: StoredEnvelope<T>): void {
+    if (!this.store) return;
+    try {
+      this.store.setItem(String(key), JSON.stringify(payload));
+    } catch (e) {
+      console.warn(`Cache local indisponible pour "${String(key)}"`, e);
+      this.store.removeItem(String(key));
+    }
+  }
+
+  private isExpired(expiresAt: number | null): boolean {
+    return (
+      typeof expiresAt === 'number' &&
+      Number.isFinite(expiresAt) &&
+      expiresAt <= Date.now()
+    );
   }
 
   private tryParseEnvelope<T>(raw: string): StoredEnvelope<T> | null {
@@ -197,7 +226,8 @@ export class StorageService {
       if (
         parsed &&
         (parsed as any).v === 1 &&
-        typeof (parsed as any).expiresAt === 'number' &&
+        (typeof (parsed as any).expiresAt === 'number' ||
+          (parsed as any).expiresAt === null) &&
         'value' in (parsed as any)
       ) {
         return parsed as StoredEnvelope<T>;
