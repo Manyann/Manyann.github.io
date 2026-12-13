@@ -20,6 +20,14 @@ export class SidebarComponent {
     this.visibleChange.emit(false);
   }
 
+  // Ferme avec la touche Échap
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.visible) {
+      this.close();
+    }
+  }
+
   // Ferme si clic en dehors
   @HostListener('document:click', ['$event'])
   onOutsideClick(event: MouseEvent) {

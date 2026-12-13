@@ -3,12 +3,18 @@
   top: 0;
   left: -520px;
   width: 500px;
+  max-width: 100vw;
+  box-sizing: border-box;
   height: 100vh;
+  height: 100dvh; /* barre d'adresse mobile */
+  visibility: hidden;
   background-color: var(--bg-secondary);
   color: var(--text-main);
   padding: 1rem;
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
-  transition: left 0.3s ease;
+  transition:
+    left 0.3s ease,
+    visibility 0.3s;
   z-index: 1000;
   overflow-y: auto;
 }
@@ -16,6 +22,7 @@
 .custom-sidebar.visible {
   left: 0;
   width: auto;
+  visibility: visible;
 }
 
 p-inputnumber.no-margin::ng-deep {
@@ -27,13 +34,38 @@ p-inputnumber.no-margin::ng-deep {
 }
 
 .close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem; /* zone tactile confortable */
   background: none;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
   color: var(--text-main);
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.5rem;
+  right: 0.5rem;
   cursor: pointer;
+}
+
+.close-btn:hover,
+.close-btn:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+}
+
+@media (max-width: 520px) {
+  .custom-sidebar.visible {
+    width: 100vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-sidebar {
+    transition: none;
+  }
 }
 

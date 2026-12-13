@@ -1,5 +1,19 @@
-<div #sidebar class="custom-sidebar" [class.visible]="visible">
-  <button class="close-btn" (click)="close()">✖</button>
+<div
+  #sidebar
+  class="custom-sidebar"
+  [class.visible]="visible"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-hidden]="!visible"
+>
+  <button
+    class="close-btn"
+    type="button"
+    aria-label="Fermer le panneau"
+    (click)="close()"
+  >
+    <i class="pi pi-times"></i>
+  </button>
   <div class="sidebar-content">
     <ng-content></ng-content>
   </div>
