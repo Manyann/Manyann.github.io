@@ -227,8 +227,10 @@ export class CombatComponent {
           this.heroDegats[hero] = (this.heroDegats[hero] ?? 0) + degats;
           this.toaster.info(`${degats} ajouté(s)`);
           this.handleTrophes(trophes);
-          this.addDegats = 0;
         });
+      // Vidé tout de suite : avant, il l'était au retour de Firestore et
+      // pouvait effacer une valeur saisie entre-temps.
+      this.addDegats = 0;
     }
   }
 
@@ -239,8 +241,11 @@ export class CombatComponent {
           mob.vie -= Math.max(this.currentDegats.degats - mob.armure, 0);
           break;
         case 'magique':
+          // le 0 manquait : des dégâts inférieurs à l'armure magique
+          // donnaient un nombre négatif et soignaient le mob
           mob.vie -= Math.max(
             this.currentDegats.degats - (mob.armureMagique ?? 0),
+            0,
           );
           break;
         case 'brut':
