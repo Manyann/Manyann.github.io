@@ -50,8 +50,7 @@
                   "maximumError": "16kb"
                 }
               ],
-              "outputHashing": "all",
-              "baseHref": "/nhbk/"
+              "outputHashing": "all"
             },
             "development": {
               "optimization": false,

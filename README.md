@@ -28,12 +28,12 @@ npm start          # http://localhost:4200
 npm run build      # génère docs/ (prerendering de toutes les routes)
 ```
 
-Puis commiter le dossier `docs/`. Le site est publié sur
-https://manyann.github.io/nhbk/ (GitHub Pages : branche `main`, dossier `/docs`).
+Puis commiter le dossier `docs/`. Le site est publié à la racine de
+https://manyann.github.io/ (GitHub Pages : branche `main`, dossier `/docs`), d'où le
+`<base href="/">`.
 
-Le build de production utilise `baseHref: /nhbk/` (angular.json) ; `npm run build`
-lance ensuite `scripts/github-pages.mjs` qui ajoute `404.html` et `.nojekyll`.
-En local, `npm start` reste servi à la racine. Chaque route est prérendue dans son propre
+`npm run build` lance ensuite `scripts/github-pages.mjs`, qui ajoute `404.html` (une
+URL inconnue charge l'appli) et `.nojekyll`. Chaque route est prérendue dans son propre
 `index.html`, ce qui permet d'ouvrir directement une URL profonde sur GitHub Pages.
 
 Pendant le prerendering, le réseau Firestore est coupé (voir
