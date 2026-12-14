@@ -10,13 +10,16 @@
 
 .combat-shell {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   gap: 0.75rem;
 }
 
 .combat-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, 1fr) : sinon la colonne s'élargit à la largeur minimale du
+     tableau des mobs (58-64rem) et toute la page déborde sur mobile */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem;
   align-items: start;
 }
@@ -429,8 +432,12 @@
 /* RESPONSIVE */
 @media (max-width: 1100px) {
   .combat-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.combat-columns > * {
+  min-width: 0;
 }
 
 @media (max-width: 768px) {
