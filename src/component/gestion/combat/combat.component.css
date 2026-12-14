@@ -462,3 +462,34 @@
     min-width: 58rem;
   }
 }
+
+/* Bandeau affiché pendant le choix de la cible des dégâts */
+.ciblage-bandeau {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgba(255, 140, 90, 0.6);
+  border-radius: 8px;
+  background: rgba(255, 140, 90, 0.1);
+  font-size: 0.9rem;
+}
+
+.ciblage-bandeau .pi-bullseye {
+  margin-right: 0.35rem;
+  color: rgb(255, 140, 90);
+}
+
+.mob-card-pending:focus-visible {
+  outline: 2px solid rgb(255, 140, 90);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mob-card-pending {
+    animation: none;
+    border-color: rgba(255, 140, 90, 0.9);
+  }
+}

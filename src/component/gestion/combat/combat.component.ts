@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HerosService } from '../../../app/services/hero.service';
 import { DocumentData } from '@angular/fire/firestore';
@@ -232,6 +232,23 @@ export class CombatComponent {
       // pouvait effacer une valeur saisie entre-temps.
       this.addDegats = 0;
     }
+  }
+
+  libelleTypeDegats(type: string): string {
+    return type === 'magique' ? 'magiques' : type === 'brut' ? 'bruts' : '';
+  }
+
+  /** Abandonne les dégâts en attente sans toucher aux mobs */
+  annulerCiblage() {
+    this.currentDegats = undefined;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    if (this.currentDegats !== undefined) {
+      this.annulerCiblage();
+    }
+    this.closeMobMenu();
   }
 
   handleMobClicked(mob: Mob) {

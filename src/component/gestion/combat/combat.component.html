@@ -241,20 +241,25 @@
                   <p-button
                     (onClick)="updateDegatsDealt(hero['nom'], 'normal')"
                     icon="pi pi-plus"
+                    pTooltip="Dégâts normaux"
+                    tooltipPosition="top"
+                    ariaLabel="Dégâts normaux"
                     styleClass="icon-btn action-btn-primary"
                   />
                   <p-button
                     (onClick)="updateDegatsDealt(hero['nom'], 'magique')"
                     icon="pi pi-plus"
-                    pTooltip="Dégats magique"
+                    pTooltip="Dégâts magiques"
                     tooltipPosition="top"
+                    ariaLabel="Dégâts magiques"
                     styleClass="icon-btn action-btn-warning"
                   />
                   <p-button
                     (onClick)="updateDegatsDealt(hero['nom'], 'brut')"
                     icon="pi pi-plus"
-                    pTooltip="Dégats brut"
+                    pTooltip="Dégâts bruts"
                     tooltipPosition="top"
+                    ariaLabel="Dégâts bruts"
                     styleClass="icon-btn action-btn-danger"
                   />
                 </div>
@@ -336,20 +341,25 @@
                   <p-button
                     (onClick)="updateDegatsDealt('autre', 'normal')"
                     icon="pi pi-plus"
+                    pTooltip="Dégâts normaux"
+                    tooltipPosition="top"
+                    ariaLabel="Dégâts normaux"
                     styleClass="icon-btn action-btn-primary"
                   />
                   <p-button
                     (onClick)="updateDegatsDealt('autre', 'magique')"
                     icon="pi pi-plus"
-                    pTooltip="Dégats magique"
+                    pTooltip="Dégâts magiques"
                     tooltipPosition="top"
+                    ariaLabel="Dégâts magiques"
                     styleClass="icon-btn action-btn-warning"
                   />
                   <p-button
                     (onClick)="updateDegatsDealt('autre', 'brut')"
                     icon="pi pi-plus"
-                    pTooltip="Dégats brut"
+                    pTooltip="Dégâts bruts"
                     tooltipPosition="top"
+                    ariaLabel="Dégâts bruts"
                     styleClass="icon-btn action-btn-danger"
                   />
                 </div>
@@ -402,13 +412,37 @@
           </div>
         </div>
 
+        @if (currentDegats !== undefined) {
+          <div class="ciblage-bandeau" role="status">
+            <span>
+              <i class="pi pi-bullseye"></i>
+              {{ currentDegats.degats }} dégâts {{ libelleTypeDegats(currentDegats.type) }} :
+              choisis le mob
+            </span>
+            <p-button
+              (onClick)="annulerCiblage()"
+              icon="pi pi-times"
+              label="Annuler"
+              styleClass="p-button-text p-button-sm"
+            />
+          </div>
+        }
+
         <div class="mob-list-scroll">
           <div class="mob-cards-grid">
             <div
               *ngFor="let mob of mobs"
               class="mob-card mob-card-clickable"
               [class.mob-card-pending]="currentDegats !== undefined"
+              [attr.role]="currentDegats !== undefined ? 'button' : null"
+              [attr.tabindex]="currentDegats !== undefined ? 0 : null"
+              [attr.aria-label]="
+                currentDegats !== undefined
+                  ? 'Infliger les dégâts à ' + mob.libelle
+                  : null
+              "
               (click)="handleMobClicked(mob); closeMobMenu()"
+              (keydown.enter)="handleMobClicked(mob); closeMobMenu()"
             >
               <div class="mob-card-name">
                 {{ mob.libelle }}
