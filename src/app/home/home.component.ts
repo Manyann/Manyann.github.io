@@ -27,12 +27,12 @@ public goToPage(url:string){
 private buildCardList():Array<Card>{
   const list : Array<Card> = [
     {
-      image:"assets/img/card/equipement/materiel.PNG",
+      image:"assets/img/card/equipement/materiel.webp",
       titre:"Documentation",
       url:"documentation"
     },
     {
-      image:"assets/img/card/gestion.PNG",
+      image:"assets/img/card/gestion.webp",
       titre:"Gestion MJ",
       url:"gestion"
     },

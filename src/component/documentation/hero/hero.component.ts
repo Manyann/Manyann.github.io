@@ -33,7 +33,7 @@ export class HeroComponent {
   private buildCardList(): Array<Card> {
     const list: Array<Card> = [
       {
-        image: 'assets/img/card/hero/origine-metier.PNG',
+        image: 'assets/img/card/hero/origine-metier.webp',
         titre: 'Origines et Métiers',
         url: 'assets/img/pdfs/hero/all-class-metier.pdf',
       },
@@ -43,12 +43,12 @@ export class HeroComponent {
         url: 'assets/img/pdfs/hero/naheulbeuk-feuilleduperso-v2.png',
       },
       {
-        image: 'assets/img/card/hero/ape.PNG',
+        image: 'assets/img/card/hero/ape.webp',
         titre: 'APE',
         url: 'assets/img/pdfs/hero/all-ape.pdf',
       },
       {
-        image: 'assets/img/card/equipement/livre.PNG',
+        image: 'assets/img/card/equipement/livre.webp',
         titre: 'Livres de sort',
         url: 'competences#mage',
       },

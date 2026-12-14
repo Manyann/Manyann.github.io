@@ -25,42 +25,42 @@ export class BestiaireComponent {
   private buildCardList(): Array<Card> {
     const list: Array<Card> = [
       {
-        image: 'assets/img/card/bestiaire/desert.png',
+        image: 'assets/img/card/bestiaire/desert.webp',
         titre: 'Désert',
         url: 'assets/img/pdfs/bestiaire/rencontre-desert.PNG',
       },
       {
-        image: 'assets/img/card/bestiaire/est.png',
+        image: 'assets/img/card/bestiaire/est.webp',
         titre: 'Est',
         url: 'assets/img/pdfs/bestiaire/est.PNG',
       },
       {
-        image: 'assets/img/card/bestiaire/foret1.png',
+        image: 'assets/img/card/bestiaire/foret1.webp',
         titre: 'Forêt',
         url: 'assets/img/pdfs/bestiaire/rencontre-foret.PNG',
       },
       {
-        image: 'assets/img/card/bestiaire/jungle.png',
+        image: 'assets/img/card/bestiaire/jungle.webp',
         titre: 'Jungle',
         url: 'assets/img/pdfs/bestiaire/rencontre-jungle.PNG',
       },
       {
-        image: 'assets/img/card/bestiaire/mer.jpg',
+        image: 'assets/img/card/bestiaire/mer.webp',
         titre: 'Mer',
         url: 'assets/img/pdfs/bestiaire/rencontre-mer.PNG',
       },
       {
-        image: 'assets/img/card/bestiaire/montagne.png',
+        image: 'assets/img/card/bestiaire/montagne.webp',
         titre: 'Montagne',
         url: 'assets/img/pdfs/bestiaire/rencontre-montagne.PNG',
       },
       {
-        image: 'assets/img/card/bestiaire/terre-sauvage.png',
+        image: 'assets/img/card/bestiaire/terre-sauvage.webp',
         titre: 'Terre Sauvage',
         url: 'assets/img/pdfs/bestiaire/rencontre-plaine.PNG',
       },
       {
-        image: 'assets/img/card/bestiaire/souterrain.png',
+        image: 'assets/img/card/bestiaire/souterrain.webp',
         titre: 'Sous terre',
         url: 'assets/img/pdfs/bestiaire/rencontre-sousterrain.png',
       },

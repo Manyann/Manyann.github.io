@@ -26,22 +26,22 @@ public goToPage(url:string){
 private buildCardList():Array<Card>{
   const list : Array<Card> = [
     {
-      image:"assets/img/card/hero.jpg",
+      image:"assets/img/card/hero.webp",
       titre:"Héros",
       url:"heros"
     },
     {
-      image:"assets/img/card/bestiaire.jpg",
+      image:"assets/img/card/bestiaire.webp",
       titre:"Bestiaire",
       url:"bestiaires"
     },
     {
-      image:"assets/img/card/equipement.jpg",
+      image:"assets/img/card/equipement.webp",
       titre:"Équipement",
       url:"equipements"
     },
     {
-      image:"assets/img/card/aide.png",
+      image:"assets/img/card/aide.webp",
       titre:"Autres",
       url:"autres"
     },

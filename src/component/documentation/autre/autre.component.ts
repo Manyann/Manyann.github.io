@@ -32,27 +32,27 @@ export class AutreComponent {
 private buildCardList():Array<Card>{
   const list : Array<Card> = [
     {
-      image:"assets/img/card/autre/bienfait.PNG",
+      image:"assets/img/card/autre/bienfait.webp",
       titre:"Bienfait",
       url:"assets/img/pdfs/autre/Bienfais.pdf"
     },
     {
-      image:"assets/img/card/autre/calamite.PNG",
+      image:"assets/img/card/autre/calamite.webp",
       titre:"Calamité",
       url:"assets/img/pdfs/autre/Calamites.pdf"
     },
     {
-      image:"assets/img/card/autre/mutation.PNG",
+      image:"assets/img/card/autre/mutation.webp",
       titre:"Mutation",
       url:"assets/img/pdfs/autre/tableau-mutations-naheulbeuk-jdr.pdf"
     },
     {
-      image:"assets/img/card/autre/sort-entropique.PNG",
+      image:"assets/img/card/autre/sort-entropique.webp",
       titre:"Sort entropique",
       url:"assets/img/pdfs/autre/entropiques.pdf"
     },
     {
-      image:"assets/img/card/autre/familier.PNG",
+      image:"assets/img/card/autre/familier.webp",
       titre:"Familier",
       url:"assets/img/pdfs/autre/familier.pdf"
     },
@@ -67,7 +67,7 @@ private buildCardList():Array<Card>{
       url:"assets/img/pdfs/autre/carte_octavalis.jpg"
     },
     {
-      image:"assets/img/card/autre/meteo.jpg",
+      image:"assets/img/card/autre/meteo.webp",
       titre:"Météo",
       url:"assets/img/pdfs/autre/meteo.pdf"
     },

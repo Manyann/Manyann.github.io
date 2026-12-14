@@ -27,12 +27,12 @@ public goToPage(url:string){
 private buildCardList():Array<Card>{
   const list : Array<Card> = [
     {
-      image:"assets/img/card/ingame/shop.jpg",
+      image:"assets/img/card/ingame/shop.webp",
       titre:"Shop",
       url:"shop"
     },
     {
-      image:"assets/img/card/ingame/guilde.PNG",
+      image:"assets/img/card/ingame/guilde.webp",
       titre:"Création",
       url:"creer"
     },

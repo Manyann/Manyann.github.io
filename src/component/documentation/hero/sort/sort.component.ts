@@ -25,17 +25,17 @@ export class SortComponent {
   private buildCardList(): Array<Card> {
     const list: Array<Card> = [
       {
-        image: 'assets/img/card/sort/mage.PNG',
+        image: 'assets/img/card/sort/mage.webp',
         titre: 'Mages',
         url: 'competences#mage',
       },
       {
-        image: 'assets/img/card/sort/pretre.PNG',
+        image: 'assets/img/card/sort/pretre.webp',
         titre: 'Prêtres',
         url: 'competences#pretre',
       },
       {
-        image: 'assets/img/card/sort/ingenieur.PNG',
+        image: 'assets/img/card/sort/ingenieur.webp',
         titre: 'Ingénieur',
         url: 'competences#ingenieur',
       },
