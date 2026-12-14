@@ -75,5 +75,163 @@
         </div>
       </div>
     </p-tabPanel>
+
+    <p-tabPanel header="Atelier">
+      <p class="atelier-intro">
+        Coche les ingrédients notés sur ta fiche : l'atelier indique ce que tu
+        peux préparer. Une recette demande tous ses ingrédients.
+      </p>
+
+      <div class="atelier">
+        <!-- Inventaire d'ingrédients -->
+        <section class="atelier-panneau" aria-labelledby="atelier-sac">
+          <div class="atelier-panneau-titre">
+            <h2 id="atelier-sac">Mon sac</h2>
+            <span class="stat-badge">{{ possedes.size }}</span>
+          </div>
+
+          <div class="atelier-filtres">
+            <input
+              type="search"
+              class="atelier-input"
+              placeholder="Chercher un ingrédient"
+              aria-label="Chercher un ingrédient"
+              [(ngModel)]="recherche"
+            />
+            <select
+              class="atelier-input"
+              aria-label="Filtrer par zone"
+              [(ngModel)]="zoneFiltre"
+            >
+              <option value="">Toutes les zones</option>
+              <option *ngFor="let zone of zones" [value]="zone">
+                {{ zone }}
+              </option>
+            </select>
+          </div>
+
+          <ul class="atelier-liste">
+            <li *ngFor="let ingredient of ingredientsFiltres">
+              <label
+                class="atelier-ingredient"
+                [class.coche]="possedes.has(ingredient.libelle)"
+              >
+                <input
+                  type="checkbox"
+                  [checked]="possedes.has(ingredient.libelle)"
+                  (change)="basculerIngredient(ingredient.libelle)"
+                />
+                <span class="atelier-ingredient-nom">{{ ingredient.libelle }}</span>
+                <span class="atelier-ingredient-zone">{{ ingredient.zone }}</span>
+              </label>
+            </li>
+            <li *ngIf="ingredientsFiltres.length === 0" class="atelier-vide">
+              Aucun ingrédient ne correspond.
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            class="atelier-vider"
+            [disabled]="possedes.size === 0"
+            (click)="viderAtelier()"
+          >
+            <i class="pi pi-times"></i> Tout décocher
+          </button>
+        </section>
+
+        <!-- Résultats -->
+        <section class="atelier-resultats" aria-live="polite">
+          <div *ngIf="possedes.size === 0" class="atelier-vide atelier-vide-grand">
+            <i class="pi pi-sparkles"></i>
+            Coche au moins un ingrédient pour voir les recettes.
+          </div>
+
+          <ng-container *ngIf="possedes.size > 0">
+            <h2 class="atelier-section">
+              Réalisables <span class="stat-badge">{{ realisables.length }}</span>
+            </h2>
+            <div *ngIf="realisables.length === 0" class="atelier-vide">
+              Rien de complet pour l'instant.
+            </div>
+            <ng-container
+              *ngFor="let possible of realisables; trackBy: trackRecette"
+              [ngTemplateOutlet]="carteRecette"
+              [ngTemplateOutletContext]="{ $implicit: possible }"
+            ></ng-container>
+
+            <h2 class="atelier-section">
+              Il manque un ingrédient
+              <span class="stat-badge">{{ presque.length }}</span>
+            </h2>
+            <div *ngIf="presque.length === 0" class="atelier-vide">
+              Aucune recette à un ingrédient près.
+            </div>
+            <ng-container
+              *ngFor="let possible of presque; trackBy: trackRecette"
+              [ngTemplateOutlet]="carteRecette"
+              [ngTemplateOutletContext]="{ $implicit: possible }"
+            ></ng-container>
+          </ng-container>
+        </section>
+      </div>
+    </p-tabPanel>
   </p-tabView>
 </div>
+
+<ng-template #carteRecette let-possible>
+  <article
+    class="atelier-recette"
+    [class.complete]="possible.manquants.length === 0"
+  >
+    <header class="atelier-recette-entete">
+      <button
+        type="button"
+        class="atelier-recette-nom"
+        title="Voir dans l'onglet Recettes"
+        (click)="goToRecette(possible.recette.nom)"
+      >
+        {{ possible.recette.nom }}
+      </button>
+      <span *ngIf="possible.recette.resultat as resultat" class="atelier-type">
+        {{ resultat.type }}
+        <ng-container *ngIf="resultat.prix">· {{ resultat.prix }} PO</ng-container>
+      </span>
+    </header>
+
+    <div
+      *ngIf="possible.recette.resultat?.effets?.length"
+      class="atelier-effets"
+    >
+      <span *ngFor="let effet of possible.recette.resultat.effets" class="atelier-effet">
+        {{ effet }}
+      </span>
+    </div>
+    <p
+      *ngIf="possible.recette.resultat?.informations"
+      class="atelier-infos"
+    >
+      {{ possible.recette.resultat.informations }}
+    </p>
+
+    <div class="atelier-composants">
+      <span
+        *ngFor="let ingredient of possible.recette.ingredients"
+        class="utilite-tag"
+        [class.manquant]="!possedes.has(ingredient.libelle)"
+      >
+        <i
+          class="pi"
+          [class.pi-check]="possedes.has(ingredient.libelle)"
+          [class.pi-times]="!possedes.has(ingredient.libelle)"
+        ></i>
+        {{ ingredient.libelle }}
+      </span>
+    </div>
+
+    <p *ngIf="possible.manquants.length === 1" class="atelier-manque">
+      À trouver : <strong>{{ possible.manquants[0].libelle }}</strong>
+      ({{ possible.manquants[0].zone }}, {{ possible.manquants[0].prix }} PO)
+    </p>
+  </article>
+</ng-template>

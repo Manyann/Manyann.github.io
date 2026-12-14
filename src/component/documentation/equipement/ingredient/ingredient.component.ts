@@ -1,8 +1,20 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
 import { TabViewModule } from 'primeng/tabview';
-import { Ingredient, ItemHelper } from '../../../../services/items';
+import {
+  Ingredient,
+  ItemHelper,
+  RecetteAtelier,
+  RecettePossible,
+  construireRecettes,
+  evaluerRecettes,
+  indexerResultats,
+} from '../../../../services/items';
+
+/** Clé du localStorage : ingrédients cochés dans l'atelier */
+const CLE_ATELIER = 'atelier_ingredients';
 
 export interface Recette {
   nom: string;
@@ -13,7 +25,7 @@ export interface Recette {
 @Component({
   selector: 'app-equipement-ingredient',
   standalone: true,
-  imports: [CommonModule, TableModule, TabViewModule],
+  imports: [CommonModule, FormsModule, TableModule, TabViewModule],
   templateUrl: './ingredient.component.html',
   styleUrls: [
     './ingredient.component.css',
@@ -25,11 +37,108 @@ export class IngredientComponent {
   recettes: Array<Recette>;
   activeIndex = 0;
 
+  // --- Atelier d'alchimie ---
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly recettesAtelier: RecetteAtelier[];
+  readonly zones: string[];
+  possedes = new Set<string>();
+  recherche = '';
+  zoneFiltre = '';
+  realisables: RecettePossible[] = [];
+  presque: RecettePossible[] = [];
+
   constructor() {
     this.ingredients = ItemHelper.getAllIngredients().sort((a, b) =>
       a.libelle.localeCompare(b.libelle),
     );
     this.recettes = this.buildRecettes(this.ingredients);
+
+    this.recettesAtelier = construireRecettes(
+      this.ingredients,
+      indexerResultats(
+        ItemHelper.getAllPotion(),
+        ItemHelper.getAllAccesoire(),
+        ItemHelper.getAllFleches(),
+      ),
+    );
+    this.zones = [...new Set(this.ingredients.map((i) => i.zone))].sort();
+    this.chargerAtelier();
+  }
+
+  get ingredientsFiltres(): Ingredient[] {
+    const terme = this.normaliser(this.recherche);
+    return this.ingredients.filter(
+      (i) =>
+        (!this.zoneFiltre || i.zone === this.zoneFiltre) &&
+        (!terme || this.normaliser(i.libelle).includes(terme)),
+    );
+  }
+
+  basculerIngredient(libelle: string): void {
+    if (this.possedes.has(libelle)) {
+      this.possedes.delete(libelle);
+    } else {
+      this.possedes.add(libelle);
+    }
+    this.recalculer();
+  }
+
+  viderAtelier(): void {
+    this.possedes.clear();
+    this.recalculer();
+  }
+
+  /** Coût d'achat des ingrédients qui manquent */
+  coutManquants(possible: RecettePossible): number {
+    return possible.manquants.reduce((total, i) => total + i.prix, 0);
+  }
+
+  trackRecette(_: number, possible: RecettePossible): string {
+    return possible.recette.nom;
+  }
+
+  private recalculer(): void {
+    const evaluees = evaluerRecettes(this.recettesAtelier, this.possedes);
+    this.realisables = evaluees.filter((r) => r.manquants.length === 0);
+    // « Presque » : il ne manque qu'un seul ingrédient
+    this.presque = evaluees.filter((r) => r.manquants.length === 1);
+    this.sauverAtelier();
+  }
+
+  private chargerAtelier(): void {
+    if (this.isBrowser) {
+      try {
+        const brut = localStorage.getItem(CLE_ATELIER);
+        const noms: unknown = brut ? JSON.parse(brut) : [];
+        const connus = new Set(this.ingredients.map((i) => i.libelle));
+        if (Array.isArray(noms)) {
+          // on ignore les ingrédients supprimés ou renommés depuis
+          noms
+            .filter((n): n is string => typeof n === 'string' && connus.has(n))
+            .forEach((n) => this.possedes.add(n));
+        }
+      } catch {
+        // stockage indisponible ou corrompu : on repart d'un atelier vide
+      }
+    }
+    this.recalculer();
+  }
+
+  private sauverAtelier(): void {
+    if (!this.isBrowser) return;
+    try {
+      localStorage.setItem(CLE_ATELIER, JSON.stringify([...this.possedes]));
+    } catch {
+      // navigation privée / quota : la sélection ne sera pas retenue
+    }
+  }
+
+  private normaliser(valeur: string): string {
+    return valeur
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .trim();
   }
 
   public goToRecette(nom: string): void {
