@@ -627,7 +627,7 @@ export function createMetiers(): Array<Metier> {
       ],
       isForbidden: false,
       subMetiers: [],
-      shortCodeParents: ['AT'],
+      shortCodeParents: [],
     },
     {
       nom: 'Artificier',
