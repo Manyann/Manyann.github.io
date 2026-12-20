@@ -100,6 +100,21 @@ export class LootService {
       : this.emptyLootTable();
 
     this.items = this.mergeLootTables(armes, armures, potions, gemmes);
+
+    // Un mythique « ??? » par type coché, pour savoir ce qu'on a gagné
+    const types = [
+      includeArmes && 'Arme',
+      includeArmures && 'Armure',
+      includePotions && 'Potion',
+      includeGemmes && 'Gemme',
+    ].filter((t): t is string => !!t);
+    if (types.length === 0) {
+      this.items.mythique.push({ name: '???', rarity: 'mythique' });
+    }
+    for (const type of types) {
+      this.items.mythique.push({ name: '???', rarity: 'mythique', type });
+    }
+
     return Array.from({ length: count }, () => this.getRandomItem(chance));
   }
 
@@ -159,7 +174,6 @@ export class LootService {
       }
     }
 
-    merged.mythique.push({ name: '???', rarity: 'mythique' });
 
     return merged;
   }

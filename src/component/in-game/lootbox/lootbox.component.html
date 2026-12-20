@@ -120,6 +120,7 @@
                 [ngClass]="getRarityClass(item.rarity)"
               >
                 <div class="item-name">{{ item.name }}</div>
+                <div class="item-type" *ngIf="item.type">{{ item.type }}</div>
                 <div class="item-rarity">
                   {{ formatRarity(item.rarity) }}
                 </div>
@@ -158,6 +159,7 @@
             [ngClass]="wonItem ? getRarityClass(wonItem.rarity) : ''"
           >
             <div class="result-name">{{ wonItem.name }}</div>
+            <div class="result-type" *ngIf="wonItem.type">{{ wonItem.type }}</div>
             <div
               class="result-rarity"
               [ngClass]="wonItem ? getRarityClass(wonItem.rarity) : ''"

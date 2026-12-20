@@ -204,6 +204,24 @@
   margin-top: 0.55rem;
 }
 
+/* Type d'objet (Arme, Armure…) sous le nom, pour le mythique « ??? » */
+.item-type {
+  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+.result-type {
+  margin-bottom: 0.55rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+}
+
 :host ::ng-deep .item-origine .shop-tag,
 :host ::ng-deep .result-origine .shop-tag {
   margin-left: 0;

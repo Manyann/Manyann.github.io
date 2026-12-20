@@ -114,4 +114,6 @@ export interface LootItem {
   name: string;
   rarity: ItemRarity;
   origine?: string;
+  /** Type d'objet affiché sous le nom (ex. pour le mythique « ??? ») */
+  type?: string;
 }
