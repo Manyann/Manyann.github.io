@@ -271,7 +271,7 @@ export const getArmuresData = (
       attaque: '',
       parade: '',
       rupture: '',
-      informations: '',
+      informations: 'ESQ +1',
     },
     //#endregion Cuir
     //#region Cuir renforcé
@@ -399,13 +399,13 @@ export const getArmuresData = (
       courage: '',
       intelligence: '',
       charisme: '',
-      adresse: '',
+      adresse: '1',
       force: '',
       chance: '',
       attaque: '',
       parade: '',
       rupture: '1-4',
-      informations: 'Rupture : sur 6 pièce au choix',
+      informations: 'ESQ +1 / Rupture : sur 6 pièce au choix',
     },
     //#endregion Cuir renforcé
     //region Cuir travaillé
@@ -539,7 +539,7 @@ export const getArmuresData = (
       attaque: '1',
       parade: '0',
       rupture: '1-4',
-      informations: 'Rupture : sur 6 pièce au choix',
+      informations: 'ESQ +1 / Rupture : sur 6 pièce au choix',
     },
     //#endregion Cuir travaillé
     //#region Maille
@@ -1069,7 +1069,7 @@ export const getArmuresData = (
       courage: '',
       intelligence: '',
       charisme: '',
-      adresse: '',
+      adresse: '-1',
       force: '',
       chance: '',
       attaque: '',
@@ -1203,7 +1203,7 @@ export const getArmuresData = (
       courage: '',
       intelligence: '',
       charisme: '',
-      adresse: '',
+      adresse: '-1',
       force: '1',
       chance: '',
       attaque: '',
@@ -1337,7 +1337,7 @@ export const getArmuresData = (
       courage: '',
       intelligence: '',
       charisme: '',
-      adresse: '',
+      adresse: '-1',
       force: '1',
       chance: '',
       attaque: '',
