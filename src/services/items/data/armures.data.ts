@@ -405,7 +405,7 @@ export const getArmuresData = (
       attaque: '',
       parade: '',
       rupture: '1-4',
-      informations: 'ESQ +1 / Rupture : sur 6 pièce au choix',
+      informations: 'ESQ +1',
     },
     //#endregion Cuir renforcé
     //region Cuir travaillé
@@ -539,7 +539,7 @@ export const getArmuresData = (
       attaque: '1',
       parade: '0',
       rupture: '1-4',
-      informations: 'ESQ +1 / Rupture : sur 6 pièce au choix',
+      informations: 'ESQ +1',
     },
     //#endregion Cuir travaillé
     //#region Maille
