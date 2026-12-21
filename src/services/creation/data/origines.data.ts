@@ -325,6 +325,7 @@ export function createOrigines(): Array<Origine> {
         '+1 ESQ',
         '1/4 attaque après esquive au CAC',
         '10% réduction sur arme à feu',
+        'Balles artisanales : munitions illimitées, comme la balle de fer avec -1 dégât',
       ],
       restrictions: ['Armes à 2 mains', 'Arme de jet sauf arme à feu'],
       competencesHerites: ['DS', 'DE', 'DET', 'ME', 'PI', 'TC', 'AM*'],

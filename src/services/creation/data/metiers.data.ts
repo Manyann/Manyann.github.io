@@ -390,7 +390,9 @@ export function createMetiers(): Array<Metier> {
       adresse: { type: 'min', nombre: '11+' },
       force: { type: 'min', nombre: '10+' },
       chance: new Caracteristique(),
-      caracteristiques: [],
+      caracteristiques: [
+        'Soigneux : -1 à la rupture de tout son équipement',
+      ],
       restrictions: ['Armure limite : Cuir travaillé'],
       competencesHerites: ['AEC', 'BDD', 'FDP'],
       competencesSpeciales: [
@@ -469,7 +471,9 @@ export function createMetiers(): Array<Metier> {
       adresse: { type: 'min', nombre: '11+' },
       force: new Caracteristique(),
       chance: new Caracteristique(),
-      caracteristiques: [],
+      caracteristiques: [
+        'Remèdes : les potions de soins qu\'il confectionne rendent +2 PV',
+      ],
       restrictions: ['3PR Max'],
       competencesHerites: ['CU', 'IDS', 'NT', 'PS'],
       competencesSpeciales: [
@@ -854,6 +858,7 @@ export function createMetiers(): Array<Metier> {
         'Sur la mer : +1 stats en combat naval',
         'Peut pistolet + épée sans ambidextrie',
         'Perroquet : pareil que faucon du rôdeur',
+        'Balles artisanales : munitions illimitées, comme la balle de fer avec -1 dégât',
       ],
       restrictions: ['Armure limite : Cuir travaillé'],
       competencesHerites: ['ADT', 'IDS', 'IDT', 'NA', 'TC'],
