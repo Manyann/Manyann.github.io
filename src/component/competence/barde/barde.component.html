@@ -1,5 +1,17 @@
 <div class="barde-page">
-  <div class="spell-section" *ngFor="let famille of familles">
+  <div class="barde-header">
+    <div class="barde-notes" aria-hidden="true">♪ ♫</div>
+    <div>
+      <h1>Barde</h1>
+      <p>Sorts de musique du Barde et du Ménestrel</p>
+    </div>
+  </div>
+
+  <div
+    class="spell-section"
+    *ngFor="let famille of familles"
+    [ngClass]="famille.theme"
+  >
     <div class="niveau-header">
       <div class="niveau-circle">
         <i class="pi {{ famille.icone }}"></i>

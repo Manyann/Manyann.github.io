@@ -8,6 +8,8 @@ import {
 interface FamilleBarde {
   nom: string;
   icone: string;
+  /** Classe CSS qui donne la nuance de la famille */
+  theme: string;
   note?: string;
 }
 
@@ -25,10 +27,15 @@ export class BardeComponent {
     {
       nom: 'Dégâts',
       icone: 'pi-bolt',
+      theme: 'famille-degats',
       note: '+1 dégât par point de CHA au-dessus de 12',
     },
-    { nom: 'Affaiblissement', icone: 'pi-arrow-down' },
-    { nom: 'Renforcement', icone: 'pi-arrow-up' },
+    {
+      nom: 'Affaiblissement',
+      icone: 'pi-arrow-down',
+      theme: 'famille-affaiblissement',
+    },
+    { nom: 'Renforcement', icone: 'pi-arrow-up', theme: 'famille-renforcement' },
   ];
 
   getCompetencesByFamille(famille: string): CompetenceRecap[] {

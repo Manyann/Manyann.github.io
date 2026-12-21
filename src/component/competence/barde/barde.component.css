@@ -1,6 +1,59 @@
+/* Thème du Barde : violet, avec une nuance par famille de sorts.
+   Chaque section définit --accent (couleur vive) et --accent-rgb. */
 .barde-page {
   padding: 1rem;
-  color: #d8d8d8;
+  color: #ddd6e8;
+}
+
+.famille-degats {
+  --accent: #e05cc4;
+  --accent-rgb: 224, 92, 196;
+  --accent-clair: #f7c4ec;
+}
+
+.famille-affaiblissement {
+  --accent: #8a7bff;
+  --accent-rgb: 138, 123, 255;
+  --accent-clair: #d2ccff;
+}
+
+.famille-renforcement {
+  --accent: #b78cf0;
+  --accent-rgb: 183, 140, 240;
+  --accent-clair: #e6d5ff;
+}
+
+/* En-tête de l'onglet */
+.barde-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(183, 140, 240, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(
+    120deg,
+    rgba(90, 40, 120, 0.35),
+    rgba(30, 16, 44, 0.6)
+  );
+}
+
+.barde-header h1 {
+  margin: 0;
+  color: #e6d5ff;
+  font-size: 1.6rem;
+}
+
+.barde-header p {
+  margin: 0.2rem 0 0;
+  opacity: 0.75;
+}
+
+.barde-notes {
+  font-size: 2rem;
+  color: #e05cc4;
+  text-shadow: 0 0 12px rgba(224, 92, 196, 0.6);
 }
 
 .spell-section {
@@ -17,29 +70,38 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: radial-gradient(circle, #842626, #2a0d0d);
-  border: 2px solid #b94b4b;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.55), #1c1028);
+  border: 2px solid var(--accent);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
-  box-shadow: 0 0 12px rgba(185, 75, 75, 0.45);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.45);
 }
 
 .niveau-line {
   flex: 1;
   height: 2px;
-  background: linear-gradient(to right, #842626, transparent);
+  background: linear-gradient(to right, var(--accent), transparent);
   margin: 0 1rem;
 }
 
 .niveau-title {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #d46a6a;
+  color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.famille-note {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.25rem 0 0.75rem;
+  font-size: 0.88rem;
+  color: var(--accent-clair);
+  opacity: 0.85;
 }
 
 .spell-list {
@@ -50,20 +112,17 @@
 
 .spell-card {
   width: 25rem;
+  max-width: 100%;
+  box-sizing: border-box;
   background: linear-gradient(
     145deg,
-    rgba(32, 12, 12, 0.95),
-    rgba(14, 8, 8, 0.98)
+    rgba(34, 18, 46, 0.95),
+    rgba(16, 10, 22, 0.98)
   );
-
-  border: 1px solid rgba(185, 75, 75, 0.3);
-
-  border-left: 4px solid #b94b4b;
-
+  border: 1px solid rgba(var(--accent-rgb), 0.3);
+  border-left: 4px solid var(--accent);
   border-radius: 10px;
-
   padding: 1rem;
-
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
@@ -71,31 +130,32 @@
 
 .spell-card:hover {
   transform: translateY(-2px);
-
   box-shadow:
-    0 0 18px rgba(185, 75, 75, 0.2),
-    0 0 32px rgba(185, 75, 75, 0.1);
+    0 0 18px rgba(var(--accent-rgb), 0.22),
+    0 0 32px rgba(var(--accent-rgb), 0.1);
 }
 
 .spell-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
 }
 
 .spell-name {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #f1d2d2;
+  color: var(--accent-clair);
 }
 
 .spell-cost {
-  background: rgba(185, 75, 75, 0.18);
-  border: 1px solid rgba(185, 75, 75, 0.4);
-  color: #ffb5b5;
+  background: rgba(var(--accent-rgb), 0.18);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  color: var(--accent-clair);
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .spell-tags {
@@ -113,45 +173,28 @@
   letter-spacing: 0.05em;
 }
 
+.tag.category {
+  background: rgba(var(--accent-rgb), 0.2);
+  color: var(--accent-clair);
+}
+
 .tag.test {
-  background: rgba(130, 70, 160, 0.2);
-  color: #d5b7ff;
+  background: rgba(150, 110, 200, 0.2);
+  color: #dccbff;
 }
 
 .tag.cast {
-  background: rgba(60, 120, 180, 0.2);
-  color: #b7dbff;
-}
-
-.tag.category {
-  background: rgba(185, 75, 75, 0.2);
-  color: #ffbcbc;
+  background: rgba(90, 120, 200, 0.2);
+  color: #c3d3ff;
 }
 
 .spell-effect {
   line-height: 1.6;
-  color: #d4d4d4;
+  color: #ddd6e8;
 }
 
-.spell-condition {
-  margin-top: 1rem;
-  padding-top: 0.8rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-
-  color: #ffb3b3;
-  font-size: 0.9rem;
-}
-
-/* Règle commune à une famille de sorts (ex. bonus de CHA aux dégâts) */
-.famille-note {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin: -0.25rem 0 0.75rem;
-  font-size: 0.88rem;
-  opacity: 0.8;
+@media (prefers-reduced-motion: reduce) {
+  .spell-card {
+    transition: none;
+  }
 }
