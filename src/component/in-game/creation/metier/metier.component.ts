@@ -236,7 +236,9 @@ export class MetierComponent {
       (metier) => metier.competencesHerites ?? [],
     );
 
-    return [...new Set([...origineCompetences, ...metierCompetences])];
+    // Pas de dédoublonnage : une compétence reçue plusieurs fois le long de
+    // l'arbre (origine, métier, sous-métier) se cumule et s'affiche « x2 ».
+    return [...origineCompetences, ...metierCompetences];
   }
 
   private getAllStringValuesFromHeritage(

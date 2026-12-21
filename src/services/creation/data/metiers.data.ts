@@ -514,7 +514,7 @@ export function createMetiers(): Array<Metier> {
         "L'expérience n'a pas de prix : Toutes les 5 primes récoltées, le chasseur de prime gagne 1PI contre humain",
       ],
       restrictions: ['Armure limite : Maille'],
-      competencesHerites: ['CDN', 'DS', 'FL', 'ME', 'PI'],
+      competencesHerites: ['CDN', 'DS', 'ME', 'PI'],
       competencesSpeciales: [
         'Coup décisif : Le chasseur de prime peut décider que sa prochaine attaque sera critique de 1 à X et échec critique de 20-X à 20.',
       ],
@@ -536,7 +536,7 @@ export function createMetiers(): Array<Metier> {
         'Tableau de chasse : Tous les 5 trophées récoltés, le chasseur de monstres gagne 1PI contre les créatures',
       ],
       restrictions: ['Armure limite : Maille renforcée'],
-      competencesHerites: ['CDN', 'DS', 'FL', 'ME', 'PI'],
+      competencesHerites: ['CDN', 'DS', 'ME', 'PI'],
       competencesSpeciales: [
         'Coup décisif : Le chasseur de monstres peut décider que sa prochaine attaque sera critique de 1 à X et échec critique de 20-X à 20.',
       ],

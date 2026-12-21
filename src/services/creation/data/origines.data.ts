@@ -214,7 +214,7 @@ export function createOrigines(): Array<Origine> {
         'CDN',
         'IDS',
         'IN',
-        'MDP',
+        'MEP',
         'SDP',
         'TDM*',
       ],
