@@ -257,6 +257,118 @@ export const getFlechesData = (): Fleche[] => {
         libelle: 'Carreau',
       },
     },
+    //#region Balles (dégâts : distance/près)
+    {
+      libelle: 'Balle de fer',
+      degat: '-',
+      prix: 2,
+      basePourcentage: 95,
+      informations: 'Lot de 5. La munition de base.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle dum-dum',
+      degat: '-2/+3',
+      prix: 10,
+      basePourcentage: 80,
+      informations: 'Lot de 5.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle à haute vélocité',
+      degat: '+2/0',
+      prix: 15,
+      basePourcentage: 75,
+      informations: 'Lot de 5. Cible : ESQ -2.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle subsonique',
+      degat: '-1/-1',
+      prix: 15,
+      basePourcentage: 70,
+      informations: 'Lot de 5. Tir silencieux.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle traçante',
+      degat: '-',
+      prix: 4,
+      basePourcentage: 65,
+      informations: 'Marque la cible : alliés +2 AT contre elle pendant 2 assauts.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle incendiaire',
+      degat: '-',
+      prix: 20,
+      basePourcentage: 55,
+      informations: 'Enflamme la cible : 2 dégâts de feu au début de ses 2 assauts suivants.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle blindée',
+      degat: '-1/-1',
+      prix: 20,
+      basePourcentage: 45,
+      informations: 'Ignore 2 PR. Récupéré a la fin du combat.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle empoisonnée',
+      degat: '-',
+      prix: 50,
+      basePourcentage: 40,
+      informations: 'Cible : AD/AT/PRD -1 par tour (3 stack max).',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle explosive',
+      degat: '-2/-2',
+      prix: 60,
+      basePourcentage: 30,
+      informations: '1D brut à la cible et allié le plus proche.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    {
+      libelle: 'Balle d\'argent',
+      degat: '-',
+      prix: 250,
+      basePourcentage: 15,
+      informations: 'Critique sur 1-10. +30 dégâts contre les morts-vivants et lycanthropes.',
+      categorie: {
+        code: 'balle',
+        libelle: 'Balle',
+      },
+    },
+    //#endregion
     //#region Dispositifs de l'Artificier (prix boutique = 2 x fabrication)
     {
       libelle: 'Feu d\'artifice',

@@ -198,6 +198,10 @@ export const FLECHE_CATEGORIES: Categorie[] = [
     libelle: 'Carreau',
   },
   {
+    code: 'balle',
+    libelle: 'Balle',
+  },
+  {
     code: 'dispositif',
     libelle: 'Dispositif',
   },
