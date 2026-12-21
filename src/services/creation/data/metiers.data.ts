@@ -290,7 +290,7 @@ export function createMetiers(): Array<Metier> {
       chance: new Caracteristique(),
       caracteristiques: ['Récit épique: +1D20 EA après combat'],
       restrictions: ['Armure limite : Cuir travaillé'],
-      competencesHerites: ['Érudition', 'Fariboles', 'Pénible'],
+      competencesHerites: ['ER', 'FA', 'PE'],
       competencesSpeciales: ['#barde'],
       shortCodeParents: ['BD'],
       isForbidden: false,
@@ -644,7 +644,7 @@ export function createMetiers(): Array<Metier> {
       chance: { type: 'min', nombre: '10+' },
       caracteristiques: ['Dégâts de feu réduits de moitié', '+1PI armes à feu'],
       restrictions: ['4PR Max'],
-      competencesHerites: ['DES', 'TC'],
+      competencesHerites: ['DE', 'TC'],
       competencesSpeciales: [
         "Fabrication : Peut fabriquer plusieurs types de dispositif explosif, fumigène, fragmentation, incendiaire, mortier, mine, feu d'artifice",
       ],

@@ -224,7 +224,7 @@ export function createBasiqueCompetences(): Array<CodeLibelle> {
       libelle: '6 : Déplacement silencieux',
     },
     {
-      code: 'JED',
+      code: 'JED*',
       libelle: '6 : Jonglage et danse',
     },
     {
