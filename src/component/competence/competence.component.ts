@@ -10,6 +10,7 @@ import { PretreComponent } from './pretre/pretre.component';
 import { MageComponent } from './mage/mage.component';
 import { ArcheologueComponent } from './archeologue/archeologue.component';
 import { SylvainComponent } from './sylvain/sylvain.component';
+import { BardeComponent } from './barde/barde.component';
 
 @Component({
   selector: 'app-competences',
@@ -25,6 +26,7 @@ import { SylvainComponent } from './sylvain/sylvain.component';
     MageComponent,
     ArcheologueComponent,
     SylvainComponent,
+    BardeComponent,
   ],
   templateUrl: './competence.component.html',
   styleUrl: './competence.component.css',
@@ -45,6 +47,7 @@ export class CompetencesComponent implements OnInit {
     // les compétences du Conservateur sont dans l'onglet Archéologue
     conservateur: 6,
     sylvain: 7,
+    barde: 8,
   };
 
   activeIndex = 0;

@@ -1,0 +1,53 @@
+<div class="barde-page">
+  <div class="spell-section" *ngFor="let famille of familles">
+    <div class="niveau-header">
+      <div class="niveau-circle">
+        <i class="pi {{ famille.icone }}"></i>
+      </div>
+
+      <div class="niveau-line"></div>
+
+      <div class="niveau-title">{{ famille.nom }}</div>
+    </div>
+
+    <div class="famille-note" *ngIf="famille.note">
+      <i class="pi pi-info-circle"></i>
+      {{ famille.note }}
+    </div>
+
+    <div class="spell-list">
+      <div
+        class="spell-card"
+        *ngFor="let competence of getCompetencesByFamille(famille.nom)"
+      >
+        <div class="spell-top">
+          <div class="spell-name">
+            {{ competence.nom }}
+          </div>
+
+          <div class="spell-cost" *ngIf="competence.cout">
+            {{ competence.cout }}
+          </div>
+        </div>
+
+        <div class="spell-tags">
+          <span *ngIf="competence.cible" class="tag category">
+            {{ competence.cible }}
+          </span>
+
+          <span *ngIf="competence.test" class="tag test">
+            {{ competence.test }}
+          </span>
+
+          <span *ngIf="competence.lancement" class="tag cast">
+            {{ competence.lancement }}
+          </span>
+        </div>
+
+        <div class="spell-effect" *ngIf="competence.effet">
+          {{ competence.effet }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
