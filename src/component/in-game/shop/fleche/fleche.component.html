@@ -3,6 +3,9 @@
     [value]="items"
     [scrollable]="true"
     scrollHeight="35rem"
+    dataKey="libelle"
+    rowGroupMode="subheader"
+    groupRowsBy="groupe"
     styleClass="mt-3 boutique-table-fleche"
   >
     <ng-template pTemplate="header">
@@ -11,6 +14,13 @@
         <th>Dégat</th>
         <th pSortableColumn="prix">Prix</th>
         <th>Informations</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="groupheader" let-item let-expanded="expanded">
+      <tr class="group-header">
+        <td colspan="100%">
+          <div>{{ item.categorie.libelle }}</div>
+        </td>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-item>

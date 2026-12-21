@@ -6,6 +6,9 @@ import { TableModule } from 'primeng/table';
 import { Ville, VilleHelper } from '../../../model/villes';
 import { Fleche, ItemHelper } from '../../../../services/items';
 
+/** Munition affichée, avec la clé qui ordonne les séparateurs de catégorie */
+type MunitionVente = Fleche & { groupe: string };
+
 @Component({
   selector: 'app-shop-fleche',
   standalone: true,
@@ -23,14 +26,20 @@ export class FlecheComponent implements OnChanges {
   @Input() activeCategorieCodes: Array<string> = [];
 
   villes: Array<Ville>;
-  allItems: Array<Fleche>;
-  items: Array<Fleche>;
+  allItems: Array<MunitionVente>;
+  items: Array<MunitionVente>;
 
   constructor() {
     this.villes = VilleHelper.getAll().sort((a, b) =>
       a.libelle.localeCompare(b.libelle),
     );
-    this.allItems = ItemHelper.getAllFleches();
+    // Le tableau trie les groupes par leur clé : on préfixe chaque catégorie
+    // par son rang pour garder l'ordre Flèche, Carreau, Balle, Dispositif.
+    const ordre = ItemHelper.getAllCategoriesFleche().map((c) => c.code);
+    this.allItems = ItemHelper.getAllFleches().map((fleche) => ({
+      ...fleche,
+      groupe: `${ordre.indexOf(fleche.categorie.code)}-${fleche.categorie.code}`,
+    }));
     this.items = this.allItems;
   }
 

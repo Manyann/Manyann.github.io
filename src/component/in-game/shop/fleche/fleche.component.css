@@ -75,3 +75,28 @@
   white-space: normal;
   min-width: 18rem;
 }
+
+/* Séparateurs de catégorie (Flèche, Carreau, Balle, Dispositif),
+   identiques à ceux des autres onglets de la boutique */
+.group-header td {
+  background: linear-gradient(
+    90deg,
+    rgba(200, 170, 110, 0.16),
+    rgba(255, 255, 255, 0.02)
+  ) !important;
+  color: var(--accent) !important;
+  font-weight: 800;
+  text-align: left;
+  font-size: 1rem;
+  letter-spacing: 0.2px;
+  border-left: 4px solid var(--accent);
+  padding: 0.85rem 1rem !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .group-header td {
+    font-size: 0.92rem;
+    padding: 0.7rem 0.8rem !important;
+  }
+}
