@@ -38,8 +38,12 @@ export class CompetencesComponent implements OnInit {
     walkyrie: 2,
     ingenieur: 3,
     forgeurDeRunes: 4,
+    // fragment utilisé par les fiches de métier (#forgeur-de-runes)
+    'forgeur-de-runes': 4,
     demonologue: 5,
     archeologue: 6,
+    // les compétences du Conservateur sont dans l'onglet Archéologue
+    conservateur: 6,
     sylvain: 7,
   };
 
