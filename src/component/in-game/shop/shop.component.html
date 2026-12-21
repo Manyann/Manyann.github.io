@@ -79,9 +79,10 @@
         ></app-shop-potion>
       </p-tabPanel>
 
-      <p-tabPanel header="Fleches">
+      <p-tabPanel header="Munitions">
         <app-shop-fleche
           [selectedVilleType]="selectedVilleType"
+          [activeCategorieCodes]="activeCategorieCodes"
         ></app-shop-fleche>
       </p-tabPanel>
 
@@ -155,6 +156,7 @@
         </ng-template>
         <app-shop-fleche
           [selectedVilleType]="selectedVilleType"
+          [activeCategorieCodes]="activeCategorieCodes"
         ></app-shop-fleche>
       </p-tabPanel>
 

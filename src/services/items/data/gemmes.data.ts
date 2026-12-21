@@ -3,6 +3,12 @@ import { Gemme } from '../models/item.model';
 export const getGemmesData = (): Gemme[] => {
   return [
       {
+        libelle: 'Poudre noire',
+        prix: 5,
+        basePourcentage: 90,
+        informations: "Base des dispositifs de l'Artificier",
+      },
+      {
         libelle: 'Fer brut',
         prix: 2,
         basePourcentage: 100,

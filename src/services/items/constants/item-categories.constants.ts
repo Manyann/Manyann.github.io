@@ -191,10 +191,14 @@ export const POTION_CATEGORIES: Categorie[] = [
 export const FLECHE_CATEGORIES: Categorie[] = [
   {
     code: 'fleche',
-    libelle: 'Fleche',
+    libelle: 'Flèche',
   },
   {
     code: 'carreau',
     libelle: 'Carreau',
+  },
+  {
+    code: 'dispositif',
+    libelle: 'Dispositif',
   },
 ];

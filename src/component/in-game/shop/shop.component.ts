@@ -48,6 +48,7 @@ export class ShopComponent {
   categoriesArmures: Array<Categorie> = [];
   categoriesAccessoires: Array<Categorie> = [];
   categoriesPotions: Array<Categorie> = [];
+  categoriesFleches: Array<Categorie> = [];
   activeCategorieCodes: Array<string> = [];
   categoryStates: Record<string, boolean> = {};
   activeIndex: number = 0;
@@ -61,6 +62,7 @@ export class ShopComponent {
     this.categoriesArmures = ItemHelper.getAllCategoriesArmure();
     this.categoriesPotions = ItemHelper.getAllCategoriesPotion();
     this.categoriesAccessoires = ItemHelper.getAllCategoriesAccessoire();
+    this.categoriesFleches = ItemHelper.getAllCategoriesFleche();
     this.buildCategories(this.categories);
   }
 
@@ -103,6 +105,8 @@ export class ShopComponent {
       this.buildCategories(this.categoriesAccessoires);
     } else if (event.index === 3) {
       this.buildCategories(this.categoriesPotions);
+    } else if (event.index === 4) {
+      this.buildCategories(this.categoriesFleches);
     } else {
       this.buildCategories([]);
     }

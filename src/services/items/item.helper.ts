@@ -21,6 +21,7 @@ import {
   ARME_CATEGORIES,
   ARMURE_CATEGORIES,
   POTION_CATEGORIES,
+  FLECHE_CATEGORIES,
 } from './constants/item-categories.constants';
 import {
   DEFAULT_ACCESSOIRE,
@@ -92,6 +93,10 @@ export class ItemHelper {
 
   static getAllCategoriesPotion(): Categorie[] {
     return POTION_CATEGORIES;
+  }
+
+  static getAllCategoriesFleche(): Categorie[] {
+    return FLECHE_CATEGORIES;
   }
 
   static getDefaultArme(): Arme {
