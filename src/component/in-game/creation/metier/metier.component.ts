@@ -245,12 +245,42 @@ export class MetierComponent {
     const origineValues =
       field === 'competencesSpeciales' ? [] : (this.origine[field] ?? []);
 
-    const metierValues = this.getHeritageAffiche().reduce(
+    let metierValues = this.getHeritageAffiche().reduce(
       (values: Array<string>, metier) => [...values, ...(metier[field] ?? [])],
       [],
     );
 
+    if (field === 'restrictions') {
+      metierValues = this.garderLimiteLaPlusRecente(metierValues);
+    }
+
     return [...new Set([...origineValues, ...metierValues])];
+  }
+
+  /**
+   * Un métier hérite des limites de ses parents. Pour l'armure
+   * (« Armure limite : … ») et le PR (« 3PR Max »), seule celle du métier le
+   * plus avancé du chemin compte : elle remplace celle du parent, qu'elle soit
+   * plus permissive (Soldat : Plaque) ou plus stricte (Berzerk : Cuir travaillé).
+   * Les valeurs arrivent dans l'ordre du chemin, du parent à l'enfant.
+   */
+  private garderLimiteLaPlusRecente(restrictions: Array<string>): Array<string> {
+    const typeDeLimite = (restriction: string): string | null => {
+      if (/^\s*Armure limite\s*:/i.test(restriction)) return 'armure';
+      if (/^\s*\d+\s*PR\s*Max\s*$/i.test(restriction)) return 'pr';
+      return null;
+    };
+
+    const derniere = new Map<string, number>();
+    restrictions.forEach((restriction, index) => {
+      const type = typeDeLimite(restriction);
+      if (type) derniere.set(type, index);
+    });
+
+    return restrictions.filter((restriction, index) => {
+      const type = typeDeLimite(restriction);
+      return type === null || derniere.get(type) === index;
+    });
   }
 
   /**
