@@ -61,7 +61,7 @@ export function getRouletteDestinData(): Record<string, LigneRoulette[]> {
       {
         de: 14,
         arme: 'Arbalète de qualité correcte',
-        commentaireArme: 'Flèches illimitées',
+        commentaireArme: 'Carreaux illimités',
         armure: 'Casque de cuir travaillé + Bottes de cuir travaillées',
       },
       {
@@ -90,6 +90,7 @@ export function getRouletteDestinData(): Record<string, LigneRoulette[]> {
       {
         de: 2,
         arme: 'Marteau de destruction',
+        commentaireArme: 'Donne Arme de Bourrin pour le combat',
         armure: 'Ensemble de mailles travaillé',
       },
       {
@@ -154,7 +155,7 @@ export function getRouletteDestinData(): Record<string, LigneRoulette[]> {
       {
         de: 14,
         arme: "Arbalète d'artisan renommé",
-        commentaireArme: 'Flèches illimitées',
+        commentaireArme: 'Carreaux illimités',
         armure: 'Plastron de mailles + Casque de mailles',
       },
       {
@@ -166,7 +167,7 @@ export function getRouletteDestinData(): Record<string, LigneRoulette[]> {
       {
         de: 16,
         arme: 'Arbalète de bonne qualité',
-        commentaireArme: 'Flèches illimitées',
+        commentaireArme: 'Carreaux illimités',
         armure: 'Plastron de mailles',
       },
       {
@@ -227,6 +228,7 @@ export function getRouletteDestinData(): Record<string, LigneRoulette[]> {
       {
         de: 9,
         arme: "Lame d'excellence x2",
+        commentaireArme: 'Donne Ambidextrie pour le combat',
         armure: 'Plastron de plaque travaillé',
       },
       {
