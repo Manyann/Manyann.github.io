@@ -8,5 +8,6 @@ export * from './data/armes.data';
 export * from './data/armures.data';
 export * from './data/gemmes.data';
 export * from './data/potions.data';
+export * from './data/recettes-artificier.data';
 export * from './utils/item-loot.util';
 export * from './utils/alchimie.util';

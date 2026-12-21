@@ -11,10 +11,21 @@ import {
   construireRecettes,
   evaluerRecettes,
   indexerResultats,
+  getRecettesArtificierData,
 } from '../../../../services/items';
 
 /** Clé du localStorage : ingrédients cochés dans l'atelier */
 const CLE_ATELIER = 'atelier_ingredients';
+
+/** Recette de l'Artificier telle qu'affichée dans l'onglet Recettes */
+export interface RecetteDispositif {
+  id: string;
+  nom: string;
+  niveau: number;
+  materiaux: string[];
+  /** Coût des matériaux, d'après leurs prix dans l'onglet Gemmes */
+  cout: number;
+}
 
 export interface Recette {
   nom: string;
@@ -35,6 +46,7 @@ export interface Recette {
 export class IngredientComponent {
   ingredients: Array<Ingredient>;
   recettes: Array<Recette>;
+  recettesDispositifs: Array<RecetteDispositif>;
   activeIndex = 0;
 
   // --- Atelier d'alchimie ---
@@ -52,6 +64,7 @@ export class IngredientComponent {
       a.libelle.localeCompare(b.libelle),
     );
     this.recettes = this.buildRecettes(this.ingredients);
+    this.recettesDispositifs = this.buildRecettesDispositifs();
 
     this.recettesAtelier = construireRecettes(
       this.ingredients,
@@ -162,6 +175,22 @@ export class IngredientComponent {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-+)|(-+$)/g, '')
     );
+  }
+
+  private buildRecettesDispositifs(): Array<RecetteDispositif> {
+    const prix = new Map(
+      ItemHelper.getAllGemmes().map((g) => [g.libelle, g.prix]),
+    );
+    return getRecettesArtificierData().map((r) => ({
+      id: 'dispositif-' + this.normaliser(r.nom).replace(/[^a-z0-9]+/g, '-'),
+      nom: r.nom,
+      niveau: r.niveau,
+      materiaux: r.materiaux.map((m) => `${m.quantite} × ${m.libelle}`),
+      cout: r.materiaux.reduce(
+        (total, m) => total + (prix.get(m.libelle) ?? 0) * m.quantite,
+        0,
+      ),
+    }));
   }
 
   private buildRecettes(ingredients: Array<Ingredient>): Array<Recette> {

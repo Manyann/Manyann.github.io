@@ -63,6 +63,7 @@
     </p-tabPanel>
 
     <p-tabPanel header="Recettes">
+      <h2 class="recette-section">Alchimie</h2>
       <div class="recette-list">
         <div class="recette-card" *ngFor="let recette of recettes" [id]="recette.id">
           <div class="recette-title">{{ recette.nom }}</div>
@@ -71,6 +72,30 @@
             <span class="utilite-tag" *ngFor="let ingredient of recette.ingredients">
               {{ ingredient }}
             </span>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="recette-section">Dispositifs de l'Artificier</h2>
+      <p class="recette-section-intro">
+        Matériaux en vente dans la boutique, onglet Gemmes.
+      </p>
+      <div class="recette-list">
+        <div
+          class="recette-card"
+          *ngFor="let recette of recettesDispositifs"
+          [id]="recette.id"
+        >
+          <div class="recette-title">{{ recette.nom }}</div>
+
+          <div class="recette-ingredients">
+            <span class="utilite-tag" *ngFor="let materiau of recette.materiaux">
+              {{ materiau }}
+            </span>
+          </div>
+
+          <div class="recette-meta">
+            Artificier niveau {{ recette.niveau }} · Coût : {{ recette.cout }} PO
           </div>
         </div>
       </div>

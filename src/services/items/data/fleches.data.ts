@@ -318,7 +318,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '-',
       prix: 20,
       basePourcentage: 55,
-      informations: 'Enflamme la cible : 2 dégâts de feu au début de ses 2 assauts suivants.',
+      informations: 'Brulûre : 1D brut tout les 2 tours',
       categorie: {
         code: 'balle',
         libelle: 'Balle',
@@ -375,7 +375,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '-',
       prix: 20,
       basePourcentage: 80,
-      informations: 'Les animaux fuient. Signal visible à plusieurs kilomètres. Zone : 3 m. Artificier niveau 1. Fabrication : 1 Poudre noire, 1 Cuivre (10 PO).',
+      informations: 'Les animaux fuient. Signal visible à plusieurs kilomètres. Zone : 3 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -386,7 +386,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '-',
       prix: 26,
       basePourcentage: 80,
-      informations: 'Pendant 3 assauts, impossible de viser à travers la fumée. Ceux qui sont dedans ont AT -2 et PRD -2. Zone : 4 m. Artificier niveau 1. Fabrication : 1 Poudre noire, 1 Étain (13 PO).',
+      informations: 'Pendant 3 assauts, impossible de viser à travers la fumée. Ceux qui sont dedans ont AT -2 et PRD -2. Zone : 4 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -397,7 +397,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '1D+2',
       prix: 44,
       basePourcentage: 80,
-      informations: 'Les cibles prennent feu : Brulure. Zone : 2 m. Artificier niveau 1. Fabrication : 2 Poudre noire, 1 Bronze (22 PO).',
+      informations: 'Les cibles prennent feu : Brulure. Zone : 2 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -408,7 +408,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '2D+2',
       prix: 32,
       basePourcentage: 65,
-      informations: 'Zone : 2 m. Artificier niveau 3. Fabrication : 2 Poudre noire, 3 Fer brut (16 PO).',
+      informations: 'Zone : 2 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -419,7 +419,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '3D',
       prix: 70,
       basePourcentage: 65,
-      informations: 'Détruit une porte, un mur léger ou un obstacle. Test de FO, sinon renversé. Zone : 1 m. Artificier niveau 3. Fabrication : 3 Poudre noire, 1 Acier simple (35 PO).',
+      informations: 'Détruit une porte, un mur léger ou un obstacle. Test de FO, sinon renversé. Zone : 1 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -430,7 +430,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '2D+4',
       prix: 64,
       basePourcentage: 50,
-      informations: 'Posée au sol (1 assaut). Explose au passage et renverse la cible. Zone : 1 m. Artificier niveau 5. Fabrication : 3 Poudre noire, 2 Fer brut, 1 Étain, 1 Cuivre (32 PO).',
+      informations: 'Posée au sol (1 assaut). Explose au passage et renverse la cible. Zone : 1 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -441,7 +441,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '3D+2',
       prix: 68,
       basePourcentage: 50,
-      informations: 'Nécessite un Mortier. Zone : 3 m. Artificier niveau 5. Fabrication : 4 Poudre noire, 1 Bronze, 1 Fer brut (34 PO).',
+      informations: 'Nécessite un Mortier. Zone : 3 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -452,7 +452,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '-',
       prix: 600,
       basePourcentage: 50,
-      informations: 'Arme lourde, 1 assaut d\'installation. Tire les obus de mortier. Zone : Portée 30 m. Artificier niveau 5. Fabrication : 12 Acier simple, 5 Bronze (300 PO).',
+      informations: 'Arme lourde, 1 assaut d\'installation. Tire les obus de mortier. Zone : Portée 30 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -463,7 +463,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '-',
       prix: 100,
       basePourcentage: 80,
-      informations: 'Grimper ou franchir un obstacle. En combat, attire une cible au contact (test de FO pour résister). Zone : 20 m. Artificier niveau 1. Fabrication : 1 Poudre noire, 2 Acier simple, 1 Cuivre (50 PO).',
+      informations: 'Grimper ou franchir un obstacle. En combat, attire une cible au contact (test de FO pour résister). Zone : 20 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -474,7 +474,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '-',
       prix: 150,
       basePourcentage: 65,
-      informations: 'Agit comme detection de : piège, cache, invisible, magique, etc. Zone : 20 m. Artificier niveau 3. Fabrication : 1 Poudre noire, 1 Quartz taillé (75 PO).',
+      informations: 'Agit comme detection de : piège, cache, invisible, magique, etc. Zone : 20 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -485,7 +485,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '2D (froid)',
       prix: 420,
       basePourcentage: 40,
-      informations: 'Magique. Les cibles sont prises dans la glace : AD -2 et impossible de se déplacer pendant 1 assaut. Zone : 2 m. Artificier niveau 5. Fabrication : 2 Poudre noire, 1 Saphir (210 PO).',
+      informations: 'Magique. Les cibles sont prises dans la glace : AD -2 et impossible de se déplacer pendant 1 assaut. Zone : 2 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -496,7 +496,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '-',
       prix: 220,
       basePourcentage: 50,
-      informations: 'Pendant 2 assauts, aucun sort ne peut être lancé. Zone : 4 m. Artificier niveau 5. Fabrication : 2 Poudre noire, 1 Améthyste (110 PO).',
+      informations: 'Pendant 2 assauts, aucun sort ne peut être lancé. Zone : 4 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
@@ -507,7 +507,7 @@ export const getFlechesData = (): Fleche[] => {
       degat: '4D+4',
       prix: 2040,
       basePourcentage: 20,
-      informations: '3 Charges. Détruit n\'importe quelle structure (mur, porte, pilier). Ignore la PR. Zone : 2 m. Artificier niveau 7. Fabrication : 4 Poudre noire, 1 Mithril (1020 PO).',
+      informations: '3 Charges. Détruit n\'importe quelle structure (mur, porte, pilier). Ignore la PR. Zone : 2 m.',
       categorie: {
         code: 'dispositif',
         libelle: 'Dispositif',
