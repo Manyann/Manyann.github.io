@@ -4,6 +4,10 @@ import {
   CompetenceRecap,
   competencesPretre,
 } from '../../../services/creation/data/competences.data';
+import {
+  LigneRoulette,
+  getRouletteDestinData,
+} from '../../../services/creation/data/roulette-destin.data';
 
 @Component({
   selector: 'app-competences-pretre',
@@ -14,6 +18,11 @@ import {
 })
 export class PretreComponent {
   public competences = competencesPretre();
+  private roulette = getRouletteDestinData();
+
+  getRoulette(ordre: string, niveau: string): LigneRoulette[] {
+    return ordre === 'Ordre du destin' ? (this.roulette[niveau] ?? []) : [];
+  }
   ordres = [
     "Ordre de l'harmonie",
     'Ordre du néant',

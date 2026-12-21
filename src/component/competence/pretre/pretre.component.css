@@ -264,3 +264,108 @@
   object-fit: contain;
   filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.18));
 }
+
+/* Roulette d'équipement (Ordre du destin) */
+.roulette {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(205, 80, 160, 0.35);
+  border-radius: 12px;
+  background: rgba(40, 10, 30, 0.55);
+  padding: 0.5rem 0.9rem;
+}
+
+.roulette summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  padding: 0.35rem 0;
+  list-style: none;
+}
+
+.roulette summary::-webkit-details-marker {
+  display: none;
+}
+
+.roulette summary::before {
+  content: '▸';
+  color: #ffd2ef;
+  transition: transform 0.15s;
+}
+
+.roulette[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.roulette-titre {
+  color: #ffd2ef;
+  font-weight: 700;
+}
+
+.roulette-sous-titre {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.roulette-regle {
+  margin: 0.4rem 0 0.8rem;
+  font-size: 0.9rem;
+  color: #f6d6ea;
+}
+
+.roulette-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.roulette-table {
+  flex: 1 1 280px;
+  min-width: 0;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  color: #f6e3ef;
+}
+
+.roulette-table caption {
+  text-align: left;
+  font-weight: 700;
+  color: #ffd2ef;
+  padding-bottom: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.roulette-table th {
+  text-align: left;
+  font-size: 0.78rem;
+  opacity: 0.7;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(205, 80, 160, 0.35);
+  padding: 0.25rem 0.4rem;
+}
+
+.roulette-table td {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid rgba(205, 80, 160, 0.12);
+  vertical-align: top;
+}
+
+.roulette-table tbody tr:nth-child(odd) {
+  background: rgba(205, 80, 160, 0.06);
+}
+
+.roulette-de {
+  width: 2.2rem;
+  text-align: center;
+  font-weight: 700;
+  color: #ffd2ef;
+}
+
+.roulette-note {
+  display: block;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #e7a3cf;
+}

@@ -69,6 +69,71 @@
           </div>
         </div>
       </div>
+
+      <details class="roulette" *ngIf="getRoulette(ordre, niveau).length">
+        <summary>
+          <span class="roulette-titre"
+            >🎲 Roulette d'équipement · {{ niveau | titlecase }}</span
+          >
+          <span class="roulette-sous-titre"
+            >1D20 pour l'arme, 1D20 pour l'armure</span
+          >
+        </summary>
+
+        <p class="roulette-regle">
+          Le prêtre du destin ne peut équiper ni arme ni armure. Au début de
+          chaque combat, il lance 2 dés et reçoit l'arme et l'armure
+          correspondantes pour la durée du combat.
+        </p>
+
+        <div class="roulette-tables">
+          <table class="roulette-table">
+            <caption>
+              Arme
+            </caption>
+            <thead>
+              <tr>
+                <th>Dé</th>
+                <th>Arme</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ligne of getRoulette(ordre, niveau)">
+                <td class="roulette-de">{{ ligne.de }}</td>
+                <td>
+                  {{ ligne.arme }}
+                  <span class="roulette-note" *ngIf="ligne.commentaireArme">{{
+                    ligne.commentaireArme
+                  }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <table class="roulette-table">
+            <caption>
+              Armure
+            </caption>
+            <thead>
+              <tr>
+                <th>Dé</th>
+                <th>Armure</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let ligne of getRoulette(ordre, niveau)">
+                <td class="roulette-de">{{ ligne.de }}</td>
+                <td>
+                  {{ ligne.armure }}
+                  <span class="roulette-note" *ngIf="ligne.commentaireArmure">{{
+                    ligne.commentaireArmure
+                  }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </div>
 </div>
