@@ -4,7 +4,7 @@ export const getFlechesData = (): Fleche[] => {
   // MAJ dans le but de rendre plus attrayant les personnages distances
   return [
     {
-      libelle: 'Fleche de base',
+      libelle: 'Flèche de base',
       degat: '-',
       prix: 1,
       basePourcentage: 95,
@@ -26,7 +26,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Fleche de guerre',
+      libelle: 'Flèche de guerre',
       degat: '2',
       prix: 5,
       basePourcentage: 80,
@@ -37,7 +37,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Fleche rapide',
+      libelle: 'Flèche rapide',
       degat: '-',
       prix: 5,
       basePourcentage: 80,
@@ -48,7 +48,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Fleche jumelle',
+      libelle: 'Flèche jumelle',
       degat: '-',
       prix: 5,
       basePourcentage: 70,
@@ -114,7 +114,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Fleche éthérée',
+      libelle: 'Flèche éthérée',
       degat: '-',
       prix: 50,
       basePourcentage: 25,
@@ -125,7 +125,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Fleche bénite',
+      libelle: 'Flèche bénite',
       degat: '-',
       prix: 200,
       basePourcentage: 15,
@@ -169,7 +169,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Carreau éléctrique',
+      libelle: 'Carreau électrique',
       degat: '-',
       prix: 15,
       basePourcentage: 70,
@@ -225,7 +225,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Carreau éthérée',
+      libelle: 'Carreau éthéré',
       degat: '-',
       prix: 75,
       basePourcentage: 25,
@@ -247,7 +247,7 @@ export const getFlechesData = (): Fleche[] => {
       },
     },
     {
-      libelle: 'Carreau bénie',
+      libelle: 'Carreau béni',
       degat: '-',
       prix: 220,
       basePourcentage: 15,

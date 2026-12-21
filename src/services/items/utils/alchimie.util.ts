@@ -9,7 +9,7 @@ export interface IngredientRecette {
 
 /** Ce que produit une recette, quand l'objet existe dans les données */
 export interface ResultatRecette {
-  type: 'Potion' | 'Accessoire' | 'Flèche';
+  type: 'Potion' | 'Accessoire' | 'Flèche' | 'Carreau';
   prix?: number;
   effets: string[];
   informations?: string;
@@ -25,6 +25,14 @@ export interface RecettePossible {
   recette: RecetteAtelier;
   manquants: IngredientRecette[];
 }
+
+/**
+ * Clé de rapprochement recette ↔ objet : insensible à la casse et au type
+ * d'apostrophe (' ou ’), pour qu'une petite différence d'écriture entre
+ * les données n'empêche pas d'afficher l'objet produit.
+ */
+export const cleRecette = (nom: string): string =>
+  nom.replace(/[’‘`]/g, "'").trim().toLowerCase();
 
 /**
  * Regroupe les ingrédients par recette. Règle du jeu : une recette
@@ -52,7 +60,7 @@ export const construireRecettes = (
     .map(([nom, liste]) => ({
       nom,
       ingredients: liste.sort((a, b) => a.libelle.localeCompare(b.libelle)),
-      resultat: resultats.get(nom),
+      resultat: resultats.get(cleRecette(nom)),
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom));
 };
@@ -103,7 +111,7 @@ const effetsStats = (objet: Potion | Accessoire): string[] =>
 const texte = (valeur: string | undefined): string | undefined =>
   valeur && renseigne(valeur) ? valeur.trim() : undefined;
 
-/** Index « nom de recette → objet produit » à partir des données d'objets */
+/** Index « clé de recette → objet produit » à partir des données d'objets */
 export const indexerResultats = (
   potions: Potion[],
   accessoires: Accessoire[],
@@ -112,8 +120,8 @@ export const indexerResultats = (
   const index = new Map<string, ResultatRecette>();
 
   for (const f of fleches) {
-    index.set(f.libelle, {
-      type: 'Flèche',
+    index.set(cleRecette(f.libelle), {
+      type: f.categorie?.code === 'carreau' ? 'Carreau' : 'Flèche',
       prix: f.prix,
       effets: texte(f.degat) ? [`Dégâts ${f.degat}`] : [],
       informations: texte(f.informations),
@@ -122,7 +130,7 @@ export const indexerResultats = (
   for (const a of accessoires) {
     const effets = effetsStats(a);
     if (texte(a.armure)) effets.unshift(`Armure ${avecSigne(a.armure)}`);
-    index.set(a.libelle, {
+    index.set(cleRecette(a.libelle), {
       type: 'Accessoire',
       prix: a.prix,
       effets,
@@ -133,7 +141,7 @@ export const indexerResultats = (
   for (const p of potions) {
     const effets = effetsStats(p);
     if (texte(p.duree)) effets.push(`Durée ${p.duree}`);
-    index.set(p.libelle, {
+    index.set(cleRecette(p.libelle), {
       type: 'Potion',
       prix: p.prix,
       effets,

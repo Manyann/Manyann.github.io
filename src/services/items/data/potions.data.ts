@@ -639,7 +639,7 @@ export const getPotionsData = (): Potion[] => {
       informations: '',
     },
     {
-      libelle: 'Potion de popeye',
+      libelle: 'Potion de Popeye',
       basePourcentage: 75,
       region: 'commun',
       origine: '',
@@ -1279,7 +1279,7 @@ export const getPotionsData = (): Potion[] => {
 
   [
     {
-      libelle: 'onguent',
+      libelle: 'Onguent',
       prix: '150',
       information: 'Permet de recoller un membre',
     },
@@ -1304,12 +1304,12 @@ export const getPotionsData = (): Potion[] => {
       information: 'Soigne de 1D4+2 pendant 1D4+2 tours',
     },
     {
-      libelle: 'Poison Paralysie',
+      libelle: 'Poison de paralysie',
       prix: '200',
       information: '-2 attaque et -2 parade (effet réduit si posé sur lame)',
     },
     {
-      libelle: 'Potion Embrumement',
+      libelle: 'Potion d’embrumement',
       prix: '150',
       information:
         '-2 toutes les caractéristiques (effet réduit si posé sur lame) ',
