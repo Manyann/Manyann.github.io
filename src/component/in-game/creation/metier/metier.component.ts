@@ -232,7 +232,7 @@ export class MetierComponent {
 
   getAllCompetencesHerites(): string[] {
     const origineCompetences = this.origine.competencesHerites ?? [];
-    const metierCompetences = this.getMetierHeritage(this.metierToSee).flatMap(
+    const metierCompetences = this.getHeritageAffiche().flatMap(
       (metier) => metier.competencesHerites ?? [],
     );
 
@@ -245,12 +245,27 @@ export class MetierComponent {
     const origineValues =
       field === 'competencesSpeciales' ? [] : (this.origine[field] ?? []);
 
-    const metierValues = this.getMetierHeritage(this.metierToSee).reduce(
+    const metierValues = this.getHeritageAffiche().reduce(
       (values: Array<string>, metier) => [...values, ...(metier[field] ?? [])],
       [],
     );
 
     return [...new Set([...origineValues, ...metierValues])];
+  }
+
+  /**
+   * Métiers dont la fiche hérite : le chemin suivi dans l'arbre jusqu'au
+   * métier affiché (ex. Guerrier > Pirate > Corsaire). Sans ce chemin, un
+   * métier à plusieurs parents (Corsaire : Pirate, Soldat, Chasseur de primes)
+   * cumulait les compétences de tous ses parents possibles.
+   */
+  private getHeritageAffiche(): Array<Metier> {
+    const chemin = this.metierToSeeHeritage;
+    const dernier = chemin[chemin.length - 1];
+    if (dernier && dernier.shortCode === this.metierToSee.shortCode) {
+      return chemin;
+    }
+    return this.getMetierHeritage(this.metierToSee);
   }
 
   private getMetierHeritage(
@@ -292,11 +307,16 @@ export class MetierComponent {
     return [...parents, metier];
   }
 
-  openInformations(event: MouseEvent, shortCode: string): void {
+  openInformations(
+    event: MouseEvent,
+    shortCode: string,
+    heritage?: Array<Metier>,
+  ): void {
     event.stopPropagation();
     this.metierToSee =
       this.metiersBase.find((x) => x.shortCode === shortCode) ??
       CreationHelper.getDefaultMetier();
+    this.metierToSeeHeritage = heritage ?? [];
     this.sidebarVisible = true;
   }
 
@@ -320,6 +340,7 @@ export class MetierComponent {
     this.metierToSee =
       this.metiersBase.find((x) => x.shortCode === node.data.shortCode) ??
       CreationHelper.getDefaultMetier();
+    this.metierToSeeHeritage = node.data?.heritage ?? [];
     this.sidebarVisible = true;
   }
 
@@ -334,6 +355,7 @@ export class MetierComponent {
     this.metierToSee =
       this.metiersBase.find((x) => x.shortCode === node.data.shortCode) ??
       CreationHelper.getDefaultMetier();
+    this.metierToSeeHeritage = node.data?.heritage ?? [];
     this.sidebarVisibleComplete = true;
   }
 

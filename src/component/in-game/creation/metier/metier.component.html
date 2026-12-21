@@ -69,7 +69,7 @@
 
           <td class="action-cell">
             <p-button
-              (onClick)="openInformations($event, rowData.shortCode)"
+              (onClick)="openInformations($event, rowData.shortCode, rowData.heritage)"
               icon="pi pi-tag"
               styleClass="btn-origine btn-info"
             />
@@ -115,7 +115,7 @@
 
           <div class="mobile-card-actions">
             <p-button
-              (onClick)="openInformations($event, node.data.shortCode)"
+              (onClick)="openInformations($event, node.data.shortCode, node.data.heritage)"
               icon="pi pi-tag"
               styleClass="btn-origine btn-info"
             />
