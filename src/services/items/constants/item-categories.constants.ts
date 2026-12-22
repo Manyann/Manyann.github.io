@@ -183,8 +183,16 @@ export const POTION_CATEGORIES: Categorie[] = [
     libelle: 'Parade',
   },
   {
+    code: 'poison',
+    libelle: 'Poison',
+  },
+  {
     code: 'soins',
     libelle: 'Soins',
+  },
+  {
+    code: 'utilitaire',
+    libelle: 'Utilitaire',
   },
 ];
 
