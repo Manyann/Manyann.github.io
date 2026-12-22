@@ -14,11 +14,11 @@ export const RANGS_TROPHES: RangTrophe[] = [
   { categorie: 11, nom: 'Mythique', secret: true },
   { categorie: 10, nom: 'Légendaire', secret: true },
   { categorie: 8, nom: 'Diamant', secret: true },
+  { categorie: 0, nom: 'Émeraude', secret: false },
   { categorie: 5, nom: 'Platine', secret: true },
   { categorie: 1, nom: 'Or', secret: false },
   { categorie: 2, nom: 'Argent', secret: false },
   { categorie: 3, nom: 'Bronze', secret: false },
-  { categorie: 0, nom: 'Émeraude', secret: false },
 ];
 
 export interface ProgressionRang extends RangTrophe {
