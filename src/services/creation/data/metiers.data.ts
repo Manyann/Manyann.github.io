@@ -647,6 +647,7 @@ export function createMetiers(): Array<Metier> {
       competencesHerites: ['DE', 'TC'],
       competencesSpeciales: [
         "Fabrication : Peut fabriquer plusieurs types de dispositif explosif, fumigène, fragmentation, incendiaire, mortier, mine, feu d'artifice",
+        "Arme spéciale : Pistolet à double canon, 1D+6/1D+6, incassable. Peut tirer tous les tours, ou faire un tir double puis recharger le tour d'après",
       ],
       isForbidden: false,
       subMetiers: [],
