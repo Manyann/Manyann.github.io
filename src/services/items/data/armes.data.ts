@@ -2169,7 +2169,7 @@ export const getArmesData = (
     },
     {
       libelle: 'Grimoire élémentaire expert (feu)',
-      basePourcentage: 35,
+      basePourcentage: 43,
       region: 'commun',
       origine: getOrigine(zone, 'grimoire'),
       categorie: {
@@ -2191,7 +2191,7 @@ export const getArmesData = (
     },
     {
       libelle: 'Grimoire élémentaire expert (eau)',
-      basePourcentage: 35,
+      basePourcentage: 43,
       region: 'commun',
       origine: getOrigine(zone, 'grimoire'),
       categorie: {
@@ -2213,7 +2213,7 @@ export const getArmesData = (
     },
     {
       libelle: 'Grimoire élémentaire expert (terre)',
-      basePourcentage: 35,
+      basePourcentage: 43,
       region: 'commun',
       origine: getOrigine(zone, 'grimoire'),
       categorie: {
@@ -2235,7 +2235,7 @@ export const getArmesData = (
     },
     {
       libelle: 'Grimoire élémentaire expert (air)',
-      basePourcentage: 35,
+      basePourcentage: 43,
       region: 'commun',
       origine: getOrigine(zone, 'grimoire'),
       categorie: {
@@ -2257,7 +2257,7 @@ export const getArmesData = (
     },
     {
       libelle: 'Grimoire universel',
-      basePourcentage: 25,
+      basePourcentage: 43,
       region: 'commun',
       origine: getOrigine(zone, 'grimoire'),
       categorie: {
