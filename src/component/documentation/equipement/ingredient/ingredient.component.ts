@@ -23,8 +23,10 @@ export interface RecetteDispositif {
   nom: string;
   niveau: number;
   materiaux: string[];
-  /** Coût des matériaux, d'après leurs prix dans l'onglet Gemmes */
+  /** Coût des matériaux, d'après leurs prix en boutique */
   cout: number;
+  /** Recette de balles (lot de 5) plutôt que de dispositif */
+  balle: boolean;
 }
 
 export interface Recette {
@@ -47,6 +49,7 @@ export class IngredientComponent {
   ingredients: Array<Ingredient>;
   recettes: Array<Recette>;
   recettesDispositifs: Array<RecetteDispositif>;
+  recettesBalles: Array<RecetteDispositif>;
   activeIndex = 0;
 
   // --- Atelier d'alchimie ---
@@ -64,7 +67,9 @@ export class IngredientComponent {
       a.libelle.localeCompare(b.libelle),
     );
     this.recettes = this.buildRecettes(this.ingredients);
-    this.recettesDispositifs = this.buildRecettesDispositifs();
+    const recettesArtificier = this.buildRecettesDispositifs();
+    this.recettesDispositifs = recettesArtificier.filter((r) => !r.balle);
+    this.recettesBalles = recettesArtificier.filter((r) => r.balle);
 
     this.recettesAtelier = construireRecettes(
       this.ingredients,
@@ -147,11 +152,7 @@ export class IngredientComponent {
   }
 
   private normaliser(valeur: string): string {
-    return valeur
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-      .trim();
+    return valeur.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
   }
 
   public goToRecette(nom: string): void {
@@ -178,14 +179,23 @@ export class IngredientComponent {
   }
 
   private buildRecettesDispositifs(): Array<RecetteDispositif> {
-    const prix = new Map(
-      ItemHelper.getAllGemmes().map((g) => [g.libelle, g.prix]),
-    );
+    const prix = new Map<string, number>([
+      ...ItemHelper.getAllIngredients().map(
+        (i) => [i.libelle, Number(i.prix)] as [string, number],
+      ),
+      ...ItemHelper.getAllGemmes().map(
+        (g) => [g.libelle, Number(g.prix)] as [string, number],
+      ),
+    ]);
+    const quantite = (q: number) => (q === 0.5 ? '½' : `${q}`);
     return getRecettesArtificierData().map((r) => ({
+      balle: r.type === 'balle',
       id: 'dispositif-' + this.normaliser(r.nom).replace(/[^a-z0-9]+/g, '-'),
       nom: r.nom,
       niveau: r.niveau,
-      materiaux: r.materiaux.map((m) => `${m.quantite} × ${m.libelle}`),
+      materiaux: r.materiaux.map(
+        (m) => `${quantite(m.quantite)} × ${m.libelle}`,
+      ),
       cout: r.materiaux.reduce(
         (total, m) => total + (prix.get(m.libelle) ?? 0) * m.quantite,
         0,

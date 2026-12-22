@@ -1,7 +1,9 @@
 <div class="ingredient-page">
   <div class="page-header">
     <h1>Ingrédients</h1>
-    <p>Liste des ingrédients récoltables, leur zone d'origine et leurs usages.</p>
+    <p>
+      Liste des ingrédients récoltables, leur zone d'origine et leurs usages.
+    </p>
   </div>
 
   <p-tabView class="custom-tabs ingredient-tabs" [(activeIndex)]="activeIndex">
@@ -65,11 +67,18 @@
     <p-tabPanel header="Recettes">
       <h2 class="recette-section">Alchimie</h2>
       <div class="recette-list">
-        <div class="recette-card" *ngFor="let recette of recettes" [id]="recette.id">
+        <div
+          class="recette-card"
+          *ngFor="let recette of recettes"
+          [id]="recette.id"
+        >
           <div class="recette-title">{{ recette.nom }}</div>
 
           <div class="recette-ingredients">
-            <span class="utilite-tag" *ngFor="let ingredient of recette.ingredients">
+            <span
+              class="utilite-tag"
+              *ngFor="let ingredient of recette.ingredients"
+            >
               {{ ingredient }}
             </span>
           </div>
@@ -89,13 +98,46 @@
           <div class="recette-title">{{ recette.nom }}</div>
 
           <div class="recette-ingredients">
-            <span class="utilite-tag" *ngFor="let materiau of recette.materiaux">
+            <span
+              class="utilite-tag"
+              *ngFor="let materiau of recette.materiaux"
+            >
               {{ materiau }}
             </span>
           </div>
 
           <div class="recette-meta">
-            Artificier niveau {{ recette.niveau }} · Coût : {{ recette.cout }} PO
+            Artificier niveau {{ recette.niveau }} · Coût :
+            {{ recette.cout }} PO
+          </div>
+        </div>
+      </div>
+
+      <h2 class="recette-section">Balles de l'Artificier</h2>
+      <p class="recette-section-intro">
+        Une recette donne un lot de 5 balles. Métaux dans l'onglet Gemmes de la
+        boutique, venins dans les ingrédients.
+      </p>
+      <div class="recette-list">
+        <div
+          class="recette-card"
+          *ngFor="let recette of recettesBalles"
+          [id]="recette.id"
+        >
+          <div class="recette-title">{{ recette.nom }}</div>
+
+          <div class="recette-ingredients">
+            <span
+              class="utilite-tag"
+              *ngFor="let materiau of recette.materiaux"
+            >
+              {{ materiau }}
+            </span>
+          </div>
+
+          <div class="recette-meta">
+            Artificier niveau {{ recette.niveau }} · Coût :
+            {{ recette.cout }} PO
           </div>
         </div>
       </div>
@@ -146,8 +188,12 @@
                   [checked]="possedes.has(ingredient.libelle)"
                   (change)="basculerIngredient(ingredient.libelle)"
                 />
-                <span class="atelier-ingredient-nom">{{ ingredient.libelle }}</span>
-                <span class="atelier-ingredient-zone">{{ ingredient.zone }}</span>
+                <span class="atelier-ingredient-nom">{{
+                  ingredient.libelle
+                }}</span>
+                <span class="atelier-ingredient-zone">{{
+                  ingredient.zone
+                }}</span>
               </label>
             </li>
             <li *ngIf="ingredientsFiltres.length === 0" class="atelier-vide">
@@ -167,14 +213,18 @@
 
         <!-- Résultats -->
         <section class="atelier-resultats" aria-live="polite">
-          <div *ngIf="possedes.size === 0" class="atelier-vide atelier-vide-grand">
+          <div
+            *ngIf="possedes.size === 0"
+            class="atelier-vide atelier-vide-grand"
+          >
             <i class="pi pi-sparkles"></i>
             Coche au moins un ingrédient pour voir les recettes.
           </div>
 
           <ng-container *ngIf="possedes.size > 0">
             <h2 class="atelier-section">
-              Réalisables <span class="stat-badge">{{ realisables.length }}</span>
+              Réalisables
+              <span class="stat-badge">{{ realisables.length }}</span>
             </h2>
             <div *ngIf="realisables.length === 0" class="atelier-vide">
               Rien de complet pour l'instant.
@@ -220,7 +270,9 @@
       </button>
       <span *ngIf="possible.recette.resultat as resultat" class="atelier-type">
         {{ resultat.type }}
-        <ng-container *ngIf="resultat.prix">· {{ resultat.prix }} PO</ng-container>
+        <ng-container *ngIf="resultat.prix"
+          >· {{ resultat.prix }} PO</ng-container
+        >
       </span>
     </header>
 
@@ -228,14 +280,14 @@
       *ngIf="possible.recette.resultat?.effets?.length"
       class="atelier-effets"
     >
-      <span *ngFor="let effet of possible.recette.resultat.effets" class="atelier-effet">
+      <span
+        *ngFor="let effet of possible.recette.resultat.effets"
+        class="atelier-effet"
+      >
         {{ effet }}
       </span>
     </div>
-    <p
-      *ngIf="possible.recette.resultat?.informations"
-      class="atelier-infos"
-    >
+    <p *ngIf="possible.recette.resultat?.informations" class="atelier-infos">
       {{ possible.recette.resultat.informations }}
     </p>
 
@@ -255,8 +307,9 @@
     </div>
 
     <p *ngIf="possible.manquants.length === 1" class="atelier-manque">
-      À trouver : <strong>{{ possible.manquants[0].libelle }}</strong>
-      ({{ possible.manquants[0].zone }}, {{ possible.manquants[0].prix }} PO)
+      À trouver : <strong>{{ possible.manquants[0].libelle }}</strong> ({{
+        possible.manquants[0].zone
+      }}, {{ possible.manquants[0].prix }} PO)
     </p>
   </article>
 </ng-template>

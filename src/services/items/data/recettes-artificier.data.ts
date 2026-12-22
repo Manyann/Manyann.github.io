@@ -1,4 +1,4 @@
-/** Un matériau de recette (Poudre noire, métaux, gemmes : voir gemmes.data) */
+/** Un matériau de recette (Poudre noire, métaux, gemmes : voir gemmes.data ; venins : ingredients.data) */
 export interface MateriauRecette {
   libelle: string;
   quantite: number;
@@ -11,12 +11,14 @@ export interface RecetteArtificier {
   /** Niveau d'Artificier requis pour le fabriquer */
   niveau: number;
   materiaux: MateriauRecette[];
+  /** Absent : dispositif. 'balle' : lot de 5 balles. */
+  type?: 'balle';
 }
 
 export const getRecettesArtificierData = (): RecetteArtificier[] => {
   return [
     {
-      nom: 'Feu d\'artifice',
+      nom: "Feu d'artifice",
       niveau: 1,
       materiaux: [
         { libelle: 'Poudre noire', quantite: 1 },
@@ -121,6 +123,85 @@ export const getRecettesArtificierData = (): RecetteArtificier[] => {
       materiaux: [
         { libelle: 'Poudre noire', quantite: 4 },
         { libelle: 'Mithril', quantite: 1 },
+      ],
+    },
+    // Balles : une recette donne un lot de 5
+    {
+      nom: 'Balle de fer',
+      niveau: 1,
+      type: 'balle',
+      materiaux: [{ libelle: 'Fer brut', quantite: 0.5 }],
+    },
+    {
+      nom: 'Balle traçante',
+      niveau: 1,
+      type: 'balle',
+      materiaux: [{ libelle: 'Fer brut', quantite: 1 }],
+    },
+    {
+      nom: 'Balle dum-dum',
+      niveau: 1,
+      type: 'balle',
+      materiaux: [{ libelle: 'Cuivre', quantite: 1 }],
+    },
+    {
+      nom: 'Balle à haute vélocité',
+      niveau: 3,
+      type: 'balle',
+      materiaux: [
+        { libelle: 'Fer brut', quantite: 1 },
+        { libelle: 'Cuivre', quantite: 1 },
+      ],
+    },
+    {
+      nom: 'Balle subsonique',
+      niveau: 3,
+      type: 'balle',
+      materiaux: [{ libelle: 'Étain', quantite: 1 }],
+    },
+    {
+      nom: 'Balle incendiaire',
+      niveau: 3,
+      type: 'balle',
+      materiaux: [
+        { libelle: 'Poudre noire', quantite: 1 },
+        { libelle: 'Cuivre', quantite: 1 },
+      ],
+    },
+    {
+      nom: 'Balle blindée',
+      niveau: 3,
+      type: 'balle',
+      materiaux: [
+        { libelle: 'Fer brut', quantite: 1 },
+        { libelle: 'Étain', quantite: 1 },
+      ],
+    },
+    {
+      nom: 'Balle empoisonnée',
+      niveau: 5,
+      type: 'balle',
+      materiaux: [
+        { libelle: 'Fer brut', quantite: 1 },
+        { libelle: 'Venin de cobra cracheur', quantite: 4 },
+      ],
+    },
+    {
+      nom: 'Balle explosive',
+      niveau: 5,
+      type: 'balle',
+      materiaux: [
+        { libelle: 'Poudre noire', quantite: 2 },
+        { libelle: 'Acier simple', quantite: 1 },
+      ],
+    },
+    {
+      nom: "Balle d'argent",
+      niveau: 7,
+      type: 'balle',
+      materiaux: [
+        { libelle: 'Poudre noire', quantite: 1 },
+        { libelle: 'Argent brut', quantite: 4 },
       ],
     },
   ];
