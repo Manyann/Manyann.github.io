@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { StatistiqueDashboard } from '../models/statistique-dashboard.model';
 import { StatistiqueDashboardData } from '../models/statistique-dashboard-data.model';
-import { getDataSet } from '../utils/chart-dataset.util';
+import { NEUTRE } from '../constants/chart-colors.constant';
 import { StatistiquesService } from '../../../app/services/statistiques.service';
 import { CodeValeur } from '../../model/code-libelle';
 
@@ -14,10 +14,19 @@ export class StatistiqueChartDataService {
     return { title: '', labels: [], datasets: [] };
   }
 
+  /**
+   * @param slice nombre de barres par graphique (null : toutes)
+   * @param couleur couleur d'une barre selon son libellé (héros → joueur)
+   */
   async loadDashboardData(
-    onlyTop = false,
     slice: number | null = null,
+    couleur: (libelle: string) => string = () => NEUTRE,
   ): Promise<StatistiqueDashboard> {
+    const parHeros = (titre: string, valeurs: CodeValeur[]) =>
+      this.toHorizontalBarData(titre, valeurs, couleur);
+    const neutre = (titre: string, valeurs: CodeValeur[]) =>
+      this.toHorizontalBarData(titre, valeurs, () => NEUTRE);
+
     const [
       originesData,
       metiersData,
@@ -45,27 +54,15 @@ export class StatistiqueChartDataService {
     ]);
 
     return {
-      origines: this.toHorizontalBarData('Origines', originesData, onlyTop),
-      metiers: this.toHorizontalBarData('Métiers', metiersData, onlyTop),
-      crits: this.toHorizontalBarData('Critiques', critsData, onlyTop),
-      echecCrits: this.toHorizontalBarData(
-        'Échecs Critiques / Entropiques',
-        echecCritsData,
-        onlyTop,
-      ),
-      degatsTotal: this.toHorizontalBarData(
-        'Dégâts totaux',
-        degatsTotalData,
-        onlyTop,
-      ),
-      degatsMax: this.toHorizontalBarData('Dégâts Max', degatsMaxData, onlyTop),
-      soinsTotal: this.toHorizontalBarData(
-        'Soins totaux',
-        soinsTotalData,
-        onlyTop,
-      ),
-      soinsMax: this.toHorizontalBarData('Soins Max', soinsMaxData, onlyTop),
-      ennemis: this.toHorizontalBarData('Ennemis', ennemisData, onlyTop),
+      origines: neutre('Origines', originesData),
+      metiers: neutre('Métiers', metiersData),
+      crits: parHeros('Critiques', critsData),
+      echecCrits: parHeros('Échecs Critiques / Entropiques', echecCritsData),
+      degatsTotal: parHeros('Dégâts totaux', degatsTotalData),
+      degatsMax: parHeros('Dégâts Max', degatsMaxData),
+      soinsTotal: parHeros('Soins totaux', soinsTotalData),
+      soinsMax: parHeros('Soins Max', soinsMaxData),
+      ennemis: neutre('Ennemis', ennemisData),
       rapportsJoueurMj: this.withTitle(
         'Rapport Crit et Échec Joueurs / MJ',
         rapportsJoueurMjData,
@@ -85,18 +82,23 @@ export class StatistiqueChartDataService {
     };
   }
 
+  /** Barres horizontales : la valeur est écrite à côté du nom */
   private toHorizontalBarData(
     title: string,
     values: CodeValeur[] = [],
-    onlyTop: boolean,
+    couleur: (libelle: string) => string,
   ): StatistiqueDashboardData {
     return {
       title,
-      labels: values.map((x) => x.code),
-      datasets: getDataSet(
-        values.map((x) => x.valeur),
-        onlyTop,
-      ),
+      labels: values.map((x) => `${x.code}  ·  ${x.valeur}`),
+      datasets: [
+        {
+          data: values.map((x) => x.valeur),
+          backgroundColor: values.map((x) => couleur(x.code)),
+          borderRadius: 6,
+          maxBarThickness: 26,
+        },
+      ],
     };
   }
 }

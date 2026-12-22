@@ -1,271 +1,163 @@
 <div class="stats-page">
   <p-tabView class="stats-tabs" (onChange)="onTabChange($event)">
     <p-tabPanel header="Global">
-      <div class="chart-grid">
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataOrigines'"
-          *ngIf="expandedChart === null || expandedChart === 'dataOrigines'"
-        >
-          <p-chart
-            type="bar"
-            #chart
-            [data]="dataOrigines"
-            [options]="optionsBardataOrigines"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataOrigines',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataOrigines',
-            }"
-            (click)="toggleChart('dataOrigines')"
-          ></i>
+      <!-- Chiffres clés -->
+      <div class="chiffres-cles">
+        <div class="chiffre" *ngFor="let chiffre of chiffresCles">
+          <i class="pi {{ chiffre.icone }}"></i>
+          <span class="chiffre-valeur">{{ formater(chiffre.valeur) }}</span>
+          <span class="chiffre-libelle">{{ chiffre.libelle }}</span>
         </div>
+      </div>
 
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataMetiers'"
-          *ngIf="expandedChart === null || expandedChart === 'dataMetiers'"
-        >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataMetiers"
-            [options]="optionsBardataMetiers"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataMetiers',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataMetiers',
-            }"
-            (click)="toggleChart('dataMetiers')"
-          ></i>
+      <!-- Légende des joueurs -->
+      <div class="legende-joueurs" *ngIf="joueurs.length">
+        <span class="legende-joueur" *ngFor="let joueur of joueurs">
+          <span
+            class="pastille"
+            [style.background]="couleurJoueur(joueur.code)"
+          ></span>
+          {{ joueur.code }}
+        </span>
+      </div>
+
+      <section class="section-stats" *ngFor="let section of sections">
+        <h2 class="section-titre">
+          <i class="pi {{ section.icone }}"></i> {{ section.titre }}
+        </h2>
+        <div class="chart-grid">
+          <div
+            class="chart carte-graphique"
+            *ngFor="let graphique of section.graphiques"
+          >
+            <div class="graphique-entete">
+              <span class="graphique-titre">{{ graphique.titre }}</span>
+              <button
+                type="button"
+                class="graphique-agrandir"
+                title="Agrandir"
+                aria-label="Agrandir le graphique"
+                (click)="ouvrirGraphique(graphique)"
+              >
+                <i
+                  class="pi pi-arrow-up-right-and-arrow-down-left-from-center"
+                ></i>
+              </button>
+            </div>
+            <div class="graphique-corps">
+              <p
+                class="graphique-vide"
+                *ngIf="!isLoading && estVide(graphique.cle)"
+              >
+                Pas encore de données.
+              </p>
+              <p class="graphique-vide" *ngIf="isLoading">Chargement…</p>
+              <p-chart
+                *ngIf="!isLoading && !estVide(graphique.cle)"
+                [type]="graphique.type"
+                [data]="donnees(graphique.cle)"
+                [options]="graphique.options"
+                height="100%"
+              />
+            </div>
+          </div>
         </div>
+      </section>
 
+      <!-- Graphique agrandi -->
+      <div
+        class="graphique-fenetre"
+        *ngIf="graphiqueOuvert as graphique"
+        (click)="fermerGraphique()"
+      >
         <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataCrits'"
-          *ngIf="expandedChart === null || expandedChart === 'dataCrits'"
+          class="graphique-fenetre-contenu"
+          role="dialog"
+          aria-modal="true"
+          [attr.aria-label]="graphique.titre"
+          (click)="$event.stopPropagation()"
         >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataCrits"
-            [options]="optionsBardataCrits"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataCrits',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataCrits',
-            }"
-            (click)="toggleChart('dataCrits')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataEchecCrits'"
-          *ngIf="expandedChart === null || expandedChart === 'dataEchecCrits'"
-        >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataEchecCrits"
-            [options]="optionsBardataCritsdataEchecCrits"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataEchecCrits',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataEchecCrits',
-            }"
-            (click)="toggleChart('dataEchecCrits')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataDegatsTotal'"
-          *ngIf="expandedChart === null || expandedChart === 'dataDegatsTotal'"
-        >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataDegatsTotal"
-            [options]="optionsBardataDegatsTotal"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataDegatsTotal',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataDegatsTotal',
-            }"
-            (click)="toggleChart('dataDegatsTotal')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataDegatsMax'"
-          *ngIf="expandedChart === null || expandedChart === 'dataDegatsMax'"
-        >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataDegatsMax"
-            [options]="optionsBardataDegatsMax"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataDegatsMax',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataDegatsMax',
-            }"
-            (click)="toggleChart('dataDegatsMax')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataSoinsTotal'"
-          *ngIf="expandedChart === null || expandedChart === 'dataSoinsTotal'"
-        >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataSoinsTotal"
-            [options]="optionsBardataSoinsTotal"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataSoinsTotal',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataSoinsTotal',
-            }"
-            (click)="toggleChart('dataSoinsTotal')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataSoinsMax'"
-          *ngIf="expandedChart === null || expandedChart === 'dataSoinsMax'"
-        >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataSoinsMax"
-            [options]="optionsBardataSoinsMax"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataSoinsMax',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataSoinsMax',
-            }"
-            (click)="toggleChart('dataSoinsMax')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataEnnemis'"
-          *ngIf="expandedChart === null || expandedChart === 'dataEnnemis'"
-        >
-          <p-chart
-            #chart
-            type="bar"
-            [data]="dataEnnemis"
-            [options]="optionsBardataEnnemis"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataEnnemis',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataEnnemis',
-            }"
-            (click)="toggleChart('dataEnnemis')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataRapports'"
-          *ngIf="
-            (expandedChart === null || expandedChart === 'dataRapports') &&
-            dataRapports.labels.length > 0
-          "
-        >
-          <p-chart
-            type="bar"
-            #chart
-            [data]="dataRapports"
-            [options]="optionsBardataRapports"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataRapports',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataRapports',
-            }"
-            (click)="toggleChart('dataRapports')"
-          ></i>
-        </div>
-
-        <div
-          class="chart"
-          [class.expanded]="expandedChart === 'dataRapportsJoueurMj'"
-          *ngIf="
-            (expandedChart === null ||
-              expandedChart === 'dataRapportsJoueurMj') &&
-            dataRapportsJoueurMj.labels.length > 0
-          "
-        >
-          <p-chart
-            type="bar"
-            #chart
-            [data]="dataRapportsJoueurMj"
-            [options]="optionsBardataRapportsJoueurMj"
-          />
-          <i
-            class="pi"
-            [ngClass]="{
-              'pi-arrow-up-right-and-arrow-down-left-from-center':
-                expandedChart !== 'dataRapportsJoueurMj',
-              'pi-arrow-down-left-and-arrow-up-right-to-center':
-                expandedChart === 'dataRapportsJoueurMj',
-            }"
-            (click)="toggleChart('dataRapportsJoueurMj')"
-          ></i>
+          <div class="graphique-entete">
+            <span class="graphique-titre">{{ graphique.titre }}</span>
+            <button
+              type="button"
+              class="graphique-agrandir"
+              aria-label="Fermer"
+              (click)="fermerGraphique()"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+          <div class="graphique-fenetre-corps">
+            <p-chart
+              [type]="graphique.type"
+              [data]="donnees(graphique.cle, true)"
+              [options]="graphique.options"
+              height="100%"
+            />
+          </div>
         </div>
       </div>
     </p-tabPanel>
 
     <p-tabPanel *ngFor="let joueur of joueurs ?? []" [header]="joueur.code">
-      <div class="top-container">
+      <div class="top-container" *ngIf="joueurCourant === joueur.code">
+        <!-- Carte d'identité -->
+        <div class="carte-identite" *ngIf="carteJoueur as carte">
+          <div class="identite-joueur">
+            <span
+              class="identite-pastille"
+              [style.background]="couleurJoueur(joueur.code)"
+            ></span>
+            <div>
+              <div class="identite-nom">{{ joueur.code }}</div>
+              <div
+                class="identite-hero"
+                *ngIf="carte.heroEnSession as hero; else sansHero"
+              >
+                Joue <strong>{{ hero["nom"] }}</strong> · {{ carte.parcours }}
+              </div>
+              <ng-template #sansHero>
+                <div class="identite-hero">Aucun héros en session</div>
+              </ng-template>
+            </div>
+          </div>
+
+          <div class="identite-infos">
+            <div class="identite-info">
+              <span class="identite-valeur">{{ carte.nombreHeros }}</span>
+              <span class="identite-libelle">héros joués</span>
+            </div>
+            <div class="identite-info">
+              <span class="identite-valeur">{{ carte.origineFavorite }}</span>
+              <span class="identite-libelle">origine préférée</span>
+            </div>
+            <div class="identite-info">
+              <span class="identite-valeur">{{ carte.metierFavori }}</span>
+              <span class="identite-libelle">métier préféré</span>
+            </div>
+          </div>
+
+          <div
+            class="anneau"
+            [style.--progression]="pourcentageObtenus"
+            [attr.aria-label]="
+              nombreObtenus + ' trophées sur ' + trophesJoueur.length
+            "
+          >
+            <div class="anneau-centre">
+              <span class="anneau-valeur">{{ nombreObtenus }}</span>
+              <span class="anneau-total">/ {{ trophesJoueur.length }}</span>
+            </div>
+          </div>
+
+          <div class="classements" *ngIf="carte.classements.length">
+            <span class="classement" *ngFor="let c of carte.classements">
+              <i class="pi pi-trophy"></i> {{ c }}
+            </span>
+          </div>
+        </div>
+
         <p-panel header="Statistiques" class="stats-panel">
           <div class="player-details-container">
             <div class="stat-section">
@@ -344,37 +236,105 @@
           </div>
         </p-panel>
 
-        <p-panel
-          header="{{ trophesJoueur ?? [] | trophes }}"
-          class="stats-panel trophy-panel"
-        >
-          <div class="infos-achivement">
-            <div
-              class="achivement display-{{
-                trophe.categorie <= 3 || trophe.possede
-              }} {{ trophe.possede ? 'bcolor-' + trophe.categorie : '' }}"
-              *ngFor="let trophe of trophesJoueur"
-            >
-              <div class="icon">
-                <i
-                  class="pi pi-crown {{
-                    trophe.possede ? 'color-' + trophe.categorie : ''
-                  }}"
-                ></i>
+        <p-panel header="Trophées" class="stats-panel trophy-panel">
+          <div class="trophees-entete">
+            <div class="trophees-progression">
+              <div class="progression-texte">
+                <strong>{{ nombreObtenus }}</strong> /
+                {{ trophesJoueur.length }} trophées · {{ pourcentageObtenus }} %
               </div>
-
-              <div
-                class="message {{
-                  trophe.possede ? 'color-' + trophe.categorie : ''
-                }}"
-              >
-                <div class="title">{{ trophe.titre }}</div>
-                <div class="description visible-{{ trophe.possede }}">
-                  {{ trophe.description }}
-                </div>
+              <div class="progression-barre">
+                <div
+                  class="progression-remplie"
+                  [style.width.%]="pourcentageObtenus"
+                ></div>
               </div>
             </div>
+
+            <div class="filtre-obtenus" role="group" aria-label="Filtre">
+              <button
+                type="button"
+                [class.actif]="!obtenusSeulement"
+                (click)="basculerObtenus(false)"
+              >
+                Tous
+              </button>
+              <button
+                type="button"
+                [class.actif]="obtenusSeulement"
+                (click)="basculerObtenus(true)"
+              >
+                Obtenus
+              </button>
+            </div>
           </div>
+
+          <div class="rangs">
+            <span
+              class="rang color-{{ rang.categorie }}"
+              *ngFor="let rang of progression"
+            >
+              <i class="pi pi-crown"></i>
+              {{ rang.nom }}
+              <span class="rang-compte"
+                >{{ rang.obtenus }}/{{ rang.total }}</span
+              >
+            </span>
+          </div>
+
+          <div class="infos-achivement">
+            <ng-container *ngFor="let trophe of trophesAffiches">
+              <!-- Trophée secret pas encore obtenu -->
+              <div
+                class="achivement verrouille secret"
+                *ngIf="estSecretCache(trophe); else trophee"
+              >
+                <div class="icon"><i class="pi pi-question"></i></div>
+                <div class="message">
+                  <div class="title">???</div>
+                  <div class="description">
+                    Trophée secret · {{ rangDe(trophe.categorie).nom }}
+                  </div>
+                </div>
+              </div>
+
+              <ng-template #trophee>
+                <div
+                  class="achivement"
+                  [class.verrouille]="!trophe.possede"
+                  [ngClass]="trophe.possede ? 'bcolor-' + trophe.categorie : ''"
+                >
+                  <div class="icon">
+                    <i
+                      class="pi"
+                      [ngClass]="
+                        trophe.possede
+                          ? 'pi-crown color-' + trophe.categorie
+                          : 'pi-lock'
+                      "
+                    ></i>
+                  </div>
+                  <div
+                    class="message"
+                    [ngClass]="
+                      trophe.possede ? 'color-' + trophe.categorie : ''
+                    "
+                  >
+                    <div class="rang-trophee">
+                      {{ rangDe(trophe.categorie).nom }}
+                    </div>
+                    <div class="title">{{ trophe.titre }}</div>
+                    <div class="description">
+                      {{ trophe.possede ? trophe.description : "À découvrir" }}
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+            </ng-container>
+          </div>
+          <p class="trophees-vide" *ngIf="!trophesAffiches.length">
+            Aucun trophée pour l'instant.
+          </p>
         </p-panel>
       </div>
     </p-tabPanel>

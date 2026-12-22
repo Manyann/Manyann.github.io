@@ -248,3 +248,447 @@ p-panel {
     font-size: 0.84rem;
   }
 }
+
+/* =========================
+   VUE D'ENSEMBLE
+========================= */
+.chiffres-cles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.chiffre {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 0.75rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(212, 175, 55, 0.08),
+    rgba(255, 255, 255, 0.01)
+  );
+}
+
+.chiffre .pi {
+  grid-row: 1 / 3;
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+
+.chiffre-valeur {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.1;
+}
+
+.chiffre-libelle {
+  font-size: 0.78rem;
+  color: var(--text-soft);
+}
+
+.legende-joueurs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.legende-joueur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pastille {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+
+.section-stats {
+  margin-top: 1.25rem;
+}
+
+.section-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.carte-graphique {
+  display: flex;
+  flex-direction: column;
+  min-height: 260px;
+}
+
+.graphique-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0.3rem 0.5rem;
+}
+
+.graphique-titre {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.graphique-agrandir {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.graphique-agrandir:hover {
+  color: var(--accent);
+  border-color: rgba(212, 175, 55, 0.4);
+}
+
+/* L'icône du bouton n'est pas l'icône flottante de chart.css */
+.chart .graphique-agrandir i {
+  position: static;
+  padding: 0;
+  background: none;
+}
+
+.graphique-corps {
+  position: relative;
+  flex: 1;
+  min-height: 210px;
+}
+
+.graphique-corps p-chart {
+  position: absolute;
+  inset: 0;
+}
+
+.graphique-vide {
+  margin: 0;
+  padding-top: 4rem;
+  text-align: center;
+  color: var(--text-soft);
+  opacity: 0.7;
+}
+
+.graphique-fenetre {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+}
+
+.graphique-fenetre-contenu {
+  display: flex;
+  flex-direction: column;
+  width: min(1100px, 100%);
+  height: min(85vh, 900px);
+  padding: 1rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: #16191e;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.graphique-fenetre-corps {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.graphique-fenetre-corps p-chart {
+  position: absolute;
+  inset: 0;
+}
+
+/* =========================
+   CARTE D'IDENTITÉ DU JOUEUR
+========================= */
+.carte-identite {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas:
+    "joueur infos anneau"
+    "classements classements anneau";
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0.1),
+    rgba(255, 255, 255, 0.01) 60%
+  );
+  box-shadow: var(--panel-shadow);
+}
+
+.identite-joueur {
+  grid-area: joueur;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.identite-pastille {
+  flex-shrink: 0;
+  width: 0.9rem;
+  height: 3rem;
+  border-radius: 999px;
+}
+
+.identite-nom {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-main);
+  text-transform: capitalize;
+}
+
+.identite-hero {
+  color: var(--text-soft);
+}
+
+.identite-hero strong {
+  color: var(--accent);
+  text-transform: capitalize;
+}
+
+.identite-infos {
+  grid-area: infos;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.identite-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.identite-valeur {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--text-main);
+}
+
+.identite-libelle {
+  font-size: 0.75rem;
+  color: var(--text-soft);
+}
+
+.anneau {
+  grid-area: anneau;
+  --progression: 0;
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--accent) calc(var(--progression) * 1%),
+    rgba(255, 255, 255, 0.08) 0
+  );
+}
+
+.anneau-centre {
+  display: grid;
+  place-items: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 50%;
+  background: #16191e;
+  text-align: center;
+  line-height: 1;
+}
+
+.anneau-valeur {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.anneau-total {
+  font-size: 0.75rem;
+  color: var(--text-soft);
+}
+
+.classements {
+  grid-area: classements;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.classement {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* =========================
+   TROPHÉES
+========================= */
+.trophees-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.trophees-progression {
+  flex: 1 1 260px;
+}
+
+.progression-texte {
+  margin-bottom: 0.4rem;
+  color: var(--text-soft);
+}
+
+.progression-texte strong {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.progression-barre {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.progression-remplie {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #b8912f, var(--accent));
+}
+
+.filtre-obtenus {
+  display: inline-flex;
+  padding: 0.25rem;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.filtre-obtenus button {
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filtre-obtenus button.actif {
+  background: var(--accent);
+  color: #1a1409;
+}
+
+.rangs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.1rem;
+}
+
+.rang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.rang-compte {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.rang-trophee {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  margin-bottom: 0.15rem;
+}
+
+.achivement.verrouille {
+  color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.02);
+  border-style: dashed;
+}
+
+.achivement.verrouille .icon i {
+  font-size: 1.4rem;
+  opacity: 0.6;
+}
+
+.achivement.verrouille:hover {
+  transform: none;
+}
+
+.achivement.secret .title {
+  letter-spacing: 0.2em;
+}
+
+.trophees-vide {
+  margin: 0;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+@media (max-width: 900px) {
+  .carte-identite {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "joueur anneau"
+      "infos infos"
+      "classements classements";
+  }
+
+  .identite-infos {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+}
