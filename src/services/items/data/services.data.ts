@@ -46,7 +46,7 @@ export function getServicesData(): ServiceBoutique[] {
       libelle: 'Soin mineur',
       prix: '5',
       prestataire: 'Mage d’eau / Sylvain',
-      informations: 'Rend 1D + 1 EV (Soin mineur ou Soin de la forêt).',
+      informations: 'Rend 1D + 1 EV.',
       minVille: 0,
       categorie: categorie('service-soins'),
     },
@@ -54,7 +54,7 @@ export function getServicesData(): ServiceBoutique[] {
       libelle: 'Soin sacerdotal',
       prix: '5',
       prestataire: 'Prêtre du Cycle éternel',
-      informations: 'Rend 5 EV + niveau du prêtre (Soin).',
+      informations: 'Rend 5 EV.',
       minVille: 1,
       categorie: categorie('service-soins'),
     },
@@ -62,7 +62,7 @@ export function getServicesData(): ServiceBoutique[] {
       libelle: 'Soin majeur',
       prix: '10',
       prestataire: 'Mage d’eau / Sylvain',
-      informations: 'Rend 2D + 2 + 1D4 EV (Soin majeur ou Soin sylvestre).',
+      informations: 'Rend 2D + 2 + 1D4 EV.',
       minVille: 2,
       categorie: categorie('service-soins'),
     },
@@ -70,8 +70,7 @@ export function getServicesData(): ServiceBoutique[] {
       libelle: 'Soin de groupe',
       prix: '3 / personne',
       prestataire: 'Prêtre du Cycle éternel',
-      informations:
-        'Rend 3 EV + niveau du prêtre à chaque bénéficiaire (minimum 3 personnes).',
+      informations: 'Rend 3 EV à chaque bénéficiaire (minimum 3 personnes).',
       minVille: 1,
       categorie: categorie('service-soins'),
     },
@@ -79,8 +78,7 @@ export function getServicesData(): ServiceBoutique[] {
       libelle: 'Restauration de mana',
       prix: '2',
       prestataire: 'Mage d’eau / Sylvain',
-      informations:
-        'Rend 1D4 + 2 PA (Restauration PA ou Restauration de la nature).',
+      informations: 'Rend 1D4 + 2 PA.',
       minVille: 1,
       categorie: categorie('service-soins'),
     },
@@ -88,15 +86,14 @@ export function getServicesData(): ServiceBoutique[] {
       libelle: 'Purge',
       prix: '50',
       prestataire: 'Mage d’eau',
-      informations:
-        'Retire une altération d’état, selon les conditions du sort.',
+      informations: 'Retire une altération d’état.',
       minVille: 2,
       categorie: categorie('service-soins'),
     },
     {
       libelle: 'Antivenum',
       prix: '50',
-      prestataire: 'Démonologue, niv. 2+',
+      prestataire: 'Démonologue',
       informations: 'Retire les effets d’un poison.',
       minVille: 2,
       categorie: categorie('service-soins'),
@@ -122,7 +119,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Membre végétal',
       prix: '75',
-      prestataire: 'Mage Bois/Végétal niv. 3+ / Sylvain niv. 7+',
+      prestataire: 'Mage Bois/Végétal / Sylvain',
       informations:
         'Remplace un membre amputé ; le malus du membre est divisé par deux.',
       minVille: 3,
@@ -199,7 +196,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Rune de solidité',
       prix: '600',
-      prestataire: 'Forgeur de runes, niv. 4+',
+      prestataire: 'Forgeur de runes',
       informations: 'Une pièce d’armure gagne +1 Armure.',
       minVille: 3,
       regions: ['nain', 'commun', 'volcan'],
@@ -208,7 +205,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Rune de feu',
       prix: '1 500',
-      prestataire: 'Forgeur de runes, niv. 4+',
+      prestataire: 'Forgeur de runes',
       informations: 'Une arme gagne +1D dégâts de feu brut.',
       minVille: 3,
       regions: ['nain', 'commun', 'volcan'],
@@ -217,7 +214,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Rune d’essence',
       prix: '800',
-      prestataire: 'Forgeur de runes, niv. 5+',
+      prestataire: 'Forgeur de runes',
       informations: 'Protection contre un élément sur une arme ou armure.',
       minVille: 3,
       regions: ['nain', 'commun', 'volcan'],
@@ -226,7 +223,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Rune des os',
       prix: '2 000',
-      prestataire: 'Forgeur de runes, niv. 6+',
+      prestataire: 'Forgeur de runes',
       informations:
         '+1 PR naturel. Prestation si le MJ valide l’application à un client.',
       minVille: 4,
@@ -236,7 +233,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Rune de mort',
       prix: '2 500',
-      prestataire: 'Forgeur de runes, niv. 8+',
+      prestataire: 'Forgeur de runes',
       informations:
         '+1 à l’intensité des critiques. Application à un client sur accord du MJ.',
       minVille: 4,
@@ -246,7 +243,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Rune de vie',
       prix: '4 500',
-      prestataire: 'Forgeur de runes, niv. 8+',
+      prestataire: 'Forgeur de runes',
       informations:
         'Critique sur 1 et 2. Application à un client sur accord du MJ.',
       minVille: 4,
@@ -256,7 +253,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Clarentification',
       prix: '1 500',
-      prestataire: 'Démonologue, niv. 4+',
+      prestataire: 'Démonologue',
       informations:
         'Maudit une arme : +5 dégâts bruts mais inflige 1D4 dégâts au porteur.',
       minVille: 3,
@@ -275,7 +272,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Exorcisme',
       prix: '200',
-      prestataire: 'Démonologue, niv. 2+',
+      prestataire: 'Démonologue',
       informations: 'Met fin à une possession.',
       minVille: 2,
       categorie: categorie('service-rituels'),
@@ -309,7 +306,7 @@ export function getServicesData(): ServiceBoutique[] {
     {
       libelle: 'Parchemin de résurrection',
       prix: '2 000',
-      prestataire: 'Conservateur, niv. 8+',
+      prestataire: 'Conservateur',
       informations: 'Réanimation d’un allié.',
       minVille: 4,
       regions: ['commun'],
