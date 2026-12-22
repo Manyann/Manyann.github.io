@@ -242,7 +242,7 @@ export class TrophesService {
     if(Object.values(originesJouees).filter(value => value >= 10).length > 0){
       trophes.push('Le fidèle');
     }
-    if(Object.values(metierJoues).filter(value => value >= 10).length > 0){
+    if(toutesOriginesJouees && tousMetiersJoues){
       trophes.push("L'Alpha et l'Oméga");
     }
     if(toutesOriginesJouees && tousMetiersJoues){
