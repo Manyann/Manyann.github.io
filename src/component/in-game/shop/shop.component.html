@@ -36,8 +36,7 @@
           class="category-switch"
           *ngFor="let category of categorieSelectable"
         >
-          <span>{{ category.libelle }}</span
-          ><p-inputSwitch
+          <span>{{ category.libelle }}</span><p-inputSwitch
             [(ngModel)]="categoryStates[category.code]"
             (onChange)="onCategoryToggle()"
           />
@@ -90,6 +89,14 @@
         <app-shop-gemme
           [selectedVilleType]="selectedVilleType"
         ></app-shop-gemme>
+      </p-tabPanel>
+
+      <p-tabPanel header="Services">
+        <app-shop-service
+          [selectedVilleType]="selectedVilleType"
+          [selectedRegion]="selectedZone"
+          [activeCategorieCodes]="activeCategorieCodes"
+        ></app-shop-service>
       </p-tabPanel>
     </p-tabView>
   </div>
@@ -169,6 +176,19 @@
         <app-shop-gemme
           [selectedVilleType]="selectedVilleType"
         ></app-shop-gemme>
+      </p-tabPanel>
+
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <span class="flex align-items-center gap-2">
+            <i class="pi pi-briefcase" style="font-size: 1rem"></i>
+          </span>
+        </ng-template>
+        <app-shop-service
+          [selectedVilleType]="selectedVilleType"
+          [selectedRegion]="selectedZone"
+          [activeCategorieCodes]="activeCategorieCodes"
+        ></app-shop-service>
       </p-tabPanel>
     </p-tabView>
   </div>

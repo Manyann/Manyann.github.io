@@ -13,8 +13,13 @@ import { GemmeComponent } from './gemme/gemme.component';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { PanelModule } from 'primeng/panel';
 import { AccessoireComponent } from './accessoire/accessoire.component';
-import { Categorie, ItemHelper } from '../../../services/items';
+import {
+  Categorie,
+  ItemHelper,
+  SERVICE_CATEGORIES,
+} from '../../../services/items';
 import { FlecheComponent } from './fleche/fleche.component';
+import { ServiceComponent } from './service/service.component';
 
 @Component({
   selector: 'app-shop',
@@ -33,6 +38,7 @@ import { FlecheComponent } from './fleche/fleche.component';
     PanelModule,
     AccessoireComponent,
     FlecheComponent,
+    ServiceComponent,
   ],
   templateUrl: './shop.component.html',
   styleUrls: ['../../../assets/css/tabview.css', './shop.component.css'],
@@ -107,6 +113,8 @@ export class ShopComponent {
       this.buildCategories(this.categoriesPotions);
     } else if (event.index === 4) {
       this.buildCategories(this.categoriesFleches);
+    } else if (event.index === 6) {
+      this.buildCategories(SERVICE_CATEGORIES);
     } else {
       this.buildCategories([]);
     }

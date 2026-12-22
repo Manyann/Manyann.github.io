@@ -1,0 +1,73 @@
+<div class="desktop-view">
+  <p-table
+    [value]="items"
+    [scrollable]="true"
+    scrollHeight="35rem"
+    dataKey="libelle"
+    rowGroupMode="subheader"
+    groupRowsBy="groupe"
+    styleClass="mt-3 boutique-table-service"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Service</th>
+        <th>Prix (PO)</th>
+        <th>Prestataire</th>
+        <th>Disponible dès</th>
+        <th>Informations</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="groupheader" let-item>
+      <tr class="group-header">
+        <td colspan="100%">
+          <div>{{ item.categorie.libelle }}</div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-item>
+      <tr>
+        <td class="td-nom">{{ item.libelle }}</td>
+        <td class="td-prix">{{ item.prix }}</td>
+        <td>{{ item.prestataire }}</td>
+        <td>{{ item.disponibilite }}</td>
+        <td class="td-infos">{{ item.informations }}</td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">Aucun service disponible ici.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<div class="mobile-cards">
+  <p *ngIf="!items.length" class="vide">Aucun service disponible ici.</p>
+  <div *ngFor="let item of items" class="mobile-card">
+    <div class="mobile-card-header">
+      <div class="mobile-card-title">{{ item.libelle }}</div>
+    </div>
+
+    <div class="mobile-stats-grid">
+      <div class="mobile-stat">
+        <span class="mobile-stat-label">PO</span>
+        <span class="stat-badge">{{ item.prix }}</span>
+      </div>
+      <div class="mobile-stat">
+        <span class="mobile-stat-label">Prestataire</span>
+        <span class="stat-badge">{{ item.prestataire }}</span>
+      </div>
+      <div class="mobile-stat">
+        <span class="mobile-stat-label">Dès</span>
+        <span class="stat-badge">{{ item.disponibilite }}</span>
+      </div>
+      <div class="mobile-stat">
+        <span class="mobile-stat-label">Info</span>
+        <span class="stat-badge">{{ item.informations }}</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -11,3 +11,4 @@ export * from './data/potions.data';
 export * from './data/recettes-artificier.data';
 export * from './utils/item-loot.util';
 export * from './utils/alchimie.util';
+export * from './data/services.data';
