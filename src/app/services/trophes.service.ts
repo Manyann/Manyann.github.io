@@ -131,6 +131,7 @@ export class TrophesService {
     'barbare': 0,
     'berzerk': 0,
     'bourgeois': 0,
+    'barde': 0,
     'celebrite': 0,
     'chasseur-de-monstres': 0,
     'chasseur-de-primes': 0,
@@ -152,11 +153,13 @@ export class TrophesService {
     'inquisiteur': 0,
     'legion-celeste': 0,
     'mage': 0,
+    'menestrel': 0,
     'maitre-d-armes': 0,
     'moine': 0,
     'ninja': 0,
     'noble': 0,
     'paladin': 0,
+    'peintre': 0,
     'pirate': 0,
     'prestidigitateur': 0,
     'pretre': 0,
@@ -229,7 +232,11 @@ export class TrophesService {
     if(toutesOriginesJouees){
       trophes.push('Joueur du monde');
     }
-    if(Object.keys(this.getTrophesMetierBase()).every((metier) => (metierJoues[metier] ?? 0) > 0)){
+    // Barbare n'est plus un métier jouable : il ne compte pas pour Polyvalent
+    const metiersBase = Object.keys(this.getTrophesMetierBase()).filter(
+      (metier) => metier !== 'barbare',
+    );
+    if(metiersBase.every((metier) => (metierJoues[metier] ?? 0) > 0)){
       trophes.push('Polyvalent');
     }
     if(Object.values(originesJouees).filter(value => value >= 10).length > 0){

@@ -925,7 +925,7 @@ export class HerosService {
     if ([16, 17, 18].some((e) => heroEchecs.includes(e))) {
       trophes.push(await this.setTrophe(joueur, 'Sacrieur'));
     }
-    if ([3, 5].some((e) => heroEchecs.includes(e))) {
+    if ([3, 4, 5].some((e) => heroEchecs.includes(e))) {
       trophes.push(await this.setTrophe(joueur, 'Petite sieste reposante'));
     }
     if (heroEchecs.length > 0) {
