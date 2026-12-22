@@ -390,9 +390,7 @@ export function createMetiers(): Array<Metier> {
       adresse: { type: 'min', nombre: '11+' },
       force: { type: 'min', nombre: '10+' },
       chance: new Caracteristique(),
-      caracteristiques: [
-        'Soigneux : -1 à la rupture de tout son équipement',
-      ],
+      caracteristiques: ['Soigneux : -1 à la rupture de tout son équipement'],
       restrictions: ['Armure limite : Cuir travaillé'],
       competencesHerites: ['AEC', 'BDD', 'FDP'],
       competencesSpeciales: [
@@ -472,7 +470,7 @@ export function createMetiers(): Array<Metier> {
       force: new Caracteristique(),
       chance: new Caracteristique(),
       caracteristiques: [
-        'Remèdes : les potions de soins qu\'il confectionne rendent +2 PV',
+        "Remèdes : les potions de soins qu'il confectionne rendent +2 PV",
       ],
       restrictions: ['3PR Max'],
       competencesHerites: ['CU', 'IDS', 'NT', 'PS'],
@@ -714,7 +712,12 @@ export function createMetiers(): Array<Metier> {
         'Armure limite : Cuir travaillé',
       ],
       competencesHerites: ['CDG', 'ER', 'LDM', 'ME', 'PI'],
-      competencesSpeciales: [],
+      competencesSpeciales: [
+        'Anathème : Une fois par combat, il désigne une cible. Pendant 3 tours, elle ne peut plus lancer de sort',
+        'Bûcher purificateur : Sa première attaque sur une cible inflige Brûlure (1D brut tous les 2 tours)',
+        "Fanatisme : Insensible à la peur, à l'intimidation et au contrôle mental",
+        "Sceau du profane : Une fois par combat, sur un test INT, peut intercepter un sort pour l'emprisonner dans son sceau et le relâcher au moment voulu sur une cible",
+      ],
       isForbidden: false,
       subMetiers: [],
       shortCodeParents: ['DM', 'CM'],
