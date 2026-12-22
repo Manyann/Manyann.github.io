@@ -6,22 +6,14 @@ import { ServiceBoutique, getServicesData } from '../../../../services/items';
 /** Rang de chaque taille de ville, comparé au minVille des services. */
 const RANG_VILLE: Record<string, number> = {
   bourgade: 0,
-  campement: 1,
+  campement: 3,
   'ville-petite': 1,
   'ville-moyenne': 2,
   'ville-grande': 3,
   capitale: 4,
 };
 
-const LIBELLE_RANG = [
-  'Partout',
-  'Petite ville',
-  'Moyenne ville',
-  'Grande ville',
-  'Capitale',
-];
-
-type ServiceVente = ServiceBoutique & { groupe: string; disponibilite: string };
+type ServiceVente = ServiceBoutique & { groupe: string };
 
 @Component({
   selector: 'app-shop-service',
@@ -48,7 +40,6 @@ export class ServiceComponent implements OnChanges {
     this.tous = services.map((s) => ({
       ...s,
       groupe: `${ordre.indexOf(s.categorie.code)}-${s.categorie.code}`,
-      disponibilite: LIBELLE_RANG[s.minVille] ?? '',
     }));
     this.items = this.tous;
   }

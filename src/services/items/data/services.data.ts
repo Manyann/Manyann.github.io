@@ -25,6 +25,18 @@ export const SERVICE_CATEGORIES: Categorie[] = [
   { code: 'service-transport', libelle: 'Transport et mercenariat' },
 ];
 
+/** Libellés courts, pour les switchs de filtre de la boutique. */
+export const SERVICE_CATEGORIES_COURTES: Categorie[] = [
+  { code: 'service-soins', libelle: 'Soins' },
+  { code: 'service-forge', libelle: 'Forge' },
+  { code: 'service-runes', libelle: 'Runes' },
+  { code: 'service-rituels', libelle: 'Rituels' },
+  { code: 'service-ingenierie', libelle: 'Ingénierie' },
+  { code: 'service-expertise', libelle: 'Expertise' },
+  { code: 'service-hebergement', libelle: 'Hébergement' },
+  { code: 'service-transport', libelle: 'Transport' },
+];
+
 const categorie = (code: string): Categorie =>
   SERVICE_CATEGORIES.find((x) => x.code === code)!;
 

@@ -13,7 +13,6 @@
         <th>Service</th>
         <th>Prix (PO)</th>
         <th>Prestataire</th>
-        <th>Disponible dès</th>
         <th>Informations</th>
       </tr>
     </ng-template>
@@ -31,14 +30,13 @@
         <td class="td-nom">{{ item.libelle }}</td>
         <td class="td-prix">{{ item.prix }}</td>
         <td>{{ item.prestataire }}</td>
-        <td>{{ item.disponibilite }}</td>
         <td class="td-infos">{{ item.informations }}</td>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="5">Aucun service disponible ici.</td>
+        <td colspan="4">Aucun service disponible ici.</td>
       </tr>
     </ng-template>
   </p-table>
@@ -59,10 +57,6 @@
       <div class="mobile-stat">
         <span class="mobile-stat-label">Prestataire</span>
         <span class="stat-badge">{{ item.prestataire }}</span>
-      </div>
-      <div class="mobile-stat">
-        <span class="mobile-stat-label">Dès</span>
-        <span class="stat-badge">{{ item.disponibilite }}</span>
       </div>
       <div class="mobile-stat">
         <span class="mobile-stat-label">Info</span>

@@ -16,7 +16,7 @@ import { AccessoireComponent } from './accessoire/accessoire.component';
 import {
   Categorie,
   ItemHelper,
-  SERVICE_CATEGORIES,
+  SERVICE_CATEGORIES_COURTES,
 } from '../../../services/items';
 import { FlecheComponent } from './fleche/fleche.component';
 import { ServiceComponent } from './service/service.component';
@@ -114,7 +114,7 @@ export class ShopComponent {
     } else if (event.index === 4) {
       this.buildCategories(this.categoriesFleches);
     } else if (event.index === 6) {
-      this.buildCategories(SERVICE_CATEGORIES);
+      this.buildCategories(SERVICE_CATEGORIES_COURTES);
     } else {
       this.buildCategories([]);
     }
