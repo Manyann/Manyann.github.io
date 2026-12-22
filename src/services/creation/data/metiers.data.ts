@@ -844,6 +844,8 @@ export function createMetiers(): Array<Metier> {
       competencesHerites: ['AM', 'ADB', 'TDM'],
       competencesSpeciales: [
         'Enchaînement : +1 PI pour chaque attaque réussie. Réinitialise si pas de dégâts infligés',
+        'Riposte : Après une parade réussie, il contre-attaque immédiatement',
+        "Arsenal : Aucun malus de maniement, quelle que soit l'arme, ambidextrie comprise",
       ],
       shortCodeParents: ['SO'],
       isForbidden: false,
