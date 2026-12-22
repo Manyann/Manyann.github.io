@@ -68,7 +68,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: "Anneau d'intelligence",
         prix: 500,
-        basePourcentage: 90,
+        basePourcentage: 80,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '1',
@@ -89,7 +89,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: "Anneau d'adresse",
         prix: 500,
-        basePourcentage: 90,
+        basePourcentage: 80,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -110,7 +110,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Anneau de force',
         prix: 500,
-        basePourcentage: 90,
+        basePourcentage: 80,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -131,7 +131,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Anneau de fortune',
         prix: 777,
-        basePourcentage: 90,
+        basePourcentage: 65,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -278,7 +278,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Serti de discernement',
         prix: 1000,
-        basePourcentage: 75,
+        basePourcentage: 65,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '1',
@@ -299,7 +299,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Serti de dextérité',
         prix: 1000,
-        basePourcentage: 75,
+        basePourcentage: 65,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -320,7 +320,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Serti de vigueur',
         prix: 1000,
-        basePourcentage: 75,
+        basePourcentage: 65,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -341,7 +341,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: "Serti d'offensive",
         prix: 2000,
-        basePourcentage: 60,
+        basePourcentage: 50,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -362,7 +362,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Serti de riposte',
         prix: 2000,
-        basePourcentage: 60,
+        basePourcentage: 50,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -383,7 +383,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Serti de cuirasse',
         prix: 2000,
-        basePourcentage: 60,
+        basePourcentage: 50,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -467,7 +467,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Intaille de lucidité',
         prix: 2000,
-        basePourcentage: 50,
+        basePourcentage: 45,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '1',
@@ -488,7 +488,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Intaille de virtuosité',
         prix: 2000,
-        basePourcentage: 50,
+        basePourcentage: 45,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -509,7 +509,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Intaille de puissance',
         prix: 2000,
-        basePourcentage: 50,
+        basePourcentage: 45,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
