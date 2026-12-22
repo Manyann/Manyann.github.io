@@ -78,7 +78,7 @@ export function getServicesData(): ServiceBoutique[] {
       libelle: 'Restauration de mana',
       prix: '2',
       prestataire: 'Mage d’eau / Sylvain',
-      informations: 'Rend 1D4 + 2 PA.',
+      informations: 'Rend 1D4 + 2 EA.',
       minVille: 1,
       categorie: categorie('service-soins'),
     },

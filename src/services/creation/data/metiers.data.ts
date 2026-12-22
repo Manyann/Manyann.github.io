@@ -160,7 +160,7 @@ export function createMetiers(): Array<Metier> {
       restrictions: ['Armure limite : Cuir travaillé'],
       competencesHerites: ['DE', 'DS', 'PI', 'IDS', 'TC'],
       competencesSpeciales: [
-        "Faucon : Le ranger peut compter sur son animal de compagnie. Impuissant en combat mais permet d'observer une zone. Grâce au faucon, les aventuriers ont moins de chance de faire des rencontres (1-3 au dé 8)",
+        "Faucon : Le rôdeur peut compter sur son animal de compagnie. Impuissant en combat mais permet d'observer une zone. Grâce au faucon, les aventuriers ont moins de chance de faire des rencontres (1-3 au dé 8)",
         'Fabrication : Capes, capuchons, gants, flèches',
       ],
       shortCodeParents: ['VO'],
@@ -205,7 +205,7 @@ export function createMetiers(): Array<Metier> {
         '+1PRD',
         '+2 épreuves charisme (+4 sexe opposé)',
         '+2 jets chance',
-        'Repos bien mérité : Alliés +1EV/PA par heure de repos',
+        'Repos bien mérité : Alliés +1EV/EA par heure de repos',
       ],
       restrictions: ['Armes à 2 mains', 'Bouclier', 'Armure limite : Cuir'],
       competencesHerites: ['AEC', 'JED', 'MEP', 'MEP', 'NT', 'PE', 'TDP'],
@@ -334,7 +334,7 @@ export function createMetiers(): Array<Metier> {
       restrictions: ['Armure limite : Maille'],
       competencesHerites: ['ADR', 'CH', 'ER', 'FA', 'TC'],
       competencesSpeciales: [
-        "Sens des affaires : Une fois par jour le bourgeois peut jouer en bourse. Il choisit d'engager une somme en PO. Avec 1D6, de 1 à 2 il gagne de l'argent, 3 et 4 rien, de 4 à 6 il perd de l'argent. 1D20 pour savoir le pourcentage d'argent gagné ou perdu",
+        "Sens des affaires : Une fois par jour le bourgeois peut jouer en bourse. Il choisit d'engager une somme en PO. Avec 1D6, de 1 à 2 il gagne de l'argent, 3 et 4 rien, de 5 à 6 il perd de l'argent. 1D20 pour savoir le pourcentage d'argent gagné ou perdu",
       ],
       shortCodeParents: ['*', 'AT'],
       isForbidden: false,

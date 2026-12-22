@@ -1700,7 +1700,7 @@ export const getArmuresData = (
       attaque: '',
       parade: '',
       rupture: '1',
-      informations: '+1 récupération PA',
+      informations: '+1 récupération EA',
     },
     {
       libelle: 'Chapeau du Maître des Dimensions',
