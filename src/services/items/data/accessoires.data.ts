@@ -152,7 +152,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: "Anneau d'attaque",
         prix: 1000,
-        basePourcentage: 80,
+        basePourcentage: 65,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -173,7 +173,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Anneau de parade',
         prix: 1000,
-        basePourcentage: 80,
+        basePourcentage: 65,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -194,7 +194,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Anneau de solidité',
         prix: 1000,
-        basePourcentage: 80,
+        basePourcentage: 65,
         categorie: { code: 'anneau', libelle: 'Anneau' },
         courage: '',
         intelligence: '',
@@ -656,7 +656,7 @@ export const getAccessoiresData = (): Accessoire[] => {
       {
         libelle: 'Collier de critique',
         prix: 4000,
-        basePourcentage: 60,
+        basePourcentage: 50,
         categorie: { code: 'collier', libelle: 'Collier' },
         courage: '',
         intelligence: '',

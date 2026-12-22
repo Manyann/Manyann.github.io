@@ -1276,7 +1276,7 @@ export const getPotionsData = (): Potion[] => {
     },
     {
       libelle: 'Élixir du Disciple Parfait',
-      basePourcentage: 70,
+      basePourcentage: 40,
       region: 'commun',
       origine: '',
       categorie: {
@@ -1300,7 +1300,7 @@ export const getPotionsData = (): Potion[] => {
     },
     {
       libelle: "Larmes d'Éclipse",
-      basePourcentage: 70,
+      basePourcentage: 50,
       region: 'commun',
       origine: '',
       categorie: {

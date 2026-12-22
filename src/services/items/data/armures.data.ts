@@ -1437,7 +1437,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Robe du Seigneur des Arcanes (feu)',
-      basePourcentage: 75,
+      basePourcentage: 65,
       region: 'commun',
       origine: getOrigine(zone, 'robe'),
       categorie: {
@@ -1459,7 +1459,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Robe du Seigneur des Arcanes (eau)',
-      basePourcentage: 75,
+      basePourcentage: 65,
       region: 'commun',
       origine: getOrigine(zone, 'robe'),
       categorie: {
@@ -1481,7 +1481,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Robe du Seigneur des Arcanes (terre)',
-      basePourcentage: 75,
+      basePourcentage: 65,
       region: 'commun',
       origine: getOrigine(zone, 'robe'),
       categorie: {
@@ -1503,7 +1503,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Robe du Seigneur des Arcanes (air)',
-      basePourcentage: 75,
+      basePourcentage: 65,
       region: 'commun',
       origine: getOrigine(zone, 'robe'),
       categorie: {
@@ -1525,7 +1525,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Robe du Crépuscule',
-      basePourcentage: 70,
+      basePourcentage: 50,
       region: 'commun',
       origine: getOrigine(zone, 'robe'),
       categorie: {
@@ -1547,7 +1547,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Robe du Tisseur de Réalités',
-      basePourcentage: 65,
+      basePourcentage: 40,
       region: 'commun',
       origine: getOrigine(zone, 'robe'),
       categorie: {
@@ -1682,7 +1682,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Chapeau de l’Astral Infini',
-      basePourcentage: 70,
+      basePourcentage: 50,
       region: 'commun',
       origine: getOrigine(zone, 'chapeau'),
       categorie: {
@@ -1704,7 +1704,7 @@ export const getArmuresData = (
     },
     {
       libelle: 'Chapeau du Maître des Dimensions',
-      basePourcentage: 65,
+      basePourcentage: 40,
       region: 'commun',
       origine: getOrigine(zone, 'chapeau'),
       categorie: {
