@@ -25,7 +25,11 @@ export function createOrigines(): Array<Origine> {
       adresse: new Caracteristique(),
       force: { type: 'min', nombre: '13+' },
       chance: new Caracteristique(),
-      caracteristiques: ['35EV', '+1AT -1PRD'],
+      caracteristiques: [
+        '35EV',
+        '+1AT -1PRD',
+        'Ignore les malus des armes à 2 mains',
+      ],
       restrictions: ['Arbalètes', 'Armure complete', 'Bouclier'],
       competencesHerites: ['ADB', 'BP', 'CDN', 'IN', 'SDP', 'TV', 'TDM*'],
       competencesSpeciales: [],
