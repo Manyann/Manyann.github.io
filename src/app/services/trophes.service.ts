@@ -227,7 +227,10 @@ export class TrophesService {
       allOrigines.every((origine) => (originesJouees[origine['code']] ?? 0) > 0);
     const tousMetiersJoues =
       allMetiers.length > 0 &&
-      allMetiers.every((metier) => (metierJoues[metier['code']] ?? 0) > 0);
+      allMetiers
+        // Barbare n'est plus un métier jouable
+        .filter((metier) => metier['code'] !== 'barbare')
+        .every((metier) => (metierJoues[metier['code']] ?? 0) > 0);
 
     if(toutesOriginesJouees){
       trophes.push('Joueur du monde');
@@ -242,10 +245,12 @@ export class TrophesService {
     if(Object.values(originesJouees).filter(value => value >= 10).length > 0){
       trophes.push('Le fidèle');
     }
+    // L'Alpha et l'Oméga : toutes les origines et tous les métiers, évolutions comprises
     if(toutesOriginesJouees && tousMetiersJoues){
       trophes.push("L'Alpha et l'Oméga");
     }
-    if(toutesOriginesJouees && tousMetiersJoues){
+    // 1001 vies : toutes les origines et tous les métiers de base
+    if(toutesOriginesJouees && metiersBase.every((metier) => (metierJoues[metier] ?? 0) > 0)){
       trophes.push('1001 vies');
     }
     
