@@ -1,595 +1,225 @@
 <div class="gestion-page">
-  <p-tabView>
-    <p-tabPanel header="session">
-      <p-splitter [style]="{ height: '40rem' }">
-        <ng-template pTemplate>
-          <div class="session-layout">
-            <div class="gestion-card session-table-card">
-              <div class="gestion-title">Session</div>
-              <div class="gestion-subtitle">Gestion des héros actifs</div>
+  <header class="gestion-header">
+    <div>
+      <h1>Gestion de la session</h1>
+      <p class="gestion-intro">
+        {{ herosEnSession.length }} héros en session ·
+        {{ joueurs.length }} joueurs
+      </p>
+    </div>
 
-              <p-table
-                class="gestion-table"
-                responsiveLayout="scroll"
-                [scrollable]="true"
-                [tableStyle]="{ 'min-width': '30rem' }"
-                [value]="(allHeros$ | async) ?? [] | isFromSession"
-              >
-                <ng-template pTemplate="header">
-                  <tr>
-                    <th>Joueur</th>
-                    <th>Nom</th>
-                    <th>Niveau</th>
-                    <th>Type</th>
-                  </tr>
-                </ng-template>
-                <ng-template pTemplate="body" let-hero>
-                  <tr (click)="handleSelect(hero.nom)">
-                    <td>{{ hero.code_joueur }}</td>
-                    <td>{{ hero.nom }}</td>
-                    <td>{{ hero.niveau }}</td>
-                    <td>{{ hero.origine | heroType: herosTypes ?? [] }}</td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
+    <div class="gestion-actions">
+      <p-button
+        label="Héros"
+        icon="pi pi-plus"
+        (onClick)="ouvrirCreation(undefined, $event)"
+      />
+      <p-button
+        label="Combat"
+        icon="pi pi-caret-right"
+        (onClick)="goToCombat()"
+      />
+      <p-button
+        label="Km / or"
+        icon="pi pi-chart-line"
+        severity="secondary"
+        (onClick)="ouvrirStats($event)"
+      />
+      <p-button
+        label="Vider le cache"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [text]="true"
+        (onClick)="resetStorage()"
+      />
+    </div>
+  </header>
 
-            <div class="gestion-card session-actions-card">
-              <div class="gestion-title">Actions</div>
-              <div class="session-actions">
-                <p-button
-                  class="m-2"
-                  (onClick)="triggerAjouter($event)"
-                  label="Hero"
-                  icon="pi pi-plus"
-                />
-                <p-button
-                  class="m-2"
-                  (onClick)="goToCombat()"
-                  label="Combat"
-                  icon="pi pi-caret-right"
-                />
-                <p-button
-                  class="m-2"
-                  (onClick)="triggerAjouterStats($event)"
-                  label="Ajouter statistique"
-                  icon="pi pi-chart-line"
-                />
-                <p-button
-                  class="m-2"
-                  (onClick)="resetStorage()"
-                  label="Vider le cache"
-                  icon="pi pi-exclamation-triangle"
-                />
-              </div>
-            </div>
+  <div class="cartes">
+    <section class="carte" *ngFor="let carte of cartes">
+      <div class="carte-entete">
+        <span class="carte-joueur">{{ carte.code }}</span>
+        <button
+          type="button"
+          class="lien-action"
+          (click)="ouvrirCreation(carte.code, $event)"
+          title="Créer un héros pour ce joueur"
+        >
+          <i class="pi pi-plus"></i> Nouveau héros
+        </button>
+      </div>
+
+      <!-- Héros en session -->
+      <div class="hero" *ngIf="carte.enSession as hero; else aucunHero">
+        <div class="hero-ligne">
+          <div class="hero-identite">
+            <span class="hero-nom">{{ hero["nom"] }}</span>
+            <span class="hero-origine">{{
+              libelleOrigine(hero["origine"])
+            }}</span>
           </div>
-        </ng-template>
+          <span class="pastille-session">En session</span>
+        </div>
 
-        <ng-template pTemplate>
-          <div *ngFor="let hero of (hero$ | async) ?? []" class="hero-panel">
-            <div class="hero-header">
-              <h2>{{ hero["nom"] }}</h2>
-              <div class="hero-sub">Niveau {{ hero["niveau"] }}</div>
-            </div>
-
-            <div class="hero-section">
-              <div class="section-title">Statistiques</div>
-
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <span>Niveau</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge">{{ hero["niveau"] }}</span>
-                    <p-button
-                      ariaLabel="Monter d'un niveau"
-                      title="Monter d'un niveau"
-                      (onClick)="levelUp(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Or</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge">{{ hero["or"] }}</span>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Destin</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge">{{ hero["destin"] }}</span>
-                    <p-button
-                      ariaLabel="Retirer un point de destin"
-                      title="Retirer un point de destin"
-                      (onClick)="removeDestin(hero['nom'])"
-                      icon="pi pi-minus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Bon</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge stat-good">{{
-                      hero["bon_point"]
-                    }}</span>
-                    <p-button
-                      ariaLabel="Ajouter un bon point"
-                      title="Ajouter un bon point"
-                      (onClick)="addBonPoint(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Mauvais</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge stat-bad">{{
-                      hero["mauvais_point"]
-                    }}</span>
-                    <p-button
-                      ariaLabel="Ajouter un mauvais point"
-                      title="Ajouter un mauvais point"
-                      (onClick)="addMauvaisPoint(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Morts</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge stat-dead">{{
-                      hero["morts"]
-                    }}</span>
-                    <p-button
-                      ariaLabel="Ajouter une mort"
-                      title="Ajouter une mort"
-                      (onClick)="addMort(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="hero-section">
-              <div class="section-title">Équipement</div>
-
-              <div class="equip-grid">
-                <div class="equip-box">
-                  <div class="equip-title">Équipé</div>
-
-                  <div
-                    *ngFor="
-                      let arme of (armes$ | async)?.armes ?? []
-                        | shouldBeEquipe: true
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Déséquiper l'arme"
-                        title="Déséquiper l'arme"
-                        (onClick)="desequipe(hero['nom'], arme.code)"
-                        icon="pi pi-arrow-right"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label">{{ arme.libelle }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'arme"
-                        title="Supprimer l'arme"
-                        (onClick)="supprimer(hero['nom'], arme.code)"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    *ngFor="
-                      let armure of (armures$ | async)?.armures ?? []
-                        | shouldBeEquipe: true
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Déséquiper l'armure"
-                        title="Déséquiper l'armure"
-                        (onClick)="desequipeArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-arrow-right"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label">{{ armure["libelle"] }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'armure"
-                        title="Supprimer l'armure"
-                        (onClick)="supprimerArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="equip-box">
-                  <div class="equip-title">
-                    <span>Inventaire</span>
-                    <p-button
-                      ariaLabel="Ajouter de l'équipement"
-                      title="Ajouter de l'équipement"
-                      (onClick)="triggerAjouterStuff($event)"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-
-                  <div
-                    *ngFor="
-                      let arme of (armes$ | async)?.armes ?? []
-                        | shouldBeEquipe: false
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Équiper l'arme"
-                        title="Équiper l'arme"
-                        (onClick)="equipe(hero['nom'], arme.code)"
-                        icon="pi pi-arrow-left"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label">{{ arme.libelle }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'arme"
-                        title="Supprimer l'arme"
-                        (onClick)="supprimer(hero['nom'], arme.code)"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    *ngFor="
-                      let armure of (armures$ | async)?.armures ?? []
-                        | shouldBeEquipe: false
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Équiper l'armure"
-                        title="Équiper l'armure"
-                        (onClick)="equipeArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-arrow-left"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label">{{ armure["libelle"] }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'armure"
-                        title="Supprimer l'armure"
-                        (onClick)="supprimerArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </ng-template>
-      </p-splitter>
-    </p-tabPanel>
-
-    <p-tabPanel *ngFor="let joueur of joueurs" [header]="joueur.code">
-      <p-splitter [style]="{ height: '40rem' }">
-        <ng-template pTemplate>
-          <p-table
-            class="gestion-table table-overflow"
-            responsiveLayout="scroll"
-            [scrollable]="true"
-            [tableStyle]="{ 'min-width': '30rem' }"
-            [value]="(allHeros$ | async) ?? [] | hero: joueur.code"
+        <div class="hero-metier">
+          <span class="parcours">{{ parcours(hero) }}</span>
+          <button
+            type="button"
+            class="bouton-evoluer"
+            (click)="ouvrirEvolution(hero, $event)"
           >
-            <ng-template pTemplate="header">
-              <tr>
-                <th>Nom</th>
-                <th>Niveau</th>
-                <th>Type</th>
-                <th>Session</th>
-              </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-hero>
-              <tr (click)="handleSelect(hero.nom)">
-                <td class="{{ hero.vivant ? 'c-green' : 'c-red' }}">
-                  {{ hero.nom }}
-                </td>
-                <td>{{ hero.niveau }}</td>
-                <td>{{ hero.origine | heroType: herosTypes ?? [] }}</td>
-                <td>
-                  <p-inputSwitch
-                    *ngIf="hero.vivant"
-                    [(ngModel)]="hero.actif"
-                    (onChange)="changeSession($event, hero.nom)"
-                  ></p-inputSwitch>
-                </td>
-              </tr>
-            </ng-template>
-          </p-table>
-        </ng-template>
+            <i class="pi pi-arrow-up-right"></i> Évoluer
+          </button>
+        </div>
 
-        <ng-template pTemplate>
-          <div *ngFor="let hero of (hero$ | async) ?? []" class="hero-panel">
-            <div class="hero-header">
-              <h2>{{ hero["nom"] }}</h2>
-            </div>
-
-            <div class="hero-section">
-              <div class="section-title">Statistiques</div>
-
-              <div class="stats-grid">
-                <div class="stat-item">
-                  <span>Niveau</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge">{{ hero["niveau"] }}</span>
-                    <p-button
-                      ariaLabel="Monter d'un niveau"
-                      title="Monter d'un niveau"
-                      (onClick)="levelUp(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Or</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge">{{ hero["or"] }}</span>
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Destin</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge">{{ hero["destin"] }}</span>
-                    <p-button
-                      ariaLabel="Retirer un point de destin"
-                      title="Retirer un point de destin"
-                      (onClick)="removeDestin(hero['nom'])"
-                      icon="pi pi-minus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Bon</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge stat-good">{{
-                      hero["bon_point"]
-                    }}</span>
-                    <p-button
-                      ariaLabel="Ajouter un bon point"
-                      title="Ajouter un bon point"
-                      (onClick)="addBonPoint(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Mauvais</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge stat-bad">{{
-                      hero["mauvais_point"]
-                    }}</span>
-                    <p-button
-                      ariaLabel="Ajouter un mauvais point"
-                      title="Ajouter un mauvais point"
-                      (onClick)="addMauvaisPoint(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-
-                <div class="stat-item">
-                  <span>Morts</span>
-                  <div class="stat-value-inline">
-                    <span class="stat-badge stat-dead">{{
-                      hero["morts"]
-                    }}</span>
-                    <p-button
-                      ariaLabel="Ajouter une mort"
-                      title="Ajouter une mort"
-                      (onClick)="addMort(hero['nom'])"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="hero-section">
-              <div class="section-title">Équipement</div>
-
-              <div class="equip-grid">
-                <div class="equip-box">
-                  <div class="equip-title">Équipé</div>
-
-                  <div
-                    *ngFor="
-                      let arme of (armes$ | async)?.armes ?? []
-                        | shouldBeEquipe: true
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Déséquiper l'arme"
-                        title="Déséquiper l'arme"
-                        (onClick)="desequipe(hero['nom'], arme.code)"
-                        icon="pi pi-arrow-right"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label text-center">{{
-                      arme.libelle
-                    }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'arme"
-                        title="Supprimer l'arme"
-                        (onClick)="supprimer(hero['nom'], arme.code)"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    *ngFor="
-                      let armure of (armures$ | async)?.armures ?? []
-                        | shouldBeEquipe: true
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Déséquiper l'armure"
-                        title="Déséquiper l'armure"
-                        (onClick)="desequipeArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-arrow-right"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label text-center">{{
-                      armure["libelle"]
-                    }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'armure"
-                        title="Supprimer l'armure"
-                        (onClick)="supprimerArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div class="equip-box">
-                  <div class="equip-title">
-                    <span>Inventaire</span>
-                    <p-button
-                      ariaLabel="Ajouter de l'équipement"
-                      title="Ajouter de l'équipement"
-                      (onClick)="triggerAjouterStuff($event)"
-                      icon="pi pi-plus"
-                      class="bt-sm"
-                    />
-                  </div>
-
-                  <div
-                    *ngFor="
-                      let arme of (armes$ | async)?.armes ?? []
-                        | shouldBeEquipe: false
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Équiper l'arme"
-                        title="Équiper l'arme"
-                        (onClick)="equipe(hero['nom'], arme.code)"
-                        icon="pi pi-arrow-left"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label text-center">{{
-                      arme.libelle
-                    }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'arme"
-                        title="Supprimer l'arme"
-                        (onClick)="supprimer(hero['nom'], arme.code)"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div
-                    *ngFor="
-                      let armure of (armures$ | async)?.armures ?? []
-                        | shouldBeEquipe: false
-                    "
-                    class="equip-item"
-                  >
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Équiper l'armure"
-                        title="Équiper l'armure"
-                        (onClick)="equipeArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-arrow-left"
-                        class="blue-dot bt-sm"
-                      />
-                    </div>
-                    <span class="equip-label text-center">{{
-                      armure["libelle"]
-                    }}</span>
-                    <div class="equip-actions">
-                      <p-button
-                        ariaLabel="Supprimer l'armure"
-                        title="Supprimer l'armure"
-                        (onClick)="supprimerArmure(hero['nom'], armure['code'])"
-                        icon="pi pi-trash"
-                        class="red-dot bt-sm"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Niveau</span>
+            <span class="stat-valeur">{{ hero["niveau"] }}</span>
+            <button
+              type="button"
+              class="stat-bouton"
+              title="Monter d'un niveau"
+              aria-label="Monter d'un niveau"
+              (click)="levelUp(hero['nom'])"
+            >
+              <i class="pi pi-plus"></i>
+            </button>
           </div>
-        </ng-template>
-      </p-splitter>
-    </p-tabPanel>
-  </p-tabView>
+          <div class="stat">
+            <span class="stat-label">Destin</span>
+            <span class="stat-valeur">{{ hero["destin"] }}</span>
+            <button
+              type="button"
+              class="stat-bouton"
+              title="Retirer un point de destin"
+              aria-label="Retirer un point de destin"
+              (click)="removeDestin(hero['nom'])"
+            >
+              <i class="pi pi-minus"></i>
+            </button>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Bon</span>
+            <span class="stat-valeur bon">{{ hero["bon_point"] }}</span>
+            <button
+              type="button"
+              class="stat-bouton"
+              title="Ajouter un bon point"
+              aria-label="Ajouter un bon point"
+              (click)="addBonPoint(hero['nom'])"
+            >
+              <i class="pi pi-plus"></i>
+            </button>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Mauvais</span>
+            <span class="stat-valeur mauvais">{{ hero["mauvais_point"] }}</span>
+            <button
+              type="button"
+              class="stat-bouton"
+              title="Ajouter un mauvais point"
+              aria-label="Ajouter un mauvais point"
+              (click)="addMauvaisPoint(hero['nom'])"
+            >
+              <i class="pi pi-plus"></i>
+            </button>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Morts</span>
+            <span class="stat-valeur mort">{{ hero["morts"] }}</span>
+            <button
+              type="button"
+              class="stat-bouton"
+              title="Ajouter une mort"
+              aria-label="Ajouter une mort"
+              (click)="addMort(hero['nom'])"
+            >
+              <i class="pi pi-plus"></i>
+            </button>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Or</span>
+            <span class="stat-valeur">{{ hero["or"] }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Km</span>
+            <span class="stat-valeur">{{ hero["km"] }}</span>
+          </div>
+        </div>
 
+        <button
+          type="button"
+          class="lien-action retirer"
+          (click)="retirerDeSession(hero)"
+        >
+          Retirer de la session
+        </button>
+      </div>
+
+      <ng-template #aucunHero>
+        <p class="aucun-hero">Aucun héros en session.</p>
+      </ng-template>
+
+      <!-- Autres héros du joueur -->
+      <div class="autres" *ngIf="carte.autres.length">
+        <div class="autres-titre">Autres héros</div>
+        <div class="autre" *ngFor="let hero of carte.autres">
+          <div class="autre-infos">
+            <span class="autre-nom" [class.mort]="!hero['vivant']">{{
+              hero["nom"]
+            }}</span>
+            <span class="autre-detail">
+              Niv. {{ hero["niveau"] }} · {{ parcours(hero) }}
+            </span>
+          </div>
+          <button
+            *ngIf="hero['vivant']"
+            type="button"
+            class="lien-action"
+            (click)="mettreEnSession(hero)"
+          >
+            Jouer
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Évolution de métier -->
+  <app-sidebar [(visible)]="evolutionVisible">
+    <div class="sidebar-origine-title">
+      Faire évoluer {{ evolutionHero?.["nom"] }}
+    </div>
+    <p class="evolution-actuel" *ngIf="evolutionHero">
+      Parcours : <strong>{{ parcours(evolutionHero) }}</strong>
+    </p>
+    <div class="evolutions" *ngIf="evolutions.length; else aucuneEvolution">
+      <button
+        type="button"
+        class="evolution"
+        *ngFor="let evolution of evolutions"
+        [disabled]="evolution.interdit"
+        (click)="evoluer(evolution)"
+      >
+        <span>{{ evolution.nom }}</span>
+        <small *ngIf="evolution.interdit">Interdit à son origine</small>
+      </button>
+    </div>
+    <ng-template #aucuneEvolution>
+      <p class="aucune-evolution">Ce métier n'a pas d'évolution.</p>
+    </ng-template>
+  </app-sidebar>
+
+  <!-- Création d'un héros -->
   <app-sidebar [(visible)]="sidebarVisible">
-      <div class="sidebar-origine-title">Ajouter un héros</div>
+    <div class="sidebar-origine-title">Ajouter un héros</div>
     <div class="sidebar-form">
       <div class="sidebar-form-item">
         <span>Joueur :</span>
         <p-dropdown
           [options]="joueurs"
           [(ngModel)]="addJoueur"
-          name="addJoueur"
           optionLabel="code"
           optionValue="code"
           placeholder="Joueur"
@@ -599,141 +229,99 @@
 
       <div class="sidebar-form-item">
         <span>Nom :</span>
-        <input
-          type="text"
-          class="textAsNumberStyle"
-          pInputText
-          [(ngModel)]="addNom"
-        />
+        <input type="text" class="textAsNumberStyle" [(ngModel)]="addNom" />
       </div>
 
       <div class="sidebar-form-item">
         <span>Origine :</span>
-        <p-autoComplete
+        <p-dropdown
+          [options]="origines"
           [(ngModel)]="addOrigine"
-          name="addOrigine"
-          [dropdown]="true"
-          [suggestions]="herosTypesSelect ?? []"
           optionLabel="libelle"
-          placeholder="origine"
-          (completeMethod)="search($event)"
+          optionValue="code"
+          [filter]="true"
+          filterBy="libelle"
+          placeholder="Origine"
+          class="w-12"
         />
       </div>
 
       <div class="sidebar-form-item">
         <span>Métier :</span>
-        <p-autoComplete
+        <p-dropdown
+          [options]="metiers"
           [(ngModel)]="addMetier"
-          name="addMetier"
-          [dropdown]="true"
-          [suggestions]="herosMetiersSelect ?? []"
           optionLabel="libelle"
-          placeholder="métier"
-          (completeMethod)="searchMetier($event)"
+          optionValue="code"
+          [filter]="true"
+          filterBy="libelle"
+          placeholder="Métier"
+          class="w-12"
         />
       </div>
 
       <div class="sidebar-form-item">
         <span>Niveau :</span>
-        <p-inputNumber
-          class="no-margin"
-          [(ngModel)]="addNiveau"
-          name="addNiveau"
-        />
+        <p-inputNumber class="no-margin" [(ngModel)]="addNiveau" />
       </div>
 
       <div class="sidebar-form-item">
         <span>Or :</span>
-        <p-inputNumber class="no-margin" [(ngModel)]="addOr" name="addOr" />
+        <p-inputNumber class="no-margin" [(ngModel)]="addOr" />
       </div>
 
       <div class="sidebar-form-item">
         <span>Point de destin :</span>
-        <p-inputNumber
-          class="no-margin"
-          [(ngModel)]="addDestin"
-          name="addDestin"
-        />
+        <p-inputNumber class="no-margin" [(ngModel)]="addDestin" />
+      </div>
+
+      <div class="sidebar-form-item en-session">
+        <label for="addEnSession">
+          Mettre en session
+          <small>Remplace le héros actuel du joueur</small>
+        </label>
+        <p-inputSwitch [(ngModel)]="addEnSession" inputId="addEnSession" />
       </div>
 
       <div class="sidebar-form-item form-actions">
-        <p-button (onClick)="valider()" [disabled]="!peutValiderHero()">Valider</p-button>
+        <p-button (onClick)="valider()" [disabled]="!peutValiderHero()"
+          >Valider</p-button
+        >
       </div>
     </div>
   </app-sidebar>
 
-  <p-sidebar [(visible)]="sidebarStuffVisible">
-    <div class="add-panel">
-      <div class="sidebar-form-title">Gérer l'équipement</div>
-
-      <div class="mt-2">
-        <span>Armes :</span>
+  <!-- Km / or pour le groupe -->
+  <app-sidebar [(visible)]="sidebarStatsVisible">
+    <div class="sidebar-origine-title">Ajouter des km et de l'or</div>
+    <div class="sidebar-form">
+      <div class="sidebar-form-item">
+        <span>Héros :</span>
         <p-multiSelect
-          [options]="herosArmesSelect"
-          [(ngModel)]="addArmes"
-          optionLabel="libelle"
-          placeholder="armes"
-        />
-      </div>
-
-      <div class="mt-2">
-        <span>Armures :</span>
-        <p-multiSelect
-          [options]="herosArmuresSelect"
-          [(ngModel)]="addArmures"
-          optionLabel="libelle"
-          placeholder="armures"
-        />
-      </div>
-
-      <div class="mt-2 form-actions">
-        <p-button (onClick)="validerStuff()">Valider</p-button>
-      </div>
-    </div>
-  </p-sidebar>
-
-  <p-sidebar [(visible)]="sidebarStatsVisible">
-    <div class="add-panel">
-      <div class="sidebar-form-title">Ajouter des statistiques</div>
-
-      <div class="mt-2">
-        <span>Hero(s) :</span>
-        <p-multiSelect
-          [options]="(allHeros$ | async) ?? [] | isFromSession"
+          [options]="herosEnSession"
           [(ngModel)]="addStatsHero"
-          name="addStatsHero"
           optionLabel="nom"
-          placeholder="Hero(s)"
+          placeholder="Héros en session"
           class="w-12"
         />
       </div>
 
-      <div class="mt-2">
+      <div class="sidebar-form-item">
         <span>Kms :</span>
-        <p-inputNumber [(ngModel)]="addKmParcourus" placeholder="Kms" />
+        <p-inputNumber class="no-margin" [(ngModel)]="addKmParcourus" />
       </div>
 
-      <div class="mt-2">
+      <div class="sidebar-form-item">
         <span>Or :</span>
-        <p-inputNumber [(ngModel)]="addOrs" placeholder="Ors" />
+        <p-inputNumber class="no-margin" [(ngModel)]="addOrs" />
       </div>
 
-      <div class="mt-2 form-actions">
+      <div class="sidebar-form-item form-actions">
         <p-button (onClick)="validerStats()">Valider</p-button>
       </div>
     </div>
-  </p-sidebar>
+  </app-sidebar>
 
-  <p-confirmDialog>
-    <ng-template #message let-message>
-      <div
-        class="flex flex-col items-center w-full gap-4 border-b border-surface-200 dark:border-surface-700"
-      >
-        <i [ngClass]="message.icon" class="!text-6xl text-primary-500"></i>
-        <p>{{ message.message }}</p>
-      </div>
-    </ng-template>
-  </p-confirmDialog>
-
-  <p-toast></p-toast>
+  <p-confirmDialog />
+  <p-toast />
 </div>

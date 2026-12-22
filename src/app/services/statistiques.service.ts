@@ -119,7 +119,7 @@ export class StatistiquesService {
 
       heros.forEach((hero) => {
         libelle =
-          metiers.find((x) => x['code'] == hero['metier'])!['libelle'] ??
+          metiers.find((x) => x['code'] == hero['metier'])?.['libelle'] ??
           hero['metier'];
         if (statistiques.find((x) => x.code == libelle) === undefined) {
           statistiques.push({ code: libelle, valeur: 0 });
@@ -761,7 +761,7 @@ export class StatistiquesService {
 
     for (const hero of heros) {
       libelle =
-        metiers.find((x) => x['code'] == hero['metier'])!['libelle'] ??
+        metiers.find((x) => x['code'] == hero['metier'])?.['libelle'] ??
         hero['metier'];
       if (originesCount[libelle] === undefined) {
         originesCount[libelle] = 0;

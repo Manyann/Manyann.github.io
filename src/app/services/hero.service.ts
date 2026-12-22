@@ -101,6 +101,60 @@ export class HerosService {
     );
   }
 
+  /**
+   * Met ce héros en session et en retire les autres héros du même joueur :
+   * un joueur ne joue qu'un personnage à la fois.
+   */
+  async mettreEnSession(nom: string) {
+    const heros = await this.getAll();
+    const hero = heros.find((x) => x['nom'] === nom);
+    if (!hero) return;
+
+    const autresActifs = heros.filter(
+      (x) =>
+        x['code_joueur'] === hero['code_joueur'] &&
+        x['nom'] !== nom &&
+        x['actif'],
+    );
+    await Promise.all([
+      ...autresActifs.map((x) => this.updateSession(x['nom'], false)),
+      this.updateSession(nom, true),
+    ]);
+  }
+
+  /** Fait évoluer le héros vers un sous-métier, en gardant son parcours */
+  async evoluer(nom: string, nouveauMetier: string): Promise<string[]> {
+    const hero = (await this.getByName(nom))[0];
+    if (!hero) return [];
+
+    const parcours: string[] = [
+      ...(hero['parcours'] ?? [hero['metier']]),
+      nouveauMetier,
+    ];
+    await setDoc(
+      doc(this.firestore, 'heros', nom),
+      { metier: nouveauMetier, parcours },
+      { merge: true },
+    );
+    this.storage.updatePropertyInStorage<DocumentData, string>(
+      StorageKeys.HEROS,
+      'nom',
+      nom,
+      'metier',
+      nouveauMetier,
+    );
+    this.storage.updatePropertyInStorage<DocumentData, string[]>(
+      StorageKeys.HEROS,
+      'nom',
+      nom,
+      'parcours',
+      parcours,
+    );
+
+    const trophe = this.trophesService.getTrophesMetier()[nouveauMetier];
+    return trophe ? [await this.setTrophe(hero['code_joueur'], trophe)] : [];
+  }
+
   async add(
     joueur: string,
     nom: string,
@@ -109,12 +163,14 @@ export class HerosService {
     or: number,
     destin: number,
     niveau: number,
+    enSession: boolean = false,
   ): Promise<string[]> {
     let document: DocumentData = {
       code_joueur: joueur,
       nom: nom.toLowerCase(),
       origine: origine,
       metier: metier,
+      parcours: [metier],
       or: or,
       destin: destin,
       niveau: niveau,
@@ -131,6 +187,10 @@ export class HerosService {
 
     await setDoc(doc(this.firestore, 'heros', nom.toLowerCase()), document);
     this.storage.addElementInStorageGroup(StorageKeys.HEROS, document);
+
+    if (enSession) {
+      await this.mettreEnSession(nom.toLowerCase());
+    }
 
     //#region trophes
 

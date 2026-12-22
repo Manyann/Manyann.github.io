@@ -1,368 +1,272 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TabViewModule } from 'primeng/tabview';
-import { SplitterModule } from 'primeng/splitter';
-import { JoueursService } from '../../app/services/joueur.service';
-import { HerosService } from '../../app/services/hero.service';
-import { TableModule } from 'primeng/table';
-import {
-  HeroPipe,
-  HeroTypePipe,
-  IsFromSessionPipe,
-  ShouldBeEquipePipe,
-} from './gestion.pipe';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { DocumentData } from '@angular/fire/firestore';
-import { ItemsService } from '../../app/services/items.service';
-import {
-  InputSwitchModule,
-  InputSwitchOnChangeEvent,
-} from 'primeng/inputswitch';
-import {
-  AutoCompleteCompleteEvent,
-  AutoCompleteModule,
-} from 'primeng/autocomplete';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { SidebarModule } from 'primeng/sidebar';
+import { InputSwitchModule } from 'primeng/inputswitch';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ConfirmationService } from 'primeng/api';
-import { Router } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
+import { ConfirmationService } from 'primeng/api';
+import { JoueursService } from '../../app/services/joueur.service';
+import { HerosService } from '../../app/services/hero.service';
 import { SidebarComponent } from '../common/sidebar/sidebar.component';
 import { Toaster } from '../../utils/toaster';
-import { HeroArmes, HeroArmures } from '../../services/items';
+import {
+  EvolutionPossible,
+  MetierEvolution,
+} from '../../services/creation/metier-evolution';
+
+/** Un joueur et ses héros, tels qu'affichés sur une carte */
+interface CarteJoueur {
+  code: string;
+  enSession: DocumentData | undefined;
+  autres: DocumentData[];
+}
 
 @Component({
   selector: 'app-ingame',
   standalone: true,
   imports: [
     CommonModule,
-    ToastModule,
-    TabViewModule,
-    SplitterModule,
-    TableModule,
-    InputSwitchModule,
     FormsModule,
-    AutoCompleteModule,
-    DropdownModule,
     ButtonModule,
-    ReactiveFormsModule,
+    DropdownModule,
     InputNumberModule,
-    SidebarModule,
+    InputSwitchModule,
     MultiSelectModule,
     ConfirmDialogModule,
-    HeroPipe,
-    HeroTypePipe,
-    IsFromSessionPipe,
-    ShouldBeEquipePipe,
+    ToastModule,
     SidebarComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './gestion.component.html',
   styleUrls: [
     '../../assets/css/sidebar-stats.css',
-    './gestion.component.css',
     '../../assets/css/badge.css',
+    './gestion.component.css',
   ],
 })
 export class GestionComponent {
-  title = 'nhbk';
-  joueurs: any[] = [];
-  allHeros$: Promise<DocumentData[]> | undefined;
-  herosService: HerosService;
-  armesService: ItemsService;
-  hero$: Promise<DocumentData[]> | undefined;
-  armes$: Promise<HeroArmes> | undefined;
-  armures$: Promise<HeroArmures> | undefined;
-  herosTypes: DocumentData[] | undefined;
-  herosMetiers: DocumentData[] | undefined;
+  joueurs: DocumentData[] = [];
+  heros: DocumentData[] = [];
+  origines: DocumentData[] = [];
+  metiers: DocumentData[] = [];
+  cartes: CarteJoueur[] = [];
+  herosEnSession: DocumentData[] = [];
 
-  sidebarVisible: boolean;
-  sidebarStuffVisible: boolean;
-  sidebarStatsVisible: boolean;
+  // Création d'un héros
+  sidebarVisible = false;
+  addJoueur = '';
+  addNom = '';
+  addOrigine = '';
+  addMetier = '';
+  addNiveau = 1;
+  addOr = 0;
+  addDestin = 0;
+  addEnSession = true;
 
-  herosMetiersSelect: DocumentData[] | undefined;
-  herosTypesSelect: DocumentData[] | undefined;
-  herosArmuresSelect: DocumentData[] | undefined;
-  herosArmesSelect: DocumentData[] | undefined;
-
-  addJoueur: string = '';
-  addNom: string = '';
-  addOrigine: { code: string; libelle: string } = { code: ' ', libelle: ' ' };
-  addMetier: { code: string; libelle: string } = { code: ' ', libelle: ' ' };
-  addDestin: number = 0;
-  addOr: number = 0;
-  addNiveau: number = 1;
-  addhero: string = '';
-  addArmes: Array<string> = [];
-  addArmures: Array<string> = [];
+  // Statistiques de groupe (km / or)
+  sidebarStatsVisible = false;
   addStatsHero: DocumentData[] = [];
-  addKmParcourus: number = 0;
-  addOrs: number = 0;
+  addKmParcourus = 0;
+  addOrs = 0;
 
-  confirmationService: ConfirmationService;
+  // Évolution de métier
+  evolutionHero: DocumentData | undefined;
+  evolutions: EvolutionPossible[] = [];
+  evolutionVisible = false;
 
   constructor(
     joueursService: JoueursService,
-    herosService: HerosService,
-    armesService: ItemsService,
-    confirmationService: ConfirmationService,
+    private herosService: HerosService,
+    private confirmationService: ConfirmationService,
     private toaster: Toaster,
     private router: Router,
   ) {
-    this.confirmationService = confirmationService;
+    joueursService.getAll().then((joueurs) => {
+      this.joueurs = joueurs;
+      this.construireCartes();
+    });
+    this.charger();
+  }
 
-    this.sidebarVisible = false;
-    this.sidebarStuffVisible = false;
-    this.sidebarStatsVisible = false;
+  //#region Données
 
-    joueursService.getAll().then((snap) => {
-      this.joueurs = snap;
-    });
+  private async charger() {
+    const [heros, origines, metiers] = await Promise.all([
+      this.herosService.getAll(),
+      this.herosService.getAllOrigine(),
+      this.herosService.getAllMetier(),
+    ]);
+    this.heros = heros;
+    this.origines = [...origines].sort((a, b) =>
+      String(a['libelle']).localeCompare(String(b['libelle'])),
+    );
+    this.metiers = [...metiers].sort((a, b) =>
+      String(a['libelle']).localeCompare(String(b['libelle'])),
+    );
+    this.construireCartes();
+  }
 
-    this.allHeros$ = herosService.getAll();
-    this.herosService = herosService;
-    this.armesService = armesService;
-    herosService.getAllOrigine().then((snap) => {
-      this.herosTypes = snap;
-    });
-    herosService.getAllMetier().then((snap) => {
-      this.herosMetiers = snap;
-    });
-    armesService.getAllArmes().then((snap) => {
-      this.herosArmesSelect = snap;
-    });
-    armesService.getAllArmures().then((snap) => {
-      this.herosArmuresSelect = snap;
+  private async rafraichir() {
+    this.heros = await this.herosService.getAll();
+    this.construireCartes();
+  }
+
+  private construireCartes() {
+    this.herosEnSession = this.heros.filter((h) => h['actif']);
+    this.cartes = this.joueurs.map((joueur) => {
+      const heros = this.heros
+        .filter((h) => h['code_joueur'] === joueur['code'])
+        .sort((a, b) => Number(!!b['vivant']) - Number(!!a['vivant']));
+      const enSession = heros.find((h) => h['actif']);
+      return {
+        code: joueur['code'],
+        enSession,
+        autres: heros.filter((h) => h !== enSession),
+      };
     });
   }
 
-  resetStorage() {
-    this.confirmationService.confirm({
-      header: 'Vider le cache ?',
-      message:
-        'Les données seront rechargées depuis la base. Utile si un autre appareil a modifié la session.',
-      icon: 'pi pi-refresh',
-      acceptLabel: 'Vider',
-      rejectLabel: 'Annuler',
-      accept: () => {
-        this.herosService.resetStorage();
-        this.reloadData();
-        this.toaster.info('Cache vidé, données rechargées', 'refresh');
-      },
-    });
+  libelleOrigine(code: string): string {
+    return this.origines.find((o) => o['code'] === code)?.['libelle'] ?? code;
   }
 
-  /** Recharge les listes affichées après un vidage du cache */
-  private reloadData() {
-    this.allHeros$ = this.herosService.getAll();
-    this.herosService.getAllOrigine().then((snap) => (this.herosTypes = snap));
-    this.herosService.getAllMetier().then((snap) => (this.herosMetiers = snap));
-    if (this.addhero) {
-      this.handleSelect(this.addhero);
-    }
+  libelleMetier(code: string): string {
+    return (
+      this.metiers.find((m) => m['code'] === code)?.['libelle'] ??
+      MetierEvolution.getNom(code)
+    );
   }
 
-  /** Le héros ne peut être créé que si les champs obligatoires sont remplis */
+  /** Parcours affiché : Guerrier → Berzerk */
+  parcours(hero: DocumentData): string {
+    const etapes: string[] = hero['parcours'] ?? [hero['metier']];
+    return etapes.map((m) => this.libelleMetier(m)).join(' → ');
+  }
+
+  //#endregion
+
+  //#region Session
+
+  async mettreEnSession(hero: DocumentData) {
+    await this.herosService.mettreEnSession(hero['nom']);
+    await this.rafraichir();
+    this.toaster.info(`${hero['nom']} rejoint la session`, 'users');
+  }
+
+  async retirerDeSession(hero: DocumentData) {
+    await this.herosService.updateSession(hero['nom'], false);
+    await this.rafraichir();
+  }
+
+  //#endregion
+
+  //#region Évolution de métier
+
+  ouvrirEvolution(hero: DocumentData, event?: Event) {
+    // Sinon le clic remonte au document et referme aussitôt le panneau
+    event?.stopPropagation();
+    this.evolutionHero = hero;
+    this.evolutions = MetierEvolution.getEvolutions(
+      hero['metier'],
+      hero['origine'],
+    );
+    this.evolutionVisible = true;
+  }
+
+  async evoluer(evolution: EvolutionPossible) {
+    if (!this.evolutionHero || evolution.interdit) return;
+    const nom = this.evolutionHero['nom'];
+    this.evolutionVisible = false;
+
+    const trophes = await this.herosService.evoluer(nom, evolution.slug);
+    this.handleTrophes(trophes);
+    await this.rafraichir();
+    this.toaster.success(`${nom} devient ${evolution.nom}`, 'star');
+  }
+
+  //#endregion
+
+  //#region Statistiques du héros
+
+  async levelUp(nom: string) {
+    this.handleTrophes(await this.herosService.addNiveau(nom));
+    await this.rafraichir();
+  }
+
+  async removeDestin(nom: string) {
+    this.handleTrophes(await this.herosService.removeDestin(nom));
+    await this.rafraichir();
+  }
+
+  async addBonPoint(nom: string) {
+    this.handleTrophes(await this.herosService.addBonPoint(nom));
+    await this.rafraichir();
+  }
+
+  async addMauvaisPoint(nom: string) {
+    this.handleTrophes(await this.herosService.addMauvaisPoint(nom));
+    await this.rafraichir();
+  }
+
+  async addMort(nom: string) {
+    await this.herosService.addMort(nom);
+    await this.rafraichir();
+  }
+
+  //#endregion
+
+  //#region Création d'un héros
+
+  ouvrirCreation(joueur?: string, event?: Event) {
+    event?.stopPropagation();
+    if (joueur) this.addJoueur = joueur;
+    this.addEnSession = true;
+    this.sidebarVisible = true;
+  }
+
   peutValiderHero(): boolean {
     return (
       !!this.addJoueur &&
       this.addNom.trim().length > 0 &&
-      !!this.addOrigine?.code?.trim() &&
-      !!this.addMetier?.code?.trim()
+      !!this.addOrigine &&
+      !!this.addMetier
     );
   }
 
-  handleSelect(hero: string) {
-    this.addhero = hero;
-    this.hero$ = this.herosService.getByName(hero);
-    this.armes$ = this.armesService.getArmesByHero(hero);
-    this.armures$ = this.armesService.getArmuresByHero(hero);
-  }
-
-  changeSession(e: InputSwitchOnChangeEvent, heroNom: string) {
-    e.originalEvent.stopPropagation();
-    this.herosService.updateSession(heroNom, e.checked).then(() => {
-      this.allHeros$ = this.herosService.getAll();
-    });
-  }
-
-  search(event: AutoCompleteCompleteEvent) {
-    let filtered: any[] = [];
-    let query = event.query;
-    this.herosTypesSelect = this.herosTypes ?? [];
-    for (let i = 0; i < this.herosTypesSelect.length; i++) {
-      let type = this.herosTypesSelect[i];
-      if (type['libelle'].toLowerCase().indexOf(query.toLowerCase()) == 0) {
-        filtered.push(type);
-      }
-    }
-
-    this.herosTypesSelect = filtered;
-  }
-
-  searchMetier(event: AutoCompleteCompleteEvent) {
-    let filtered: any[] = [];
-    let query = event.query;
-    this.herosMetiersSelect = this.herosMetiers ?? [];
-    for (let i = 0; i < this.herosMetiersSelect.length; i++) {
-      let type = this.herosMetiersSelect[i];
-      if (type['libelle'].toLowerCase().indexOf(query.toLowerCase()) == 0) {
-        filtered.push(type);
-      }
-    }
-
-    this.herosMetiersSelect = filtered;
-  }
-
-  triggerAjouter(event: MouseEvent) {
-    event.stopPropagation();
-    this.sidebarVisible = true;
-  }
-
-  triggerAjouterStuff(event: MouseEvent) {
-    event.stopPropagation();
-    this.sidebarStuffVisible = true;
-  }
-
-  triggerAjouterStats(event: MouseEvent) {
-    event.stopPropagation();
-    this.sidebarStatsVisible = true;
-  }
-
-  goToCombat() {
-    this.router.navigate(['/gestion/combat']);
-  }
-
-  valider() {
+  async valider() {
     if (!this.peutValiderHero()) {
       this.toaster.warning('Joueur, nom, origine et métier sont obligatoires');
       return;
     }
     this.sidebarVisible = false;
-    this.herosService
-      .add(
-        this.addJoueur,
-        this.addNom.trim(),
-        this.addOrigine.code,
-        this.addMetier.code,
-        this.addOr,
-        this.addDestin,
-        this.addNiveau,
-      )
-      .then((trophes) => {
-        this.handleTrophes(trophes);
-        this.allHeros$ = this.herosService.getAll();
-        this.addNom = '';
-      });
+    const trophes = await this.herosService.add(
+      this.addJoueur,
+      this.addNom.trim(),
+      this.addOrigine,
+      this.addMetier,
+      this.addOr,
+      this.addDestin,
+      this.addNiveau,
+      this.addEnSession,
+    );
+    this.handleTrophes(trophes);
+    this.addNom = '';
+    await this.rafraichir();
   }
 
-  equipe(hero: string, armeCode: string) {
-    this.armesService.equipe(hero, armeCode).then((trophes) => {
-      this.handleTrophes(trophes);
-      this.handleSelect(hero);
-    });
-  }
+  //#endregion
 
-  desequipe(hero: string, armeCode: string) {
-    this.armesService
-      .desequipe(hero, armeCode)
-      .then(() => this.handleSelect(hero));
-  }
+  //#region Statistiques de groupe
 
-  supprimer(hero: string, armeCode: string) {
-    this.confirmationService.confirm({
-      message: "L'objet sera retiré de l'inventaire du héros.",
-      header: "T'es sûr frérot ?",
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Supprimer',
-      rejectLabel: 'Annuler',
-      accept: () => {
-        this.armesService
-          .removeFromHero(hero, armeCode)
-          .then(() => this.handleSelect(hero));
-      },
-    });
-  }
-
-  equipeArmure(hero: string, armureCode: string) {
-    this.armesService
-      .equipeArmure(hero, armureCode)
-      .then(() => this.handleSelect(hero));
-  }
-
-  desequipeArmure(hero: string, armureCode: string) {
-    this.armesService
-      .desequipeArmure(hero, armureCode)
-      .then(() => this.handleSelect(hero));
-  }
-
-  supprimerArmure(hero: string, armureCode: string) {
-    this.confirmationService.confirm({
-      message: "L'objet sera retiré de l'inventaire du héros.",
-      header: "T'es sûr frérot ?",
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Supprimer',
-      rejectLabel: 'Annuler',
-      accept: () => {
-        this.armesService
-          .removeArmureFromHero(hero, armureCode)
-          .then(() => this.handleSelect(hero));
-      },
-    });
-  }
-
-  async validerStuff() {
-    this.sidebarStuffVisible = false;
-    const hero = this.addhero;
-    // On attend toutes les écritures avant de recharger, sinon les objets
-    // ajoutés n'apparaissent qu'au clic suivant.
-    await Promise.all([
-      ...this.addArmes.map((arme: any) =>
-        this.armesService.addToHero(hero, arme['code'], false),
-      ),
-      ...this.addArmures.map((armure: any) =>
-        this.armesService.addArmureToHero(hero, armure['code'], false),
-      ),
-    ]);
-    this.addArmes = [];
-    this.addArmures = [];
-    this.handleSelect(hero);
-  }
-
-  addBonPoint(hero: string) {
-    this.herosService.addBonPoint(hero).then((trophes) => {
-      this.handleTrophes(trophes);
-      this.handleSelect(hero);
-    });
-  }
-
-  addMauvaisPoint(hero: string) {
-    this.herosService.addMauvaisPoint(hero).then((trophes) => {
-      this.handleTrophes(trophes);
-      this.handleSelect(hero);
-    });
-  }
-
-  addMort(hero: string) {
-    this.herosService.addMort(hero).then(() => this.handleSelect(hero));
-  }
-
-  levelUp(hero: string) {
-    this.herosService.addNiveau(hero).then((trophes) => {
-      this.handleTrophes(trophes);
-      this.handleSelect(hero);
-    });
-  }
-
-  removeDestin(hero: string) {
-    this.herosService.removeDestin(hero).then((trophes) => {
-      this.handleTrophes(trophes);
-      this.handleSelect(hero);
-    });
+  ouvrirStats(event?: Event) {
+    event?.stopPropagation();
+    this.sidebarStatsVisible = true;
   }
 
   async validerStats() {
@@ -376,18 +280,36 @@ export class GestionComponent {
     this.addOrs = 0;
 
     const resultats = await Promise.all(
-      heros.map((element) =>
-        this.herosService.updateStats(element['nom'], km, ors),
-      ),
+      heros.map((h) => this.herosService.updateStats(h['nom'], km, ors)),
     );
     resultats.forEach((trophes) => this.handleTrophes(trophes));
-    if (this.addhero) {
-      this.handleSelect(this.addhero);
-    }
+    await this.rafraichir();
   }
 
-  handleTrophes(trophes: string[]) {
-    for (let trophe of trophes.filter((x) => x !== '')) {
+  //#endregion
+
+  goToCombat() {
+    this.router.navigate(['/gestion/combat']);
+  }
+
+  resetStorage() {
+    this.confirmationService.confirm({
+      header: 'Vider le cache ?',
+      message:
+        'Les données seront rechargées depuis la base. Utile si un autre appareil a modifié la session.',
+      icon: 'pi pi-refresh',
+      acceptLabel: 'Vider',
+      rejectLabel: 'Annuler',
+      accept: async () => {
+        this.herosService.resetStorage();
+        await this.charger();
+        this.toaster.info('Cache vidé, données rechargées', 'refresh');
+      },
+    });
+  }
+
+  private handleTrophes(trophes: string[]) {
+    for (const trophe of trophes.filter((x) => x !== '')) {
       this.toaster.success(trophe, 'crown');
     }
   }
