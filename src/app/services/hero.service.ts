@@ -4,6 +4,7 @@ import {
   doc,
   DocumentData,
   Firestore,
+  getDoc,
   getDocs,
   increment,
   query,
@@ -151,8 +152,66 @@ export class HerosService {
       parcours,
     );
 
-    const trophe = this.trophesService.getTrophesMetier()[nouveauMetier];
-    return trophe ? [await this.setTrophe(hero['code_joueur'], trophe)] : [];
+    return this.attribuerTrophesClasse(
+      hero['code_joueur'],
+      hero['origine'],
+      nouveauMetier,
+    );
+  }
+
+  /**
+   * Trophées liés à la classe : origine, métier, combinaison origine/métier
+   * et trophées « complexes » (collection d'origines et de métiers joués).
+   * Tous les métiers du parcours de chaque héros comptent comme joués.
+   */
+  private async attribuerTrophesClasse(
+    joueur: string,
+    origine: string,
+    metier: string,
+  ): Promise<string[]> {
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+
+    const originesJouees = this.trophesService.getOriginesJouees();
+    const metiersJoues = this.trophesService.getMetiersJouees();
+    for (const hero of allHeros) {
+      originesJouees[hero['origine']] =
+        (originesJouees[hero['origine']] ?? 0) + 1;
+      const parcours: string[] = hero['parcours'] ?? [hero['metier']];
+      for (const m of new Set(parcours)) {
+        metiersJoues[m] = (metiersJoues[m] ?? 0) + 1;
+      }
+    }
+
+    const trophes: string[] = [];
+
+    const trophesOrigine = this.trophesService.getTrophesOrigines();
+    if (trophesOrigine[origine]) {
+      trophes.push(await this.setTrophe(joueur, trophesOrigine[origine]));
+    }
+
+    const trophesMetier = this.trophesService.getTrophesMetier();
+    if (trophesMetier[metier]) {
+      trophes.push(await this.setTrophe(joueur, trophesMetier[metier]));
+    }
+
+    const trophesOrigineMetier = this.trophesService.getTrophesOriginesMetier();
+    if (trophesOrigineMetier[origine]?.[metier]) {
+      trophes.push(
+        await this.setTrophe(joueur, trophesOrigineMetier[origine][metier]),
+      );
+    }
+
+    const trophesComplexe = this.trophesService.getTrophesComplexeClasse(
+      originesJouees,
+      metiersJoues,
+      await this.getAllOrigine(),
+      await this.getAllMetier(),
+    );
+    for (const trophe of trophesComplexe) {
+      trophes.push(await this.setTrophe(joueur, trophe));
+    }
+
+    return trophes;
   }
 
   async add(
@@ -192,52 +251,7 @@ export class HerosService {
       await this.mettreEnSession(nom.toLowerCase());
     }
 
-    //#region trophes
-
-    let allHeros = await this.getAllHeroOfJoueur(joueur);
-
-    let originesJouees = this.trophesService.getOriginesJouees();
-    let metiersJoues = this.trophesService.getMetiersJouees();
-    for (let hero of allHeros) {
-      originesJouees[hero['origine']]++;
-      metiersJoues[hero['metier']]++;
-    }
-
-    let trophes = [];
-
-    let trophesOrigine = this.trophesService.getTrophesOrigines();
-    if (trophesOrigine[origine]) {
-      trophes.push(await this.setTrophe(joueur, trophesOrigine[origine]));
-    }
-
-    let trophesMetier = this.trophesService.getTrophesMetier();
-    if (trophesMetier[metier]) {
-      trophes.push(await this.setTrophe(joueur, trophesMetier[metier]));
-    }
-
-    let trophesOrigineMetier = this.trophesService.getTrophesOriginesMetier();
-    if (
-      trophesOrigineMetier[origine] &&
-      trophesOrigineMetier[origine][metier]
-    ) {
-      trophes.push(
-        await this.setTrophe(joueur, trophesOrigineMetier[origine][metier]),
-      );
-    }
-
-    let trophesComplexe = this.trophesService.getTrophesComplexeClasse(
-      originesJouees,
-      metiersJoues,
-      await this.getAllOrigine(),
-      await this.getAllMetier(),
-    );
-    for (let trophe of trophesComplexe) {
-      trophes.push(await this.setTrophe(joueur, trophe));
-    }
-
-    return trophes;
-
-    //#endregion
+    return this.attribuerTrophesClasse(joueur, origine, metier);
   }
 
   //#endregion All
@@ -305,13 +319,13 @@ export class HerosService {
 
     let trophes = [];
 
-    if (next == 5) {
+    if (next >= 5) {
       trophes.push(await this.setTrophe(joueur, 'Filer du mauvais coton'));
     }
-    if (next == 10) {
+    if (next >= 10) {
       trophes.push(await this.setTrophe(joueur, "L'incarnation du mal"));
     }
-    if (next == 15) {
+    if (next >= 15) {
       trophes.push(await this.setTrophe(joueur, 'Là tu cherches'));
     }
 
@@ -360,7 +374,7 @@ export class HerosService {
 
     let trophes = [];
 
-    if (next == 10) {
+    if (next >= 10) {
       trophes.push(await this.setTrophe(joueur, "C'est donc possible ..."));
     }
 
@@ -404,7 +418,8 @@ export class HerosService {
 
     // Combat sans aucun dégât saisi : pas de trophée (sinon tout le monde
     // gagnait « Sur un pied d'égalité » et « Spectateur »).
-    if (degats.length === 0 || moyenne === 0) {
+    // Ces trophées comparent les héros entre eux : il en faut au moins deux.
+    if (degats.length < 2 || moyenne === 0) {
       return trophes;
     }
 
@@ -477,8 +492,12 @@ export class HerosService {
       );
     }
 
-    let totalDegat = 0;
+    // Le coup qu'on vient de saisir compte dans le total
     const allDegats = await this.getAllHerosDegat();
+    this.storage.addElementInStorageGroup(StorageKeys.HERO_DEGATS, document);
+    allDegats.push(document);
+
+    let totalDegat = 0;
     for (const hero of allHeros) {
       const heroDegats = allDegats.filter((x) => x['hero_nom'] === hero['nom']);
       heroDegats.forEach((element) => {
@@ -500,8 +519,6 @@ export class HerosService {
     if (totalDegat > 25000) {
       trophes.push(await this.setTrophe(joueur, 'La fierté de Thanos'));
     }
-    this.storage.addElementInStorageGroup(StorageKeys.HERO_DEGATS, document);
-
     //#endregion trophes
 
     return trophes;
@@ -545,8 +562,12 @@ export class HerosService {
       trophes.push(await this.setTrophe(joueur, 'Le messie'));
     }
 
-    let totalSoins = 0;
+    // Le soin qu'on vient de saisir compte dans le total
     const allSoins = await this.getAllHerosSoins();
+    this.storage.addElementInStorageGroup(StorageKeys.HERO_SOINS, document);
+    allSoins.push(document);
+
+    let totalSoins = 0;
     for (const hero of allHeros) {
       const heroSoins = allSoins.filter((x) => x['hero_nom'] === hero['nom']);
       heroSoins.forEach((element) => {
@@ -566,14 +587,19 @@ export class HerosService {
     if (totalSoins > 15000) {
       trophes.push(await this.setTrophe(joueur, 'Avatar de la Vie'));
     }
-    this.storage.addElementInStorageGroup(StorageKeys.HERO_SOINS, document);
-
     //#endregion trophes
 
     return trophes;
   }
 
   async removeDestin(nom: string): Promise<string[]> {
+    const heros = await this.getByName(nom);
+    if (!heros[0]) return [];
+
+    const destin = heros[0]['destin'] ?? 0;
+    // Plus de point de destin : rien à utiliser
+    if (destin <= 0) return [];
+
     const hero = doc(this.firestore, 'heros', nom);
     await setDoc(
       hero,
@@ -581,37 +607,38 @@ export class HerosService {
       { merge: true },
     );
 
-    //#region trophes
-
-    let heros = await this.getByName(nom);
-
-    const current = heros[0]['destin_utilise'] ?? 0;
-    const next = current - 1;
-
+    const destinRestant = destin - 1;
+    const destinUtilise = (heros[0]['destin_utilise'] ?? 0) + 1;
+    this.storage.updatePropertyInStorage<DocumentData, number>(
+      StorageKeys.HEROS,
+      'nom',
+      nom,
+      'destin',
+      destinRestant,
+    );
     this.storage.updatePropertyInStorage<DocumentData, number>(
       StorageKeys.HEROS,
       'nom',
       nom,
       'destin_utilise',
-      next,
+      destinUtilise,
     );
 
-    let joueur = heros[0]['code_joueur'];
+    //#region trophes
 
-    let allHeros = await this.getAllHeroOfJoueur(joueur);
-    let trophes = [];
-    let herosDestinUtilise = 0;
-
-    for (const hero of allHeros) {
-      herosDestinUtilise += hero['destin_utilise'];
-    }
+    const joueur = heros[0]['code_joueur'];
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+    const trophes = [];
+    const herosDestinUtilise = allHeros.reduce(
+      (total, h) => total + (h['destin_utilise'] ?? 0),
+      0,
+    );
 
     trophes.push(await this.setTrophe(joueur, 'Try Again'));
 
-    if (heros[0]['destin'] == 0) {
+    if (destinRestant === 0) {
       trophes.push(await this.setTrophe(joueur, 'Un destin tout tracé'));
     }
-
     if (herosDestinUtilise > 8) {
       trophes.push(await this.setTrophe(joueur, 'El Gato'));
     }
@@ -670,10 +697,11 @@ export class HerosService {
     );
 
     let trophes = [];
+    if (currentHero['or'] >= 3000) {
+      trophes.push(await this.setTrophe(joueur, 'Picsou'));
+    }
     if (currentHero['or'] >= 5000) {
       trophes.push(await this.setTrophe(joueur, 'Smaug'));
-    } else if (currentHero['or'] >= 3000) {
-      trophes.push(await this.setTrophe(joueur, 'Picsou'));
     }
     if (currentHero['km'] >= 1000) {
       trophes.push(
@@ -697,11 +725,6 @@ export class HerosService {
 
     let joueur = heros[0]['code_joueur'];
 
-    let extinction = false;
-    let heroMobs = (await this.getAllHerosMob())?.filter(
-      (x) => x['nom'] == nom,
-    );
-
     let mobToUpdate = await doc(this.firestore, 'mobs', mob);
     await setDoc(mobToUpdate, { apparition: increment(1) }, { merge: true });
 
@@ -719,16 +742,16 @@ export class HerosService {
 
     let trophes = [];
 
-    for (const key in heroMobs[0]) {
-      if (heroMobs[0][key] >= 50) {
-        // Vérifie que la clé est propre à l'objet (et non héritée)
-        extinction = true;
-      }
-    }
-    if (extinction) {
+    // Compteurs du héros, relus après l'incrément : { gobelin: 12, ... }
+    const snapshot = await getDoc(hero);
+    const compteurs = Object.values(snapshot.data() ?? {}).filter(
+      (valeur): valeur is number => typeof valeur === 'number',
+    );
+
+    if (compteurs.some((valeur) => valeur >= 50)) {
       trophes.push(await this.setTrophe(joueur, "En voie d'extinction"));
     }
-    if (Object.keys(heroMobs).length >= 50) {
+    if (compteurs.length >= 50) {
       trophes.push(await this.setTrophe(joueur, 'Charles Darwin'));
     }
 
@@ -1053,6 +1076,8 @@ export class HerosService {
     );
 
     this.storage.addElementInStorageGroup(StorageKeys.TROPHES, document);
+    // La page Statistiques garde une liste par joueur : on la recalculera
+    this.storage.remove(StorageKeys.TROPHES + '_' + joueur);
 
     return titre;
   }

@@ -233,7 +233,12 @@
   cursor: pointer;
 }
 
-.stat-bouton:hover {
+.stat-bouton:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.stat-bouton:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }

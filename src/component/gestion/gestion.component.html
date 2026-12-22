@@ -94,6 +94,7 @@
               class="stat-bouton"
               title="Retirer un point de destin"
               aria-label="Retirer un point de destin"
+              [disabled]="!hero['destin']"
               (click)="removeDestin(hero['nom'])"
             >
               <i class="pi pi-minus"></i>

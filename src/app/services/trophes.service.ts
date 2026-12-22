@@ -219,10 +219,17 @@ export class TrophesService {
       trophes.push('Purificateur');
     }
 
-    if(allOrigines.length == Object.values(originesJouees).filter(value => value > 0).length){
+    const toutesOriginesJouees =
+      allOrigines.length > 0 &&
+      allOrigines.every((origine) => (originesJouees[origine['code']] ?? 0) > 0);
+    const tousMetiersJoues =
+      allMetiers.length > 0 &&
+      allMetiers.every((metier) => (metierJoues[metier['code']] ?? 0) > 0);
+
+    if(toutesOriginesJouees){
       trophes.push('Joueur du monde');
     }
-    if(Object.keys(this.getTrophesMetierBase()).length == Object.values(metierJoues).filter(value => value > 0).length){
+    if(Object.keys(this.getTrophesMetierBase()).every((metier) => (metierJoues[metier] ?? 0) > 0)){
       trophes.push('Polyvalent');
     }
     if(Object.values(originesJouees).filter(value => value >= 10).length > 0){
@@ -231,8 +238,7 @@ export class TrophesService {
     if(Object.values(metierJoues).filter(value => value >= 10).length > 0){
       trophes.push("L'Alpha et l'Oméga");
     }
-    if(allOrigines.length == Object.values(originesJouees).filter(value => value > 0).length &&
-    allMetiers.length == Object.values(metierJoues).filter(value => value > 0).length){
+    if(toutesOriginesJouees && tousMetiersJoues){
       trophes.push('1001 vies');
     }
     
