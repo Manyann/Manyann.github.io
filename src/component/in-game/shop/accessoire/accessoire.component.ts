@@ -62,7 +62,7 @@ export class AccessoireComponent {
     this.availableItems = ShopService.refreshPresence(
       this.allItems,
       this.villes,
-      this.selectedVilleType,
+      ShopService.villeHorsEquipement(this.selectedVilleType),
       (vente) => vente.accessoire,
     );
 

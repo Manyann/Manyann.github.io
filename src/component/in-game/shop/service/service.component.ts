@@ -3,10 +3,11 @@ import { Component, Input, OnChanges } from '@angular/core';
 import { TableModule } from 'primeng/table';
 import { ServiceBoutique, getServicesData } from '../../../../services/items';
 
-/** Rang de chaque taille de ville, comparé au minVille des services. */
+/** Rang de chaque taille de ville, comparé au minVille des services.
+ * Un campement compte comme une petite ville. */
 const RANG_VILLE: Record<string, number> = {
   bourgade: 0,
-  campement: 3,
+  campement: 1,
   'ville-petite': 1,
   'ville-moyenne': 2,
   'ville-grande': 3,

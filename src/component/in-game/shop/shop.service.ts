@@ -2,6 +2,14 @@ import { Item } from '../../../services/items';
 import { Ville } from '../../model/villes';
 
 export class ShopService {
+  /**
+   * Un campement ou un fort est équipé comme une grande ville pour les armes,
+   * armures et munitions, mais compte comme une petite ville pour le reste.
+   */
+  public static villeHorsEquipement(villeType: string): string {
+    return villeType === 'campement' ? 'ville-petite' : villeType;
+  }
+
   public static getStatStatut(stat: string): string {
     if (stat === '0') {
       return 'stat-middle';
