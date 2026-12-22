@@ -50,6 +50,9 @@ export class IngredientComponent {
   recettes: Array<Recette>;
   recettesDispositifs: Array<RecetteDispositif>;
   recettesBalles: Array<RecetteDispositif>;
+  /** Famille de recettes affichée dans l'onglet Recettes */
+  recetteSection: 'alchimie' | 'dispositifs' | 'balles' = 'alchimie';
+  recetteRecherche = '';
   activeIndex = 0;
 
   // --- Atelier d'alchimie ---
@@ -155,8 +158,36 @@ export class IngredientComponent {
     return valeur.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
   }
 
+  private correspond(nom: string): boolean {
+    const recherche = this.normaliser(this.recetteRecherche);
+    return !recherche || this.normaliser(nom).includes(recherche);
+  }
+
+  get recettesAlchimieFiltrees(): Array<Recette> {
+    return this.recettes.filter(
+      (r) =>
+        this.correspond(r.nom) || r.ingredients.some((i) => this.correspond(i)),
+    );
+  }
+
+  get recettesDispositifsFiltrees(): Array<RecetteDispositif> {
+    return this.recettesDispositifs.filter(
+      (r) =>
+        this.correspond(r.nom) || r.materiaux.some((m) => this.correspond(m)),
+    );
+  }
+
+  get recettesBallesFiltrees(): Array<RecetteDispositif> {
+    return this.recettesBalles.filter(
+      (r) =>
+        this.correspond(r.nom) || r.materiaux.some((m) => this.correspond(m)),
+    );
+  }
+
   public goToRecette(nom: string): void {
     this.activeIndex = 1;
+    this.recetteSection = 'alchimie';
+    this.recetteRecherche = '';
 
     const id = this.slugify(nom);
     setTimeout(() => {

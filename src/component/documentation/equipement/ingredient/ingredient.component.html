@@ -65,82 +65,126 @@
     </p-tabPanel>
 
     <p-tabPanel header="Recettes">
-      <h2 class="recette-section">Alchimie</h2>
-      <div class="recette-list">
-        <div
-          class="recette-card"
-          *ngFor="let recette of recettes"
-          [id]="recette.id"
-        >
-          <div class="recette-title">{{ recette.nom }}</div>
-
-          <div class="recette-ingredients">
-            <span
-              class="utilite-tag"
-              *ngFor="let ingredient of recette.ingredients"
-            >
-              {{ ingredient }}
-            </span>
-          </div>
+      <div class="recette-nav">
+        <div class="recette-segments" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            [class.actif]="recetteSection === 'alchimie'"
+            [attr.aria-selected]="recetteSection === 'alchimie'"
+            (click)="recetteSection = 'alchimie'"
+          >
+            Alchimie
+            <span class="compte">{{ recettesAlchimieFiltrees.length }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [class.actif]="recetteSection === 'dispositifs'"
+            [attr.aria-selected]="recetteSection === 'dispositifs'"
+            (click)="recetteSection = 'dispositifs'"
+          >
+            Dispositifs
+            <span class="compte">{{ recettesDispositifsFiltrees.length }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [class.actif]="recetteSection === 'balles'"
+            [attr.aria-selected]="recetteSection === 'balles'"
+            (click)="recetteSection = 'balles'"
+          >
+            Balles
+            <span class="compte">{{ recettesBallesFiltrees.length }}</span>
+          </button>
         </div>
+
+        <input
+          class="recette-recherche"
+          type="search"
+          placeholder="Rechercher une recette ou un ingrédient…"
+          aria-label="Rechercher une recette ou un ingrédient"
+          [(ngModel)]="recetteRecherche"
+        />
       </div>
 
-      <h2 class="recette-section">Dispositifs</h2>
-      <p class="recette-section-intro">
-        Matériaux en vente dans la boutique, onglet Gemmes.
-      </p>
-      <div class="recette-list">
-        <div
-          class="recette-card"
-          *ngFor="let recette of recettesDispositifs"
-          [id]="recette.id"
-        >
-          <div class="recette-title">{{ recette.nom }}</div>
-
-          <div class="recette-ingredients">
-            <span
-              class="utilite-tag"
-              *ngFor="let materiau of recette.materiaux"
-            >
-              {{ materiau }}
-            </span>
-          </div>
-
-          <div class="recette-meta">
-            Coût :
-            {{ recette.cout }} PO
+      <ng-container *ngIf="recetteSection === 'alchimie'">
+        <div class="recette-list">
+          <div
+            class="recette-card"
+            *ngFor="let recette of recettesAlchimieFiltrees"
+            [id]="recette.id"
+          >
+            <div class="recette-title">{{ recette.nom }}</div>
+            <div class="recette-ingredients">
+              <span
+                class="utilite-tag"
+                *ngFor="let ingredient of recette.ingredients"
+              >
+                {{ ingredient }}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+        <p class="recette-vide" *ngIf="!recettesAlchimieFiltrees.length">
+          Aucune recette ne correspond.
+        </p>
+      </ng-container>
 
-      <h2 class="recette-section">Balles</h2>
-      <p class="recette-section-intro">
-        Une recette donne un lot de 5 balles. Métaux dans l'onglet Gemmes de la
-        boutique, venins dans les ingrédients.
-      </p>
-      <div class="recette-list">
-        <div
-          class="recette-card"
-          *ngFor="let recette of recettesBalles"
-          [id]="recette.id"
-        >
-          <div class="recette-title">{{ recette.nom }}</div>
-
-          <div class="recette-ingredients">
-            <span
-              class="utilite-tag"
-              *ngFor="let materiau of recette.materiaux"
-            >
-              {{ materiau }}
-            </span>
-          </div>
-
-          <div class="recette-meta">
-            Coût :
-            {{ recette.cout }} PO
+      <ng-container *ngIf="recetteSection === 'dispositifs'">
+        <p class="recette-section-intro">
+          Matériaux en vente dans la boutique, onglet Gemmes.
+        </p>
+        <div class="recette-list">
+          <div
+            class="recette-card"
+            *ngFor="let recette of recettesDispositifsFiltrees"
+            [id]="recette.id"
+          >
+            <div class="recette-title">{{ recette.nom }}</div>
+            <div class="recette-ingredients">
+              <span
+                class="utilite-tag"
+                *ngFor="let materiau of recette.materiaux"
+              >
+                {{ materiau }}
+              </span>
+            </div>
+            <div class="recette-meta">Coût : {{ recette.cout }} PO</div>
           </div>
         </div>
-      </div>
+        <p class="recette-vide" *ngIf="!recettesDispositifsFiltrees.length">
+          Aucune recette ne correspond.
+        </p>
+      </ng-container>
+
+      <ng-container *ngIf="recetteSection === 'balles'">
+        <p class="recette-section-intro">
+          Une recette donne un lot de 5 balles. Métaux dans l'onglet Gemmes de
+          la boutique, venins dans les ingrédients.
+        </p>
+        <div class="recette-list">
+          <div
+            class="recette-card"
+            *ngFor="let recette of recettesBallesFiltrees"
+            [id]="recette.id"
+          >
+            <div class="recette-title">{{ recette.nom }}</div>
+            <div class="recette-ingredients">
+              <span
+                class="utilite-tag"
+                *ngFor="let materiau of recette.materiaux"
+              >
+                {{ materiau }}
+              </span>
+            </div>
+            <div class="recette-meta">Coût : {{ recette.cout }} PO</div>
+          </div>
+        </div>
+        <p class="recette-vide" *ngIf="!recettesBallesFiltrees.length">
+          Aucune recette ne correspond.
+        </p>
+      </ng-container>
     </p-tabPanel>
 
     <p-tabPanel header="Atelier">

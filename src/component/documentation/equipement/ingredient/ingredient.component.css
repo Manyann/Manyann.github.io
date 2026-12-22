@@ -106,8 +106,9 @@
 }
 
 .recette-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
   gap: 1rem;
   padding-top: 0.5rem;
   scroll-margin-top: 1rem;
@@ -473,5 +474,104 @@
   /* 16px : évite le zoom automatique d'iOS sur les champs */
   .atelier-input {
     font-size: 1rem;
+  }
+}
+
+/* Navigation de l'onglet Recettes : familles + recherche */
+.recette-nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  margin-bottom: 0.5rem;
+  background: var(--bg-main);
+  border-bottom: 1px solid var(--border);
+}
+
+.recette-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+}
+
+.recette-segments button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.recette-segments button:hover {
+  background: rgba(200, 170, 110, 0.12);
+}
+
+.recette-segments button.actif {
+  background: var(--accent);
+  color: #1a1409;
+}
+
+.recette-segments .compte {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.recette-recherche {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  font: inherit;
+}
+
+.recette-recherche:focus {
+  outline: 2px solid rgba(200, 170, 110, 0.5);
+  outline-offset: 1px;
+}
+
+.recette-vide {
+  padding: 1.5rem 0;
+  text-align: center;
+  opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+  .recette-segments {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    border-radius: 14px;
+  }
+
+  .recette-segments button {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.45rem 0.25rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
   }
 }
