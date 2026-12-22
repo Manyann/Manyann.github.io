@@ -147,8 +147,11 @@ export class ItemHelper {
   static getAllArmureForLoot(
     withOrigines: boolean = false,
   ): Record<ItemRarity, LootItem[]> {
+    // Les ensembles ne sont pas des objets : on ne les trouve pas en butin
     return groupItemsForLoot(
-      getArmuresData(this.getOrigineForLoot.bind(this), 'commun'),
+      getArmuresData(this.getOrigineForLoot.bind(this), 'commun').filter(
+        (armure) => !armure.libelle.startsWith('Ensemble'),
+      ),
       withOrigines,
     );
   }
@@ -171,6 +174,10 @@ export class ItemHelper {
 
   static getAllIngredients(): Ingredient[] {
     return getIngredientsData();
+  }
+
+  static getAllAccessoireForLoot(): Record<ItemRarity, LootItem[]> {
+    return groupItemsForLoot(getAccessoiresData());
   }
 
   static getAllGemmeForLoot(): Record<ItemRarity, LootItem[]> {

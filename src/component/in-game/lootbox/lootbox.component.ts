@@ -73,6 +73,7 @@ export class LootboxComponent implements OnInit, OnDestroy {
   includeArmures = true;
   includePotions = false;
   includeGemmes = false;
+  includeAccessoires = false;
 
   rouletteItems: LootItem[] = [];
   rouletteOffset = 0;
@@ -124,6 +125,7 @@ export class LootboxComponent implements OnInit, OnDestroy {
       this.includeArmures,
       this.includePotions,
       this.includeGemmes,
+      this.includeAccessoires,
     );
 
     const winningIndex = Math.floor(Math.random() * 10) + 20;

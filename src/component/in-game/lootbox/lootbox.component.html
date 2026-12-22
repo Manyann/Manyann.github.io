@@ -77,6 +77,11 @@
             </div>
 
             <div class="switch-item">
+              <span>Accessoires</span>
+              <p-inputSwitch [(ngModel)]="includeAccessoires" />
+            </div>
+
+            <div class="switch-item">
               <span>Potions</span>
               <p-inputSwitch [(ngModel)]="includePotions" />
             </div>
@@ -159,7 +164,9 @@
             [ngClass]="wonItem ? getRarityClass(wonItem.rarity) : ''"
           >
             <div class="result-name">{{ wonItem.name }}</div>
-            <div class="result-type" *ngIf="wonItem.type">{{ wonItem.type }}</div>
+            <div class="result-type" *ngIf="wonItem.type">
+              {{ wonItem.type }}
+            </div>
             <div
               class="result-rarity"
               [ngClass]="wonItem ? getRarityClass(wonItem.rarity) : ''"

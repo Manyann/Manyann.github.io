@@ -85,6 +85,7 @@ export class LootService {
     includeArmures: boolean,
     includePotions: boolean,
     includeGemmes: boolean,
+    includeAccessoires: boolean = false,
   ): LootItem[] {
     const armes = includeArmes
       ? ItemHelper.getAllForLoot(true)
@@ -98,13 +99,23 @@ export class LootService {
     const gemmes = includeGemmes
       ? ItemHelper.getAllGemmeForLoot()
       : this.emptyLootTable();
+    const accessoires = includeAccessoires
+      ? ItemHelper.getAllAccessoireForLoot()
+      : this.emptyLootTable();
 
-    this.items = this.mergeLootTables(armes, armures, potions, gemmes);
+    this.items = this.mergeLootTables(
+      armes,
+      armures,
+      accessoires,
+      potions,
+      gemmes,
+    );
 
     // Un mythique « ??? » par type coché, pour savoir ce qu'on a gagné
     const types = [
       includeArmes && 'Arme',
       includeArmures && 'Armure',
+      includeAccessoires && 'Accessoire',
       includePotions && 'Potion',
       includeGemmes && 'Gemme',
     ].filter((t): t is string => !!t);
@@ -173,7 +184,6 @@ export class LootService {
         merged[rarity] = merged[rarity].concat(table[rarity]);
       }
     }
-
 
     return merged;
   }
