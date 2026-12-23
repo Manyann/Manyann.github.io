@@ -1,6 +1,7 @@
 {
   "routes": [
     "/",
+    "/carte",
     "/competences",
     "/documentation",
     "/documentation/autres",
