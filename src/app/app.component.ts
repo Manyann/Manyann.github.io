@@ -43,6 +43,11 @@ export class AppComponent {
         icon:"pi pi-cog"
       },
       {
+        label :"Carte",
+        routerLink:"/carte",
+        icon:"pi pi-map"
+      },
+      {
         label :"Butin",
         routerLink:"/loot",
         icon:"pi pi-gift"

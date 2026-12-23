@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import { Component } from '@angular/core';
 import { TableModule } from 'primeng/table';
 import { CommonModule } from '@angular/common';
@@ -59,11 +60,17 @@ export class ShopComponent {
   categoryStates: Record<string, boolean> = {};
   activeIndex: number = 0;
 
-  constructor() {
+  constructor(route: ActivatedRoute) {
     this.villes = VilleHelper.getAll().sort((x) => x.handicap);
     this.zones = VilleHelper.getAllZones();
-    this.selectedVilleType = '';
-    this.selectedZone = '';
+    // Ouverte depuis la carte : taille de ville et région déjà choisies
+    const params = route.snapshot.queryParamMap;
+    const ville = params.get('ville') ?? '';
+    const region = params.get('region') ?? '';
+    this.selectedVilleType = this.villes.some((v) => v.type === ville)
+      ? ville
+      : '';
+    this.selectedZone = this.zones.some((z) => z.code === region) ? region : '';
     this.categories = ItemHelper.getAllCategories();
     this.categoriesArmures = ItemHelper.getAllCategoriesArmure();
     this.categoriesPotions = ItemHelper.getAllCategoriesPotion();

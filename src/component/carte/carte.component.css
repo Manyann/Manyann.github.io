@@ -1,0 +1,309 @@
+:host {
+  display: block;
+}
+
+.carte-page {
+  position: relative;
+  height: calc(100vh - 80px);
+  min-height: 420px;
+  overflow: hidden;
+  background: #0d2a3c;
+}
+
+.carte {
+  position: absolute;
+  inset: 0;
+  background: #0d2a3c;
+}
+
+/* BARRE D'OUTILS */
+.outils {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 500;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.outil {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgba(200, 170, 110, 0.45);
+  border-radius: 10px;
+  background: rgba(18, 20, 24, 0.88);
+  color: var(--text-main, #eee);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+.outil:hover {
+  border-color: var(--accent, #c8aa6e);
+}
+
+.outil.actif {
+  background: var(--accent, #c8aa6e);
+  color: #1a1409;
+}
+
+.astuce {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 500;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: rgba(18, 20, 24, 0.88);
+  color: var(--text-main, #eee);
+  font-size: 0.88rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* PANNEAU LATÉRAL */
+.panneau {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 600;
+  max-height: calc(100% - 2rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(22rem, calc(100% - 2rem));
+  padding: 1.2rem;
+  overflow-y: auto;
+  border: 1px solid rgba(200, 170, 110, 0.4);
+  border-radius: 16px;
+  background: rgba(18, 20, 24, 0.95);
+  color: var(--text-main, #eee);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.fermer {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.fermer:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.panneau-type {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-right: 2rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent, #c8aa6e);
+}
+
+.panneau-nom {
+  margin: 0;
+  padding-right: 2rem;
+  font-size: 1.5rem;
+}
+
+.panneau-description {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+  opacity: 0.9;
+}
+
+.panneau-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bouton:hover:not(:disabled) {
+  border-color: var(--accent, #c8aa6e);
+}
+
+.bouton.principal {
+  border-color: var(--accent, #c8aa6e);
+  background: var(--accent, #c8aa6e);
+  color: #1a1409;
+}
+
+.bouton.danger:hover {
+  border-color: #e57373;
+  color: #e57373;
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* FORMULAIRE */
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.formulaire label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.formulaire input,
+.formulaire select,
+.formulaire textarea {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font: inherit;
+}
+
+.formulaire textarea {
+  resize: vertical;
+}
+
+.formulaire :focus {
+  outline: 2px solid rgba(200, 170, 110, 0.5);
+  outline-offset: 1px;
+}
+
+/* REPÈRES (créés par Leaflet hors du composant) */
+:host ::ng-deep .leaflet-container {
+  background: #0d2a3c;
+  font: inherit;
+}
+
+:host ::ng-deep .marqueur {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #1a1409;
+  border-radius: 50%;
+  background: var(--accent, #c8aa6e);
+  color: #1a1409;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.15s ease;
+}
+
+:host ::ng-deep .marqueur:hover {
+  transform: scale(1.15);
+}
+
+:host ::ng-deep .marqueur .pi {
+  font-size: 0.85rem;
+}
+
+:host ::ng-deep .marqueur-capitale {
+  background: #f2cc5f;
+  width: 34px;
+  height: 34px;
+  margin: -2px;
+}
+
+:host ::ng-deep .marqueur-campement {
+  background: #a3b18a;
+}
+
+:host ::ng-deep .marqueur-bourgade,
+:host ::ng-deep .marqueur-ville-petite {
+  background: #d8c7a0;
+}
+
+:host ::ng-deep .marqueur-donjon {
+  background: #b5524a;
+  color: #fff;
+}
+
+:host ::ng-deep .marqueur-lieu {
+  background: #5aa9e6;
+  color: #0d1a26;
+}
+
+:host ::ng-deep .marqueur.brouillon {
+  outline: 3px dashed #fff;
+  outline-offset: 2px;
+}
+
+:host ::ng-deep .marqueur-nom {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(18, 20, 24, 0.8);
+  color: #f4ead2;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  /* Sur mobile on zoome avec les doigts */
+  :host ::ng-deep .leaflet-control-zoom {
+    display: none;
+  }
+
+  .carte-page {
+    height: calc(100vh - 64px);
+  }
+
+  .panneau {
+    top: auto;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    width: auto;
+    max-height: 60%;
+  }
+
+  .astuce {
+    white-space: normal;
+    width: calc(100% - 2rem);
+    text-align: center;
+  }
+}

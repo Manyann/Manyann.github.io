@@ -38,6 +38,7 @@ export enum StorageKeys {
   ORIGINES = 'origines',
   METIERS = 'metiers',
   STATS_SOINS = 'statistiques_soins',
+  CARTE_LIEUX = 'carte_lieux',
   STATS_SOINS_MAX = 'statistiques_soins_max',
 }
 

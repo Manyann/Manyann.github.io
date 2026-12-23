@@ -15,9 +15,11 @@ import { CombatComponent } from '../component/gestion/combat/combat.component';
 import { StatistiqueComponent } from '../component/statistique/statistique.component';
 import { LootboxComponent } from '../component/in-game/lootbox/lootbox.component';
 import { CompetencesComponent } from '../component/competence/competence.component';
+import { CarteComponent } from '../component/carte/carte.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, title: 'Accueil' },
+  { path: 'carte', component: CarteComponent, title: 'Carte' },
   {
     path: 'documentation',
     pathMatch: 'full',

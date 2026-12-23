@@ -11,10 +11,14 @@
       <div class="filter-field">
         <label for="villeType">Taille de ville</label>
         <select id="villeType" (change)="onChangedVille($event)">
-          <option value="" disabled selected>
+          <option value="" disabled [selected]="!selectedVilleType">
             Choisissez une taille de ville...
           </option>
-          <option *ngFor="let ville of villes" [value]="ville.type">
+          <option
+            *ngFor="let ville of villes"
+            [value]="ville.type"
+            [selected]="ville.type === selectedVilleType"
+          >
             {{ ville.libelle }}
           </option>
         </select>
@@ -23,8 +27,14 @@
       <div class="filter-field">
         <label for="region">Région</label>
         <select id="region" (change)="onChangedRegion($event)">
-          <option value="" disabled selected>Choisissez une région...</option>
-          <option *ngFor="let type of zones" [value]="type.code">
+          <option value="" disabled [selected]="!selectedZone">
+            Choisissez une région...
+          </option>
+          <option
+            *ngFor="let type of zones"
+            [value]="type.code"
+            [selected]="type.code === selectedZone"
+          >
             {{ type.libelle }}
           </option>
         </select>

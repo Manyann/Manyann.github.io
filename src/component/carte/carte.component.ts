@@ -1,0 +1,340 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  Inject,
+  NgZone,
+  OnDestroy,
+  PLATFORM_ID,
+  ViewChild,
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import type * as Leaflet from 'leaflet';
+import { CarteService, LieuCarte } from '../../app/services/carte.service';
+import { VilleHelper } from '../model/villes';
+import { Toaster } from '../../utils/toaster';
+
+/** Taille de l'image de la carte, en pixels */
+const LARGEUR = 4096;
+const HAUTEUR = 2458;
+
+interface TypeLieu {
+  code: string;
+  libelle: string;
+  icone: string;
+  /** La boutique a un sens pour ce type de lieu */
+  boutique: boolean;
+}
+
+const TYPES_LIEUX: TypeLieu[] = [
+  ...VilleHelper.getAll().map((v) => ({
+    code: v.type,
+    libelle: v.libelle,
+    icone: v.type === 'capitale' ? 'pi-star-fill' : 'pi-home',
+    boutique: true,
+  })),
+  {
+    code: 'donjon',
+    libelle: 'Donjon, ruine',
+    icone: 'pi-exclamation-triangle',
+    boutique: false,
+  },
+  {
+    code: 'lieu',
+    libelle: "Lieu d'intérêt",
+    icone: 'pi-map-marker',
+    boutique: false,
+  },
+];
+
+@Component({
+  selector: 'app-carte',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './carte.component.html',
+  styleUrls: ['./carte.component.css'],
+})
+export class CarteComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('carte') carteRef!: ElementRef<HTMLDivElement>;
+
+  readonly types = TYPES_LIEUX;
+  readonly regions = VilleHelper.getAllZones();
+
+  lieux: LieuCarte[] = [];
+  lieuSelectionne: LieuCarte | undefined;
+  /** Lieu en cours de création ou de modification */
+  brouillon: LieuCarte | undefined;
+  modeEdition = false;
+  enregistrement = false;
+
+  private L: typeof Leaflet | undefined;
+  private carte: Leaflet.Map | undefined;
+  private marqueurs = new Map<string, Leaflet.Marker>();
+  private marqueurBrouillon: Leaflet.Marker | undefined;
+
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: object,
+    private carteService: CarteService,
+    private toaster: Toaster,
+    private router: Router,
+    private zone: NgZone,
+  ) {}
+
+  async ngAfterViewInit(): Promise<void> {
+    // Leaflet a besoin du navigateur : rien à faire pendant le pré-rendu
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    // Leaflet est publié en CommonJS : le module arrive parfois sous « default »
+    const module = await import('leaflet');
+    this.L = ((module as any).default ?? module) as typeof Leaflet;
+    this.creerCarte();
+    try {
+      this.lieux = await this.carteService.getAll();
+    } catch (error) {
+      console.error(error);
+      this.toaster.danger('Impossible de charger les lieux de la carte');
+    }
+    this.dessinerMarqueurs();
+  }
+
+  ngOnDestroy(): void {
+    this.carte?.remove();
+  }
+
+  //#region Carte
+
+  private creerCarte(): void {
+    const L = this.L!;
+    const limites: Leaflet.LatLngBoundsExpression = [
+      [0, 0],
+      [HAUTEUR, LARGEUR],
+    ];
+
+    // Hors de la zone d'Angular : les déplacements de carte ne relancent pas
+    // la détection de changements à chaque image
+    this.zone.runOutsideAngular(() => {
+      this.carte = L.map(this.carteRef.nativeElement, {
+        crs: L.CRS.Simple,
+        minZoom: -3,
+        maxZoom: 2,
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
+        attributionControl: false,
+        zoomControl: false,
+        maxBounds: L.latLngBounds(limites).pad(0.15),
+        maxBoundsViscosity: 0.8,
+      });
+      L.control.zoom({ position: 'bottomleft' }).addTo(this.carte);
+      L.imageOverlay('assets/img/carte/monde.webp', limites).addTo(this.carte);
+      this.carte.fitBounds(limites);
+      this.carte.setMinZoom(this.carte.getZoom() - 0.5);
+
+      this.carte.on('click', (event: Leaflet.LeafletMouseEvent) =>
+        this.zone.run(() => this.surClicCarte(event)),
+      );
+    });
+  }
+
+  private icone(lieu: LieuCarte, brouillon = false): Leaflet.DivIcon {
+    const type = this.type(lieu.type);
+    return this.L!.divIcon({
+      className: '',
+      html: `<div class="marqueur marqueur-${lieu.type}${brouillon ? ' brouillon' : ''}">
+          <i class="pi ${type.icone}"></i>
+        </div>
+        <div class="marqueur-nom">${this.echapper(lieu.nom || 'Nouveau lieu')}</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+    });
+  }
+
+  private echapper(texte: string): string {
+    return texte.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  }
+
+  private dessinerMarqueurs(): void {
+    if (!this.carte || !this.L) return;
+    this.marqueurs.forEach((m) => m.remove());
+    this.marqueurs.clear();
+
+    for (const lieu of this.lieux) {
+      const marqueur = this.L.marker([lieu.y, lieu.x], {
+        icon: this.icone(lieu),
+        draggable: this.modeEdition,
+        title: lieu.nom,
+        keyboard: true,
+      }).addTo(this.carte);
+
+      marqueur.on('click', (event) => {
+        this.L!.DomEvent.stopPropagation(event);
+        this.zone.run(() => this.selectionner(lieu));
+      });
+      marqueur.on('dragend', () =>
+        this.zone.run(() => this.deplacer(lieu, marqueur.getLatLng())),
+      );
+      this.marqueurs.set(lieu.id, marqueur);
+    }
+  }
+
+  //#endregion
+
+  //#region Consultation
+
+  type(code: string): TypeLieu {
+    return (
+      this.types.find((t) => t.code === code) ??
+      this.types[this.types.length - 1]
+    );
+  }
+
+  libelleRegion(code: string): string {
+    return this.regions.find((r) => r.code === code)?.libelle ?? '';
+  }
+
+  selectionner(lieu: LieuCarte): void {
+    this.annulerBrouillon();
+    this.lieuSelectionne = lieu;
+  }
+
+  fermer(): void {
+    this.lieuSelectionne = undefined;
+    this.annulerBrouillon();
+  }
+
+  ouvrirBoutique(lieu: LieuCarte): void {
+    this.router.navigate(['/in-game/shop'], {
+      queryParams: { ville: lieu.type, region: lieu.region || null },
+    });
+  }
+
+  //#endregion
+
+  //#region Édition
+
+  basculerEdition(): void {
+    this.modeEdition = !this.modeEdition;
+    this.annulerBrouillon();
+    this.dessinerMarqueurs();
+  }
+
+  private surClicCarte(event: Leaflet.LeafletMouseEvent): void {
+    if (!this.modeEdition) {
+      this.fermer();
+      return;
+    }
+    // Nouveau lieu à l'endroit cliqué
+    this.lieuSelectionne = undefined;
+    this.brouillon = {
+      id: crypto.randomUUID(),
+      nom: '',
+      type: 'ville-moyenne',
+      region: 'commun',
+      description: '',
+      x: Math.round(event.latlng.lng),
+      y: Math.round(event.latlng.lat),
+    };
+    this.afficherMarqueurBrouillon();
+  }
+
+  estNouveau(lieu: LieuCarte): boolean {
+    return !this.lieux.some((l) => l.id === lieu.id);
+  }
+
+  modifier(lieu: LieuCarte): void {
+    this.lieuSelectionne = undefined;
+    this.brouillon = { ...lieu };
+  }
+
+  private afficherMarqueurBrouillon(): void {
+    if (!this.carte || !this.L || !this.brouillon) return;
+    this.marqueurBrouillon?.remove();
+    this.marqueurBrouillon = this.L.marker(
+      [this.brouillon.y, this.brouillon.x],
+      {
+        icon: this.icone(this.brouillon, true),
+        interactive: false,
+      },
+    ).addTo(this.carte);
+  }
+
+  /** Le repère provisoire suit le nom et le type saisis */
+  majBrouillon(): void {
+    if (
+      this.brouillon &&
+      !this.lieux.some((l) => l.id === this.brouillon!.id)
+    ) {
+      this.afficherMarqueurBrouillon();
+    }
+  }
+
+  annulerBrouillon(): void {
+    this.brouillon = undefined;
+    this.marqueurBrouillon?.remove();
+    this.marqueurBrouillon = undefined;
+  }
+
+  async enregistrer(): Promise<void> {
+    const lieu = this.brouillon;
+    if (!lieu || !lieu.nom.trim()) {
+      this.toaster.warning('Donne un nom au lieu');
+      return;
+    }
+    lieu.nom = lieu.nom.trim();
+
+    this.enregistrement = true;
+    try {
+      await this.carteService.enregistrer(lieu);
+      this.lieux = [...this.lieux.filter((l) => l.id !== lieu.id), lieu];
+      this.annulerBrouillon();
+      this.dessinerMarqueurs();
+      this.lieuSelectionne = lieu;
+      this.toaster.success(`${lieu.nom} enregistré`, 'map-marker');
+    } catch (error) {
+      console.error(error);
+      this.toaster.danger("L'enregistrement du lieu a échoué");
+    } finally {
+      this.enregistrement = false;
+    }
+  }
+
+  private async deplacer(lieu: LieuCarte, position: Leaflet.LatLng) {
+    const deplace = {
+      ...lieu,
+      x: Math.round(position.lng),
+      y: Math.round(position.lat),
+    };
+    try {
+      await this.carteService.enregistrer(deplace);
+      this.lieux = this.lieux.map((l) => (l.id === lieu.id ? deplace : l));
+      this.dessinerMarqueurs();
+    } catch (error) {
+      console.error(error);
+      this.toaster.danger("Le déplacement n'a pas été enregistré");
+      this.dessinerMarqueurs();
+    }
+  }
+
+  async supprimer(lieu: LieuCarte): Promise<void> {
+    if (!confirm(`Supprimer « ${lieu.nom} » de la carte ?`)) return;
+    try {
+      await this.carteService.supprimer(lieu.id);
+      this.lieux = this.lieux.filter((l) => l.id !== lieu.id);
+      this.lieuSelectionne = undefined;
+      this.dessinerMarqueurs();
+    } catch (error) {
+      console.error(error);
+      this.toaster.danger('La suppression a échoué');
+    }
+  }
+
+  async recharger(): Promise<void> {
+    this.carteService.resetStorage();
+    this.lieux = await this.carteService.getAll();
+    this.fermer();
+    this.dessinerMarqueurs();
+  }
+
+  //#endregion
+}
