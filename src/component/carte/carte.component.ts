@@ -71,7 +71,7 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
 
   private L: typeof Leaflet | undefined;
   private carte: Leaflet.Map | undefined;
-  private marqueurs = new Map<string, Leaflet.Marker>();
+  private marqueurs = new Map<string, Leaflet.Layer>();
   private marqueurBrouillon: Leaflet.Marker | undefined;
 
   constructor(
@@ -163,6 +163,10 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
     this.marqueurs.clear();
 
     for (const lieu of this.lieux) {
+      if (lieu.surCarte) {
+        this.dessinerZone(lieu);
+        continue;
+      }
       const marqueur = this.L.marker([lieu.y, lieu.x], {
         icon: this.icone(lieu),
         draggable: this.modeEdition,
@@ -179,6 +183,32 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
       );
       this.marqueurs.set(lieu.id, marqueur);
     }
+  }
+
+  /** Zone cliquable posée sur un nom déjà dessiné sur l'image */
+  private dessinerZone(lieu: LieuCarte): void {
+    const L = this.L!;
+    const demiLargeur = (lieu.largeur ?? 300) / 2;
+    const demiHauteur = (lieu.hauteur ?? 70) / 2;
+    const zone = L.rectangle(
+      [
+        [lieu.y - demiHauteur, lieu.x - demiLargeur],
+        [lieu.y + demiHauteur, lieu.x + demiLargeur],
+      ],
+      {
+        className: 'zone-lieu' + (this.modeEdition ? ' edition' : ''),
+        stroke: this.modeEdition,
+        color: '#ffffff',
+        weight: 2,
+        dashArray: '6 6',
+        fill: true,
+        fillOpacity: 0,
+        bubblingMouseEvents: false,
+      },
+    ).addTo(this.carte!);
+    zone.bindTooltip(lieu.nom, { direction: 'top', opacity: 0.9 });
+    zone.on('click', () => this.zone.run(() => this.selectionner(lieu)));
+    this.marqueurs.set(lieu.id, zone);
   }
 
   //#endregion
@@ -322,7 +352,7 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
   async supprimer(lieu: LieuCarte): Promise<void> {
     if (!confirm(`Supprimer « ${lieu.nom} » de la carte ?`)) return;
     try {
-      await this.carteService.supprimer(lieu.id);
+      await this.carteService.supprimer(lieu);
       this.lieux = this.lieux.filter((l) => l.id !== lieu.id);
       this.lieuSelectionne = undefined;
       this.dessinerMarqueurs();
