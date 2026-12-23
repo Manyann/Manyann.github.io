@@ -19,6 +19,8 @@ import { Toaster } from '../../utils/toaster';
 /** Taille de l'image de la carte, en pixels */
 const LARGEUR = 4096;
 const HAUTEUR = 2458;
+/** Zoom auquel les bandeaux s'affichent à leur taille de base */
+const ZOOM_REFERENCE = -1.1;
 
 interface TypeLieu {
   code: string;
@@ -131,6 +133,13 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
       this.carte.fitBounds(limites);
       this.carte.setMinZoom(this.carte.getZoom() - 0.5);
 
+      // Les bandeaux suivent le zoom, comme les noms dessinés sur l'image
+      this.majEchelle(this.carte.getZoom());
+      this.carte.on('zoomanim', (event: Leaflet.ZoomAnimEvent) =>
+        this.majEchelle(event.zoom),
+      );
+      this.carte.on('zoomend', () => this.majEchelle(this.carte!.getZoom()));
+
       this.carte.on('click', (event: Leaflet.LeafletMouseEvent) =>
         this.zone.run(() => this.surClicCarte(event)),
       );
@@ -138,6 +147,15 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
   }
 
   /** Bandeau de parchemin, comme les noms écrits sur la carte d'origine */
+  /**
+   * Échelle des bandeaux pour un niveau de zoom : un bandeau de capitale fait
+   * alors à peu près la taille de celui d'Arathor dessiné sur l'image.
+   */
+  private majEchelle(zoom: number): void {
+    const echelle = Math.pow(2, zoom - ZOOM_REFERENCE);
+    this.carteRef.nativeElement.style.setProperty('--echelle', `${echelle}`);
+  }
+
   private icone(lieu: LieuCarte, brouillon = false): Leaflet.DivIcon {
     const nom = this.echapper(lieu.nom || 'Nouveau lieu');
     return this.L!.divIcon({

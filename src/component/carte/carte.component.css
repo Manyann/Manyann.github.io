@@ -229,18 +229,19 @@
   top: 0;
   display: flex;
   align-items: center;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(var(--echelle, 1));
+  transform-origin: center;
   white-space: nowrap;
   cursor: pointer;
   /* Contour sombre et ombre, sur les queues découpées comme sur le centre */
   filter: drop-shadow(1.5px 0 0 #1c120b) drop-shadow(-1.5px 0 0 #1c120b)
     drop-shadow(0 1.5px 0 #1c120b) drop-shadow(0 -1.5px 0 #1c120b)
     drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
-  transition: transform 0.15s ease;
+  transition: transform 0.25s ease;
 }
 
 :host ::ng-deep .bandeau:hover {
-  transform: translate(-50%, -50%) scale(1.08);
+  transform: translate(-50%, -50%) scale(calc(var(--echelle, 1) * 1.08));
 }
 
 :host ::ng-deep .bandeau-centre {
