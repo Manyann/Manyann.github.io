@@ -575,16 +575,16 @@ export class HerosService {
       });
     }
 
-    if (totalSoins > 300) {
+    if (totalSoins >= 300) {
       trophes.push(await this.setTrophe(joueur, 'Médecin professionnel'));
     }
-    if (totalSoins > 1000) {
+    if (totalSoins >= 1000) {
       trophes.push(await this.setTrophe(joueur, 'Tony Tony Chopper'));
     }
-    if (totalSoins > 5000) {
+    if (totalSoins >= 5000) {
       trophes.push(await this.setTrophe(joueur, 'Miracle de Drum'));
     }
-    if (totalSoins > 15000) {
+    if (totalSoins >= 15000) {
       trophes.push(await this.setTrophe(joueur, 'Avatar de la Vie'));
     }
     //#endregion trophes
