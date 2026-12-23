@@ -119,6 +119,7 @@ export class GestionComponent {
 
   private construireCartes() {
     this.herosEnSession = this.heros.filter((h) => h['actif']);
+    // Les joueurs qui ont un héros en session passent en premier
     this.cartes = this.joueurs.map((joueur) => {
       const heros = this.heros
         .filter((h) => h['code_joueur'] === joueur['code'])
@@ -130,6 +131,7 @@ export class GestionComponent {
         autres: heros.filter((h) => h !== enSession),
       };
     });
+    this.cartes.sort((a, b) => Number(!!b.enSession) - Number(!!a.enSession));
   }
 
   libelleOrigine(code: string): string {

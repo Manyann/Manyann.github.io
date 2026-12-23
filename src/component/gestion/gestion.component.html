@@ -163,8 +163,11 @@
       </ng-template>
 
       <!-- Autres héros du joueur -->
-      <div class="autres" *ngIf="carte.autres.length">
-        <div class="autres-titre">Autres héros</div>
+      <details class="autres" *ngIf="carte.autres.length">
+        <summary class="autres-titre">
+          Autres héros
+          <span class="autres-compte">{{ carte.autres.length }}</span>
+        </summary>
         <div class="autre" *ngFor="let hero of carte.autres">
           <div class="autre-infos">
             <span class="autre-nom" [class.mort]="!hero['vivant']">{{
@@ -183,7 +186,7 @@
             Jouer
           </button>
         </div>
-      </div>
+      </details>
     </section>
   </div>
 

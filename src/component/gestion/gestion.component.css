@@ -264,10 +264,43 @@
 }
 
 .autres-titre {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: 8px;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  opacity: 0.6;
+  opacity: 0.75;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.autres-titre::-webkit-details-marker {
+  display: none;
+}
+
+.autres-titre::before {
+  content: "▸";
+  transition: transform 0.15s ease;
+}
+
+.autres[open] > .autres-titre::before {
+  transform: rotate(90deg);
+}
+
+.autres-titre:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.autres-compte {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
 }
 
 .autre {
