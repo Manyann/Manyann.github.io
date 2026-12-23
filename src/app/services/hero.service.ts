@@ -505,18 +505,18 @@ export class HerosService {
       });
     }
 
-    if (totalDegat > 1000) {
+    if (totalDegat >= 1000) {
       trophes.push(
         await this.setTrophe(joueur, 'Premiers pas... dans leur tronche'),
       );
     }
-    if (totalDegat > 3000) {
+    if (totalDegat >= 3000) {
       trophes.push(await this.setTrophe(joueur, 'I hate you 3 thousands'));
     }
     if (totalDegat > 9000) {
       trophes.push(await this.setTrophe(joueur, 'Over 9000 !'));
     }
-    if (totalDegat > 25000) {
+    if (totalDegat >= 25000) {
       trophes.push(await this.setTrophe(joueur, 'La fierté de Thanos'));
     }
     //#endregion trophes
