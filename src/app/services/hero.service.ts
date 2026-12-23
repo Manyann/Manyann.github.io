@@ -919,7 +919,7 @@ export class HerosService {
     }
     if ([13, 14, 15].some((e) => heroEchecs.includes(e))) {
       trophes.push(
-        await this.setTrophe(joueur, 'Façon elle était moche cette armure'),
+        await this.setTrophe(joueur, 'Façon elle était moche cette arme'),
       );
     }
     if ([16, 17, 18].some((e) => heroEchecs.includes(e))) {

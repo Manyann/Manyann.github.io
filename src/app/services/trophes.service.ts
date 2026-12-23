@@ -49,7 +49,7 @@ export class TrophesService {
       'artiste': 'Picasso',
       'bourgeois': '92%',
       'artisant': "C'est moi qui l'ait fait",
-      'ranger': 'Buzz',
+      'ranger': 'Buzz la foudre',
       'ingenieur': "Il a encore oublié d'enlever l'armure",
       'demonologue': 'Tes HP ... nos HP',
       'guerrier': "Ma seule stat c'est force",
