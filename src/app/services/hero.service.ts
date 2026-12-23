@@ -475,50 +475,12 @@ export class HerosService {
 
     let joueur = heros[0]['code_joueur'];
 
-    let allHeros = await this.getAllHeroOfJoueur(joueur);
-
-    let trophes = [];
-    if (degats >= 10) {
-      trophes.push(await this.setTrophe(joueur, 'Sacré torgnole'));
-    }
-
-    if (degats >= 20) {
-      trophes.push(await this.setTrophe(joueur, 'Patate de forain'));
-    }
-
-    if (degats >= 30) {
-      trophes.push(
-        await this.setTrophe(joueur, 'Coup de pied au cul du Daron'),
-      );
-    }
-
     // Le coup qu'on vient de saisir compte dans le total
     const allDegats = await this.getAllHerosDegat();
-    this.storage.addElementInStorageGroup(StorageKeys.HERO_DEGATS, document);
     allDegats.push(document);
+    this.storage.addElementInStorageGroup(StorageKeys.HERO_DEGATS, document);
 
-    let totalDegat = 0;
-    for (const hero of allHeros) {
-      const heroDegats = allDegats.filter((x) => x['hero_nom'] === hero['nom']);
-      heroDegats.forEach((element) => {
-        totalDegat += element['intensite'];
-      });
-    }
-
-    if (totalDegat >= 1000) {
-      trophes.push(
-        await this.setTrophe(joueur, 'Premiers pas... dans leur tronche'),
-      );
-    }
-    if (totalDegat >= 3000) {
-      trophes.push(await this.setTrophe(joueur, 'I hate you 3 thousands'));
-    }
-    if (totalDegat > 9000) {
-      trophes.push(await this.setTrophe(joueur, 'Over 9000 !'));
-    }
-    if (totalDegat >= 25000) {
-      trophes.push(await this.setTrophe(joueur, 'La fierté de Thanos'));
-    }
+    const trophes = await this.trophesDegats(joueur, allDegats);
     //#endregion trophes
 
     return trophes;
@@ -547,46 +509,12 @@ export class HerosService {
 
     let joueur = heros[0]['code_joueur'];
 
-    let allHeros = await this.getAllHeroOfJoueur(joueur);
-
-    let trophes = [];
-    if (soins >= 5) {
-      trophes.push(await this.setTrophe(joueur, 'Bandage Correctement Posé'));
-    }
-
-    if (soins >= 15) {
-      trophes.push(await this.setTrophe(joueur, 'Guérisseur'));
-    }
-
-    if (soins >= 30) {
-      trophes.push(await this.setTrophe(joueur, 'Le messie'));
-    }
-
     // Le soin qu'on vient de saisir compte dans le total
     const allSoins = await this.getAllHerosSoins();
-    this.storage.addElementInStorageGroup(StorageKeys.HERO_SOINS, document);
     allSoins.push(document);
+    this.storage.addElementInStorageGroup(StorageKeys.HERO_SOINS, document);
 
-    let totalSoins = 0;
-    for (const hero of allHeros) {
-      const heroSoins = allSoins.filter((x) => x['hero_nom'] === hero['nom']);
-      heroSoins.forEach((element) => {
-        totalSoins += element['intensite'];
-      });
-    }
-
-    if (totalSoins >= 300) {
-      trophes.push(await this.setTrophe(joueur, 'Médecin professionnel'));
-    }
-    if (totalSoins >= 1000) {
-      trophes.push(await this.setTrophe(joueur, 'Tony Tony Chopper'));
-    }
-    if (totalSoins >= 5000) {
-      trophes.push(await this.setTrophe(joueur, 'Miracle de Drum'));
-    }
-    if (totalSoins >= 15000) {
-      trophes.push(await this.setTrophe(joueur, 'Avatar de la Vie'));
-    }
+    const trophes = await this.trophesSoins(joueur, allSoins);
     //#endregion trophes
 
     return trophes;
@@ -788,41 +716,7 @@ export class HerosService {
     let heros = await this.getByName(nom);
     let joueur = heros[0]['code_joueur'];
 
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosCritique(); // 1 seule lecture
-    const noms = new Set(allHeros.map((h) => h['nom'])); // noms des héros du joueur
-    const heroCritiques = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x as Critique);
-
-    if (
-      [19, 20].some((e) => heroCritiques.map((x) => x.intensite).includes(e))
-    ) {
-      trophes.push(await this.setTrophe(joueur, 'Mort instantanée'));
-    }
-    if (
-      heroCritiques.filter((x) => x.intensite == 19 || x.intensite == 20)
-        .length >= 10
-    ) {
-      trophes.push(await this.setTrophe(joueur, 'Highlander'));
-    }
-    if (
-      heroCritiques.filter((x) => x.intensite == 19 || x.intensite == 20)
-        .length >= 100
-    ) {
-      trophes.push(await this.setTrophe(joueur, 'One punch man'));
-    }
-    if (
-      [19, 20].some((e) =>
-        heroCritiques
-          .filter((x) => x.tour == 1)
-          .map((x) => x.intensite)
-          .includes(e),
-      )
-    ) {
-      trophes.push(await this.setTrophe(joueur, 'Pas de temps à perdre'));
-    }
+    const trophes = await this.trophesCritiques(joueur);
 
     return trophes;
 
@@ -853,20 +747,7 @@ export class HerosService {
     let heros = await this.getByName(nom);
     let joueur = heros[0]['code_joueur'];
 
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosParade();
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const heroParades = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x as Critique);
-
-    if (heroParades.length > 0) {
-      trophes.push(await this.setTrophe(joueur, 'The Hail Mary'));
-    }
-    if ([19, 20].some((e) => heroParades.map((x) => x.intensite).includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'La chatasse ultime'));
-    }
+    const trophes = await this.trophesParades(joueur);
 
     return trophes;
 
@@ -897,40 +778,7 @@ export class HerosService {
     let heros = await this.getByName(nom);
     let joueur = heros[0]['code_joueur'];
 
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosEchec(); // (et pas Parade)
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const heroEchecs = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x['intensite'] as number);
-
-    if (heroEchecs.includes(19)) {
-      trophes.push(await this.setTrophe(joueur, 'Pourquoi moi ?!'));
-    }
-    if ([10, 11, 12].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Expelliarmus'));
-    }
-    if ([8, 9].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Mon fidèle bras droit'));
-    }
-    if ([6, 7].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Mon fidèle bras gauche'));
-    }
-    if ([13, 14, 15].some((e) => heroEchecs.includes(e))) {
-      trophes.push(
-        await this.setTrophe(joueur, 'Façon elle était moche cette arme'),
-      );
-    }
-    if ([16, 17, 18].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Sacrieur'));
-    }
-    if ([3, 4, 5].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Petite sieste reposante'));
-    }
-    if (heroEchecs.length > 0) {
-      trophes.push(await this.setTrophe(joueur, "C'est un échec"));
-    }
+    const trophes = await this.trophesEchecs(joueur);
 
     return trophes;
 
@@ -964,17 +812,7 @@ export class HerosService {
     let heros = await this.getByName(nom);
     let joueur = heros[0]['code_joueur'];
 
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosEntropique(); // (et pas Parade)
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const heroEntropiques = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x as Critique);
-
-    if (heroEntropiques.length > 100) {
-      trophes.push(await this.setTrophe(joueur, 'Agent du chaos'));
-    }
+    const trophes = await this.trophesEntropiques(joueur);
 
     return trophes;
 
@@ -1057,6 +895,305 @@ export class HerosService {
   //#endregion MJ
 
   //#region Trophes
+
+  /**
+   * Repasse sur tous les héros et attribue les trophées manquants, pour ceux
+   * qui auraient dû tomber avant (trophée ajouté ou corrigé après coup).
+   * Les trophées de fin de combat ne sont pas rejouables : ils ne sont pas ici.
+   * @returns les trophées nouvellement attribués, par joueur
+   */
+  async recalculerTrophes(): Promise<Record<string, string[]>> {
+    const heros = await this.getAll();
+    const joueurs = [...new Set(heros.map((h) => h['code_joueur']))].filter(
+      (j): j is string => !!j,
+    );
+    const resultat: Record<string, string[]> = {};
+
+    for (const joueur of joueurs) {
+      const herosJoueur = heros.filter((h) => h['code_joueur'] === joueur);
+      const trophes: string[] = [];
+
+      // Classe : origine, chaque métier du parcours, combinaisons, collections
+      for (const hero of herosJoueur) {
+        const parcours: string[] = hero['parcours'] ?? [hero['metier']];
+        for (const metier of new Set(parcours)) {
+          trophes.push(
+            ...(await this.attribuerTrophesClasse(
+              joueur,
+              hero['origine'],
+              metier,
+            )),
+          );
+        }
+      }
+
+      // Fiches des héros
+      const max = (champ: string) =>
+        Math.max(0, ...herosJoueur.map((h) => Number(h[champ]) || 0));
+      const seuils: Array<[string, number, string]> = [
+        ['bon_point', 5, 'Gentilhomme'],
+        ['bon_point', 10, 'Un saint parmi les saints'],
+        ['bon_point', 15, 'Gros lèche botte là'],
+        ['mauvais_point', 5, 'Filer du mauvais coton'],
+        ['mauvais_point', 10, "L'incarnation du mal"],
+        ['mauvais_point', 15, 'Là tu cherches'],
+        ['niveau', 10, "C'est donc possible ..."],
+        ['or', 3000, 'Picsou'],
+        ['or', 5000, 'Smaug'],
+        ['km', 1000, 'One does not simply walk 1000km'],
+      ];
+      for (const [champ, seuil, titre] of seuils) {
+        if (max(champ) >= seuil) {
+          trophes.push(await this.setTrophe(joueur, titre));
+        }
+      }
+
+      // Points de destin
+      const destinUtilise = herosJoueur.reduce(
+        (t, h) => t + (Number(h['destin_utilise']) || 0),
+        0,
+      );
+      if (destinUtilise > 0) {
+        trophes.push(await this.setTrophe(joueur, 'Try Again'));
+      }
+      if (
+        herosJoueur.some(
+          (h) => (h['destin'] ?? 0) === 0 && (h['destin_utilise'] ?? 0) > 0,
+        )
+      ) {
+        trophes.push(await this.setTrophe(joueur, 'Un destin tout tracé'));
+      }
+      if (destinUtilise > 8) {
+        trophes.push(await this.setTrophe(joueur, 'El Gato'));
+      }
+      if (destinUtilise > 99) {
+        trophes.push(await this.setTrophe(joueur, 'I can do this all day'));
+      }
+
+      // Jets et combat enregistrés
+      trophes.push(...(await this.trophesCritiques(joueur)));
+      trophes.push(...(await this.trophesParades(joueur)));
+      trophes.push(...(await this.trophesEchecs(joueur)));
+      trophes.push(...(await this.trophesEntropiques(joueur)));
+      trophes.push(...(await this.trophesDegats(joueur)));
+      trophes.push(...(await this.trophesSoins(joueur)));
+
+      // Bestiaire, héros par héros
+      for (const hero of herosJoueur) {
+        const snapshot = await getDoc(
+          doc(this.firestore, 'heros_mobs', hero['nom']),
+        );
+        const compteurs = Object.values(snapshot.data() ?? {}).filter(
+          (valeur): valeur is number => typeof valeur === 'number',
+        );
+        if (compteurs.some((valeur) => valeur >= 50)) {
+          trophes.push(await this.setTrophe(joueur, "En voie d'extinction"));
+        }
+        if (compteurs.length >= 50) {
+          trophes.push(await this.setTrophe(joueur, 'Charles Darwin'));
+        }
+      }
+
+      const nouveaux = [...new Set(trophes.filter((t) => t !== ''))];
+      if (nouveaux.length) resultat[joueur] = nouveaux;
+    }
+
+    return resultat;
+  }
+
+  private async trophesCritiques(joueur: string): Promise<string[]> {
+    let trophes = [];
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+    const all = await this.getAllHerosCritique(); // 1 seule lecture
+    const noms = new Set(allHeros.map((h) => h['nom'])); // noms des héros du joueur
+    const heroCritiques = all
+      .filter((x) => noms.has(x['hero_nom']))
+      .map((x) => x as Critique);
+
+    if (
+      [19, 20].some((e) => heroCritiques.map((x) => x.intensite).includes(e))
+    ) {
+      trophes.push(await this.setTrophe(joueur, 'Mort instantanée'));
+    }
+    if (
+      heroCritiques.filter((x) => x.intensite == 19 || x.intensite == 20)
+        .length >= 10
+    ) {
+      trophes.push(await this.setTrophe(joueur, 'Highlander'));
+    }
+    if (
+      heroCritiques.filter((x) => x.intensite == 19 || x.intensite == 20)
+        .length >= 100
+    ) {
+      trophes.push(await this.setTrophe(joueur, 'One punch man'));
+    }
+    if (
+      [19, 20].some((e) =>
+        heroCritiques
+          .filter((x) => x.tour == 1)
+          .map((x) => x.intensite)
+          .includes(e),
+      )
+    ) {
+      trophes.push(await this.setTrophe(joueur, 'Pas de temps à perdre'));
+    }
+
+    return trophes;
+  }
+
+  private async trophesParades(joueur: string): Promise<string[]> {
+    let trophes = [];
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+    const all = await this.getAllHerosParade();
+    const noms = new Set(allHeros.map((h) => h['nom']));
+    const heroParades = all
+      .filter((x) => noms.has(x['hero_nom']))
+      .map((x) => x as Critique);
+
+    if (heroParades.length > 0) {
+      trophes.push(await this.setTrophe(joueur, 'The Hail Mary'));
+    }
+    if ([19, 20].some((e) => heroParades.map((x) => x.intensite).includes(e))) {
+      trophes.push(await this.setTrophe(joueur, 'La chatasse ultime'));
+    }
+
+    return trophes;
+  }
+
+  private async trophesEchecs(joueur: string): Promise<string[]> {
+    let trophes = [];
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+    const all = await this.getAllHerosEchec(); // (et pas Parade)
+    const noms = new Set(allHeros.map((h) => h['nom']));
+    const heroEchecs = all
+      .filter((x) => noms.has(x['hero_nom']))
+      .map((x) => x['intensite'] as number);
+
+    if (heroEchecs.includes(19)) {
+      trophes.push(await this.setTrophe(joueur, 'Pourquoi moi ?!'));
+    }
+    if ([10, 11, 12].some((e) => heroEchecs.includes(e))) {
+      trophes.push(await this.setTrophe(joueur, 'Expelliarmus'));
+    }
+    if ([8, 9].some((e) => heroEchecs.includes(e))) {
+      trophes.push(await this.setTrophe(joueur, 'Mon fidèle bras droit'));
+    }
+    if ([6, 7].some((e) => heroEchecs.includes(e))) {
+      trophes.push(await this.setTrophe(joueur, 'Mon fidèle bras gauche'));
+    }
+    if ([13, 14, 15].some((e) => heroEchecs.includes(e))) {
+      trophes.push(
+        await this.setTrophe(joueur, 'Façon elle était moche cette arme'),
+      );
+    }
+    if ([16, 17, 18].some((e) => heroEchecs.includes(e))) {
+      trophes.push(await this.setTrophe(joueur, 'Sacrieur'));
+    }
+    if ([3, 4, 5].some((e) => heroEchecs.includes(e))) {
+      trophes.push(await this.setTrophe(joueur, 'Petite sieste reposante'));
+    }
+    if (heroEchecs.length > 0) {
+      trophes.push(await this.setTrophe(joueur, "C'est un échec"));
+    }
+
+    return trophes;
+  }
+
+  private async trophesEntropiques(joueur: string): Promise<string[]> {
+    let trophes = [];
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+    const all = await this.getAllHerosEntropique(); // (et pas Parade)
+    const noms = new Set(allHeros.map((h) => h['nom']));
+    const heroEntropiques = all
+      .filter((x) => noms.has(x['hero_nom']))
+      .map((x) => x as Critique);
+
+    if (heroEntropiques.length > 100) {
+      trophes.push(await this.setTrophe(joueur, 'Agent du chaos'));
+    }
+
+    return trophes;
+  }
+
+  /** Plus gros coup et total de dégâts de tous les héros du joueur */
+  private async trophesDegats(
+    joueur: string,
+    allDegats?: DocumentData[],
+  ): Promise<string[]> {
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+    const noms = new Set(allHeros.map((h) => h['nom']));
+    const degats = (allDegats ?? (await this.getAllHerosDegat()))
+      .filter((x) => noms.has(x['hero_nom']))
+      .map((x) => Number(x['intensite']) || 0);
+    const max = Math.max(0, ...degats);
+    const total = degats.reduce((t, d) => t + d, 0);
+
+    const trophes: string[] = [];
+    if (max >= 10) {
+      trophes.push(await this.setTrophe(joueur, 'Sacré torgnole'));
+    }
+    if (max >= 20) {
+      trophes.push(await this.setTrophe(joueur, 'Patate de forain'));
+    }
+    if (max >= 30) {
+      trophes.push(
+        await this.setTrophe(joueur, 'Coup de pied au cul du Daron'),
+      );
+    }
+    if (total >= 1000) {
+      trophes.push(
+        await this.setTrophe(joueur, 'Premiers pas... dans leur tronche'),
+      );
+    }
+    if (total >= 3000) {
+      trophes.push(await this.setTrophe(joueur, 'I hate you 3 thousands'));
+    }
+    if (total > 9000) {
+      trophes.push(await this.setTrophe(joueur, 'Over 9000 !'));
+    }
+    if (total >= 25000) {
+      trophes.push(await this.setTrophe(joueur, 'La fierté de Thanos'));
+    }
+    return trophes;
+  }
+
+  /** Plus gros soin et total des soins de tous les héros du joueur */
+  private async trophesSoins(
+    joueur: string,
+    allSoins?: DocumentData[],
+  ): Promise<string[]> {
+    const allHeros = await this.getAllHeroOfJoueur(joueur);
+    const noms = new Set(allHeros.map((h) => h['nom']));
+    const soins = (allSoins ?? (await this.getAllHerosSoins()))
+      .filter((x) => noms.has(x['hero_nom']))
+      .map((x) => Number(x['intensite']) || 0);
+    const max = Math.max(0, ...soins);
+    const total = soins.reduce((t, d) => t + d, 0);
+
+    const trophes: string[] = [];
+    if (max >= 5) {
+      trophes.push(await this.setTrophe(joueur, 'Bandage Correctement Posé'));
+    }
+    if (max >= 15) {
+      trophes.push(await this.setTrophe(joueur, 'Guérisseur'));
+    }
+    if (max >= 30) {
+      trophes.push(await this.setTrophe(joueur, 'Le messie'));
+    }
+    if (total >= 300) {
+      trophes.push(await this.setTrophe(joueur, 'Médecin professionnel'));
+    }
+    if (total >= 1000) {
+      trophes.push(await this.setTrophe(joueur, 'Tony Tony Chopper'));
+    }
+    if (total >= 5000) {
+      trophes.push(await this.setTrophe(joueur, 'Miracle de Drum'));
+    }
+    if (total >= 15000) {
+      trophes.push(await this.setTrophe(joueur, 'Avatar de la Vie'));
+    }
+    return trophes;
+  }
 
   async setTrophe(joueur: string, titre: string): Promise<string> {
     let trophesOwned = await this.getInnerJoueurTrophes(joueur);

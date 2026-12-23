@@ -26,6 +26,14 @@
         (onClick)="ouvrirStats($event)"
       />
       <p-button
+        label="Recalculer les trophées"
+        icon="pi pi-crown"
+        severity="secondary"
+        [text]="true"
+        [loading]="recalculEnCours"
+        (onClick)="recalculerTrophes()"
+      />
+      <p-button
         label="Vider le cache"
         icon="pi pi-refresh"
         severity="secondary"

@@ -290,6 +290,41 @@ export class GestionComponent {
 
   //#endregion
 
+  recalculEnCours = false;
+
+  recalculerTrophes() {
+    this.confirmationService.confirm({
+      header: 'Recalculer les trophées ?',
+      message:
+        'Repasse sur tous les héros et attribue les trophées qui auraient dû tomber. Les trophées déjà obtenus ne changent pas.',
+      icon: 'pi pi-crown',
+      acceptLabel: 'Recalculer',
+      rejectLabel: 'Annuler',
+      accept: async () => {
+        this.recalculEnCours = true;
+        this.toaster.info('Recalcul des trophées en cours…', 'crown');
+        try {
+          const resultat = await this.herosService.recalculerTrophes();
+          const joueurs = Object.keys(resultat);
+          if (!joueurs.length) {
+            this.toaster.info('Aucun trophée manquant', 'crown');
+          }
+          for (const joueur of joueurs) {
+            this.toaster.success(
+              `${joueur} : ${resultat[joueur].join(', ')}`,
+              'crown',
+            );
+          }
+        } catch (error) {
+          console.error(error);
+          this.toaster.danger('Le recalcul des trophées a échoué');
+        } finally {
+          this.recalculEnCours = false;
+        }
+      },
+    });
+  }
+
   goToCombat() {
     this.router.navigate(['/gestion/combat']);
   }
