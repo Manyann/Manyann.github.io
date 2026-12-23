@@ -137,16 +137,19 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  /** Bandeau de parchemin, comme les noms écrits sur la carte d'origine */
   private icone(lieu: LieuCarte, brouillon = false): Leaflet.DivIcon {
-    const type = this.type(lieu.type);
+    const nom = this.echapper(lieu.nom || 'Nouveau lieu');
     return this.L!.divIcon({
-      className: '',
-      html: `<div class="marqueur marqueur-${lieu.type}${brouillon ? ' brouillon' : ''}">
-          <i class="pi ${type.icone}"></i>
-        </div>
-        <div class="marqueur-nom">${this.echapper(lieu.nom || 'Nouveau lieu')}</div>`,
-      iconSize: [30, 30],
-      iconAnchor: [15, 15],
+      className: 'repere',
+      html: `<div class="bandeau bandeau-${lieu.type}${brouillon ? ' brouillon' : ''}">
+          <span class="bandeau-queue gauche"></span>
+          <span class="bandeau-centre">${nom}</span>
+          <span class="bandeau-queue droite"></span>
+        </div>`,
+      // Taille nulle : le bandeau est centré sur le point par le CSS
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
     });
   }
 
