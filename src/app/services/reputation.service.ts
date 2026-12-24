@@ -73,14 +73,13 @@ export const PALIERS: Palier[] = [
     min: -79,
     couleur: '#d9634c',
     effet:
-      'Portes fermées et gardes sur le qui-vive. Quand on accepte de vous servir, prix +50 %.',
+      "Prix +20 % à l'achat (+10 % de plus que Méfiant). Aucun bonus à la vente.",
   },
   {
     nom: 'Méfiant',
     min: -39,
     couleur: '#d9a14c',
-    effet:
-      'Accueil froid, on vous surveille. Prix +20 %, aucune information gratuite.',
+    effet: "Prix +10 % à l'achat.",
   },
   {
     nom: 'Neutre',
@@ -92,21 +91,20 @@ export const PALIERS: Palier[] = [
     nom: 'Apprécié',
     min: 10,
     couleur: '#8fbf6a',
-    effet: 'Bon accueil. Prix −10 %, rumeurs et informations utiles.',
+    effet:
+      "Une réparation d'armure gratuite, ou −1 à la rupture d'un objet endommagé.",
   },
   {
     nom: 'Honoré',
     min: 40,
     couleur: '#4caf8f',
-    effet:
-      'Prix −20 %. Accès aux objets rares et aux services réservés, gîte offert.',
+    effet: "Prix −10 % à l'achat.",
   },
   {
     nom: 'Héros',
     min: 80,
     couleur: '#e6c15a',
-    effet:
-      'Prix −30 %. On chante vos exploits ; des alliés sont prêts à vous suivre.',
+    effet: "Prix −20 % à l'achat (−10 % de plus qu'Honoré). Un onguent offert.",
   },
 ];
 
