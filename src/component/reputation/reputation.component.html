@@ -149,11 +149,6 @@
           [style.--couleur-membre]="palierDe(membre.valeur).couleur"
           (click)="basculer(jauge, membre.hero)"
         >
-          <i
-            class="pi"
-            [class.pi-check-square]="estChoisi(jauge, membre.hero)"
-            [class.pi-stop]="!estChoisi(jauge, membre.hero)"
-          ></i>
           {{ membre.hero }} <strong>{{ signe(membre.valeur) }}</strong>
           <small *ngIf="membre.base !== 0">base {{ signe(membre.base) }}</small>
         </button>

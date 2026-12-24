@@ -423,11 +423,6 @@
   cursor: pointer;
 }
 
-.membre-valeur .pi {
-  font-size: 0.75rem;
-  opacity: 0.45;
-}
-
 .membre-valeur:hover {
   background: rgba(255, 255, 255, 0.08);
 }
@@ -435,12 +430,8 @@
 .membre-valeur.choisi {
   border-color: var(--accent);
   border-left-color: var(--couleur-membre);
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.membre-valeur.choisi .pi {
-  color: var(--accent);
-  opacity: 1;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .concernes {
