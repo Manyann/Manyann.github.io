@@ -57,6 +57,8 @@ export class ReputationComponent {
   /** Raison saisie pour chaque cible avant de cliquer sur +/- */
   raisons: Record<string, string> = {};
   enCours: Record<string, boolean> = {};
+  /** Héros choisis par cible ; aucun choisi = tout le groupe */
+  selection: Record<string, string[]> = {};
 
   constructor(
     private reputationService: ReputationService,
@@ -183,15 +185,42 @@ export class ReputationComponent {
     return n > 0 ? `+${n}` : `${n}`;
   }
 
+  //#region Choix des héros concernés
+
+  choisis(jauge: Jauge): string[] {
+    return this.selection[jauge.cible] ?? [];
+  }
+
+  estChoisi(jauge: Jauge, hero: string): boolean {
+    return this.choisis(jauge).includes(hero);
+  }
+
+  basculer(jauge: Jauge, hero: string): void {
+    const choisis = this.choisis(jauge);
+    this.selection[jauge.cible] = choisis.includes(hero)
+      ? choisis.filter((h) => h !== hero)
+      : [...choisis, hero];
+  }
+
+  toutLeGroupe(jauge: Jauge): void {
+    delete this.selection[jauge.cible];
+  }
+
+  //#endregion
+
   async modifier(jauge: Jauge, delta: number): Promise<void> {
     if (this.enCours[jauge.cible] || !this.session.length) return;
     const avant = palierDe(jauge.equipe.moyenne);
+    const choisis = this.choisis(jauge);
+    const concernes = choisis.length
+      ? this.session.filter((h) => choisis.includes(h.nom))
+      : this.session;
 
     this.enCours[jauge.cible] = true;
     try {
       const modifiees = await this.reputationService.modifier(
         jauge.cible,
-        this.session,
+        concernes,
         delta,
         this.raisons[jauge.cible] ?? '',
         jauge.region,
@@ -210,6 +239,7 @@ export class ReputationComponent {
         jauge.region,
       );
       this.raisons[jauge.cible] = '';
+      this.toutLeGroupe(jauge);
 
       const apres = palierDe(jauge.equipe.moyenne);
       if (apres !== avant) {

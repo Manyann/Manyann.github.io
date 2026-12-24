@@ -408,12 +408,55 @@
 }
 
 .membre-valeur {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   padding: 0.15rem 0.55rem;
+  border: 1px solid transparent;
   border-left: 3px solid var(--couleur-membre);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  font: inherit;
   font-size: 0.8rem;
   text-transform: capitalize;
+  cursor: pointer;
+}
+
+.membre-valeur .pi {
+  font-size: 0.75rem;
+  opacity: 0.45;
+}
+
+.membre-valeur:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.membre-valeur.choisi {
+  border-color: var(--accent);
+  border-left-color: var(--couleur-membre);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.membre-valeur.choisi .pi {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.concernes {
+  margin: 0;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.lien {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .membre-valeur strong {

@@ -254,7 +254,7 @@ export class ReputationService {
     const toutes = await this.getAll();
     const date = Date.now();
 
-    // Tous les héros de la session en une seule écriture
+    // Tous les héros concernés en une seule écriture
     const lot = writeBatch(this.firestore);
     const resultats = heros.map((heroInfo) => {
       const hero = heroInfo.nom;

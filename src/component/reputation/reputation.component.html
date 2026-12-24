@@ -133,17 +133,44 @@
         {{ jauge.equipe.meilleurs.length > 1 ? "sont" : "est" }} Héros ici
       </p>
 
-      <!-- Détail par membre -->
+      <!-- Détail par membre : un clic choisit qui reçoit les points -->
       <div class="membres" *ngIf="session.length">
-        <span
+        <button
+          type="button"
           class="membre-valeur"
           *ngFor="let membre of jauge.equipe.membres"
+          [class.choisi]="estChoisi(jauge, membre.hero)"
+          [attr.aria-pressed]="estChoisi(jauge, membre.hero)"
+          [title]="
+            estChoisi(jauge, membre.hero)
+              ? 'Retirer ' + membre.hero + ' du changement'
+              : 'Ne changer que pour ' + membre.hero + ' (et les autres cochés)'
+          "
           [style.--couleur-membre]="palierDe(membre.valeur).couleur"
+          (click)="basculer(jauge, membre.hero)"
         >
+          <i
+            class="pi"
+            [class.pi-check-square]="estChoisi(jauge, membre.hero)"
+            [class.pi-stop]="!estChoisi(jauge, membre.hero)"
+          ></i>
           {{ membre.hero }} <strong>{{ signe(membre.valeur) }}</strong>
           <small *ngIf="membre.base !== 0">base {{ signe(membre.base) }}</small>
-        </span>
+        </button>
       </div>
+      <p class="concernes" *ngIf="session.length">
+        <ng-container *ngIf="choisis(jauge).length; else pourToutLeGroupe">
+          Points pour
+          <span class="noms">{{ choisis(jauge).join(", ") }}</span>
+          seulement ·
+          <button type="button" class="lien" (click)="toutLeGroupe(jauge)">
+            tout le groupe
+          </button>
+        </ng-container>
+        <ng-template #pourToutLeGroupe>
+          Points pour tout le groupe · cliquez sur un héros pour choisir
+        </ng-template>
+      </p>
 
       <div class="controles">
         <input
