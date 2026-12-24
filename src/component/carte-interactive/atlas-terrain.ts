@@ -32,11 +32,14 @@ export function formatDistance(km: number) {
     }).format(km) + ' km'
   );
 }
-// Grille de terrain : 180 colonnes × 108 lignes, alignée sur la carte monde d’origine.
-export const TERRAIN_W = 180,
-  TERRAIN_H = 108,
+// Une ancienne cellule (180 × 108) est divisée en quatre cellules.
+const LEGACY_W = 180, LEGACY_H = 108;
+export const TERRAIN_W = LEGACY_W * 2,
+  TERRAIN_H = LEGACY_H * 2,
   TERRAIN_COUNT = TERRAIN_W * TERRAIN_H;
-export const TERRAIN_TYPES = [
+// Les identifiants historiques sont conservés ; l’obstacle est ajouté en dernier.
+export const IMPASSABLE_TERRAIN = 7;
+export const TERRAIN_TYPES: { name: string; color: string; cost: number; blocked?: boolean }[] = [
   { name: 'Plaine / gomme', color: '#91bd71', cost: 1 },
   { name: 'Route', color: '#b98746', cost: 0.75 },
   { name: 'Forêt', color: '#24623b', cost: 1.5 },
@@ -44,23 +47,28 @@ export const TERRAIN_TYPES = [
   { name: 'Montagne', color: '#808080', cost: 3 },
   { name: 'Mer', color: '#3d83cc', cost: 2.5 },
   { name: 'Pont / col', color: '#a78bfa', cost: 1 },
+  { name: 'Infranchissable', color: '#c92d46', cost: 1, blocked: true },
 ];
 export function readTerrain(value: any): Terrain {
   const cells = new Array(TERRAIN_COUNT).fill(0),
     costs = TERRAIN_TYPES.map((t) => t.cost);
-  if (
-    value?.cells &&
-    Array.isArray(value.cells) &&
-    value.cells.length === TERRAIN_COUNT
-  )
-    for (let i = 0; i < TERRAIN_COUNT; i++) {
-      let v = value.cells[i];
-      if (Number.isInteger(v) && v >= 0 && v < TERRAIN_TYPES.length)
-        cells[i] = v;
+  const source = value?.cells;
+  if (Array.isArray(source)) {
+    const legacy = source.length === LEGACY_W * LEGACY_H;
+    if (legacy || source.length === TERRAIN_COUNT) {
+      for (let i = 0; i < TERRAIN_COUNT; i++) {
+        const oldIndex = Math.floor(Math.floor(i / TERRAIN_W) / 2) * LEGACY_W
+          + Math.floor((i % TERRAIN_W) / 2);
+        const v = source[legacy ? oldIndex : i];
+        if (Number.isInteger(v) && v >= 0 && v < TERRAIN_TYPES.length)
+          cells[i] = v;
+      }
     }
+  }
   if (Array.isArray(value?.costs))
     for (let i = 0; i < costs.length; i++) {
-      let c = value.costs[i];
+      if (TERRAIN_TYPES[i].blocked) continue;
+      const c = value.costs[i];
       if (Number.isFinite(c) && c >= 0.25 && c <= 10) costs[i] = c;
     }
   return { cells, costs };
@@ -79,10 +87,19 @@ function gridCenter(i: number): Point {
   };
 }
 function cellCost(i: number, terrain: Terrain) {
-  return terrain.costs[terrain.cells[i]];
+  return terrain.cells[i] === IMPASSABLE_TERRAIN ? Infinity : terrain.costs[terrain.cells[i]];
 }
 // Découpe le segment aux frontières des cellules pour calculer son coût réel.
-function segmentParts(a: Point, b: Point, terrain: Terrain): RoutePoint[] {
+// Interdit aussi de se glisser en diagonale entre des cellules bloquées.
+function blockedTransition(a: number, b: number, terrain: Terrain) {
+  if (!Number.isFinite(cellCost(a, terrain)) || !Number.isFinite(cellCost(b, terrain))) return true;
+  const ax = a % TERRAIN_W, ay = Math.floor(a / TERRAIN_W);
+  const bx = b % TERRAIN_W, by = Math.floor(b / TERRAIN_W);
+  return ax !== bx && ay !== by &&
+    (!Number.isFinite(cellCost(ay * TERRAIN_W + bx, terrain)) ||
+     !Number.isFinite(cellCost(by * TERRAIN_W + ax, terrain)));
+}
+function segmentParts(a: Point, b: Point, terrain: Terrain): RoutePoint[] | null {
   const dx = b.x - a.x,
     dy = b.y - a.y,
     ts = [0, 1];
@@ -104,6 +121,7 @@ function segmentParts(a: Point, b: Point, terrain: Terrain): RoutePoint[] {
   }
   ts.sort((x, y) => x - y);
   let result: RoutePoint[] = [];
+  let previous = gridCell(a);
   for (let i = 1; i < ts.length; i++) {
     const lo = ts[i - 1],
       hi = ts[i];
@@ -111,26 +129,26 @@ function segmentParts(a: Point, b: Point, terrain: Terrain): RoutePoint[] {
     const mid = (lo + hi) / 2,
       km = distanceKm(a, b) * (hi - lo),
       pt = { x: a.x + dx * hi, y: a.y + dy * hi };
-    result.push({
-      ...pt,
-      km,
-      cost:
-        km *
-        cellCost(gridCell({ x: a.x + dx * mid, y: a.y + dy * mid }), terrain),
-    });
+    const cell = gridCell({ x: a.x + dx * mid, y: a.y + dy * mid });
+    if (blockedTransition(previous, cell, terrain)) return null;
+    result.push({ ...pt, km, cost: km * cellCost(cell, terrain) });
+    previous = cell;
   }
-  return result;
+  return blockedTransition(previous, gridCell(b), terrain) ? null : result;
 }
-function fullRoute(vertices: Point[], terrain: Terrain): RoutePoint[] {
+function fullRoute(vertices: Point[], terrain: Terrain): RoutePoint[] | null {
   const pts = [{ x: vertices[0].x, y: vertices[0].y, km: 0, cost: 0 }];
   let km = 0,
     cost = 0;
-  for (let i = 1; i < vertices.length; i++)
-    for (const p of segmentParts(vertices[i - 1], vertices[i], terrain)) {
+  for (let i = 1; i < vertices.length; i++) {
+    const parts = segmentParts(vertices[i - 1], vertices[i], terrain);
+    if (!parts) return null;
+    for (const p of parts) {
       km += p.km;
       cost += p.cost;
       if (p.km > 1e-10) pts.push({ x: p.x, y: p.y, km, cost });
     }
+  }
   return pts;
 }
 export function planRoute(
@@ -139,13 +157,12 @@ export function planRoute(
   terrain: Terrain,
   mode: RouteMode = 'direct',
 ) {
+  const start = gridCell(a), goal = gridCell(b);
+  if (!Number.isFinite(cellCost(start, terrain)) || !Number.isFinite(cellCost(goal, terrain))) return null;
   const direct = fullRoute([a, b], terrain);
-  if (mode !== 'auto') return direct;
-  // A* minimise le coût : toutes les cellules sont traversables.
-  const start = gridCell(a),
-    goal = gridCell(b);
-  if (start === goal) return direct;
-  const minCost = Math.min(...terrain.costs),
+  if (mode !== 'auto' || start === goal) return direct;
+  // A* minimise le coût en excluant les zones infranchissables.
+  const minCost = Math.min(...terrain.costs.filter((_, i) => !TERRAIN_TYPES[i]?.blocked)),
     g = new Float64Array(TERRAIN_COUNT).fill(Infinity),
     prev = new Int32Array(TERRAIN_COUNT).fill(-1),
     heap: { n: number; f: number }[] = [];
@@ -202,8 +219,9 @@ export function planRoute(
       const nx = x + dx,
         ny = y + dy;
       if (nx < 0 || nx >= TERRAIN_W || ny < 0 || ny >= TERRAIN_H) continue;
-      const k = ny * TERRAIN_W + nx,
-        weight = (cellCost(n, terrain) + cellCost(k, terrain)) / 2,
+      const k = ny * TERRAIN_W + nx;
+      if (blockedTransition(n, k, terrain)) continue;
+      const weight = (cellCost(n, terrain) + cellCost(k, terrain)) / 2,
         step = Math.hypot(dx * horizontal, dy * vertical) * weight,
         next = g[n] + step;
       if (next + 1e-9 < g[k]) {
@@ -222,7 +240,8 @@ export function planRoute(
   ids.reverse();
   const route = fullRoute([a, ...ids.map(gridCenter), b], terrain);
   // Conserve le trajet direct si son coût est inférieur ou égal.
-  return route.at(-1)!.cost + 1e-7 < direct.at(-1)!.cost ? route : direct;
+  if (!route) return direct;
+  return !direct || route.at(-1)!.cost + 1e-7 < direct.at(-1)!.cost ? route : direct;
 }
 export function validatedRoute(path: unknown): RoutePoint[] | null {
   if (
@@ -304,8 +323,10 @@ export function paint(
 ) {
   const cx = p.x * TERRAIN_W,
     cy = p.y * TERRAIN_H,
-    r = Math.max(0.5, brush / 2);
+    r = Math.max(0.5, brush);
   terrain.cells[gridCell(p)] = choice;
+  // Taille 0,5 : une seule cellule de la nouvelle grille.
+  if (brush <= 0.5) return;
   for (
     let y = Math.max(0, Math.floor(cy - r));
     y < Math.min(TERRAIN_H, Math.ceil(cy + r));

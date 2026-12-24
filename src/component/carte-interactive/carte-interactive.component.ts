@@ -233,7 +233,7 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
     if (!this.worldMap || !this.state.party) return [];
     if (this.trip) return tripRoute(this.trip);
     return (
-      this.destination?.route ||
+      this.destination?.route === null ? [] : this.destination?.route ||
       (this.destination ? [this.state.party, this.destination] : [])
     );
   }
@@ -251,6 +251,11 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
     if (!this.worldMap || !this.destination || !this.state.party || this.trip)
       return '';
     const r = this.destination.route;
+    if (r === null)
+      return 'Vers ' + this.destination.name + ' · ' +
+        (this.routeMode === 'direct'
+          ? 'Trajet direct infranchissable. Essaie le mode automatique.'
+          : 'Aucun itinéraire praticable.');
     return (
       'Vers ' +
       this.destination.name +
@@ -311,6 +316,7 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
       !this.places.some((p) => p.id === this.destination?.markerId)
     )
       this.destination = null;
+    this.routeChanged();
     this.refreshImage();
     this.refreshPreview();
   }
@@ -637,7 +643,7 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
     }
   }
   cost(i: number, n: number) {
-    if (this.canEdit && Number.isFinite(n) && n >= 0.25 && n <= 10) {
+    if (this.canEdit && !TERRAIN_TYPES[i]?.blocked && TERRAIN_TYPES[i] && Number.isFinite(n) && n >= 0.25 && n <= 10) {
       this.state.terrain.costs[i] = n;
       this.changed();
       this.routeChanged();
@@ -667,6 +673,9 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
       distanceKm(this.state.party, pt) < 0.001
     )
       return;
+    // Afficher le refus du trajet avant toute lecture ou écriture de session.
+    this.setDestination(pt, p);
+    if (this.destination?.route === null) return;
     this.closing = true;
     try {
       const participants = await this.session.participants();
@@ -679,6 +688,10 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
         return;
       const start = { ...this.state.party },
         route = planRoute(start, pt, this.state.terrain, this.routeMode);
+      if (!route) {
+        this.setDestination(pt, p);
+        return;
+      }
       this.state.trip = {
         id: uid(),
         participants,
