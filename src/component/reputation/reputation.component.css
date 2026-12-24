@@ -488,3 +488,10 @@
 .noms {
   text-transform: capitalize;
 }
+
+.membre-valeur small {
+  margin-left: 0.25rem;
+  font-size: 0.7rem;
+  opacity: 0.6;
+  text-transform: none;
+}

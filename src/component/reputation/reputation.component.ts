@@ -9,7 +9,9 @@ import {
   REPUTATION_MIN,
   Reputation,
   ReputationEquipe,
+  HeroReputation,
   ReputationService,
+  heroReputation,
   palierDe,
 } from '../../app/services/reputation.service';
 import { CarteService } from '../../app/services/carte.service';
@@ -24,6 +26,8 @@ interface Jauge {
   cible: string;
   nom: string;
   detail: string;
+  /** Région qui donne la réputation de base (aucune pour une faction) */
+  region?: string;
   equipe: ReputationEquipe;
   faction?: Faction;
 }
@@ -45,7 +49,7 @@ export class ReputationComponent {
   chargement = true;
 
   /** Héros en session : ce sont eux que les changements concernent */
-  session: string[] = [];
+  session: HeroReputation[] = [];
   private reputations: Reputation[] = [];
 
   regions: Jauge[] = [];
@@ -78,9 +82,9 @@ export class ReputationComponent {
         this.herosService.getAllFromSession(),
       ]);
       this.reputations = reputations;
-      this.session = enSession.map((h) => h['nom']);
-      const rep = (cible: string): ReputationEquipe =>
-        this.reputationService.equipe(reputations, cible, this.session);
+      this.session = enSession.map((h) => heroReputation(h));
+      const rep = (cible: string, region?: string): ReputationEquipe =>
+        this.reputationService.equipe(reputations, cible, this.session, region);
       const regions = VilleHelper.getAllZones();
       const libelleRegion = (code: string) =>
         regions.find((r) => r.code === code)?.libelle ?? '';
@@ -91,7 +95,8 @@ export class ReputationComponent {
         cible: `region:${r.code}`,
         nom: r.libelle,
         detail: '',
-        equipe: rep(`region:${r.code}`),
+        region: r.code,
+        equipe: rep(`region:${r.code}`, r.code),
       }));
 
       this.villes = lieux
@@ -102,7 +107,8 @@ export class ReputationComponent {
           detail: [libelleVille(l.type), libelleRegion(l.region)]
             .filter(Boolean)
             .join(' · '),
-          equipe: rep(`lieu:${l.id}`),
+          region: l.region || undefined,
+          equipe: rep(`lieu:${l.id}`, l.region || undefined),
         }))
         .sort((a, b) => a.nom.localeCompare(b.nom));
 
@@ -163,6 +169,10 @@ export class ReputationComponent {
     return `${signe(palier.min)} à ${signe(fin)}`;
   }
 
+  nomsSession(): string[] {
+    return this.session.map((h) => h.nom);
+  }
+
   signe(n: number): string {
     return n > 0 ? `+${n}` : `${n}`;
   }
@@ -178,6 +188,7 @@ export class ReputationComponent {
         this.session,
         delta,
         this.raisons[jauge.cible] ?? '',
+        jauge.region,
       );
       this.reputations = [
         ...this.reputations.filter(
@@ -190,6 +201,7 @@ export class ReputationComponent {
         this.reputations,
         jauge.cible,
         this.session,
+        jauge.region,
       );
       this.raisons[jauge.cible] = '';
 

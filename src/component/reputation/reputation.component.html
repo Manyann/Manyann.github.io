@@ -3,7 +3,8 @@
     <div>
       <h1>Réputation</h1>
       <p class="intro">
-        Chaque personnage a sa réputation, de −100 à +100. La page affiche la
+        Chaque personnage a sa réputation, de −100 à +100 : une base selon son
+        origine et son métier, plus ce qu'il gagne en jeu. La page affiche la
         moyenne de l'équipe en session, et les changements ne concernent que ses
         membres. Le MJ applique l'effet du palier à la table.
       </p>
@@ -21,7 +22,7 @@
   <!-- Équipe en session -->
   <div class="session" *ngIf="!chargement">
     <span class="session-titre"><i class="pi pi-users"></i> En session</span>
-    <span class="membre" *ngFor="let hero of session">{{ hero }}</span>
+    <span class="membre" *ngFor="let hero of session">{{ hero.nom }}</span>
     <span class="session-vide" *ngIf="!session.length">
       Aucun héros en session : mets-en dans la page Gestion pour modifier les
       réputations.
@@ -198,13 +199,14 @@
       </p>
 
       <!-- Détail par membre -->
-      <div class="membres" *ngIf="session.length > 1">
+      <div class="membres" *ngIf="session.length">
         <span
           class="membre-valeur"
           *ngFor="let membre of jauge.equipe.membres"
           [style.--couleur-membre]="palierDe(membre.valeur).couleur"
         >
           {{ membre.hero }} <strong>{{ signe(membre.valeur) }}</strong>
+          <small *ngIf="membre.base !== 0">base {{ signe(membre.base) }}</small>
         </span>
       </div>
 

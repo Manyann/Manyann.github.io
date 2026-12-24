@@ -17,6 +17,7 @@ import { HerosService } from '../../app/services/hero.service';
 import {
   Palier,
   ReputationService,
+  heroReputation,
   palierDe,
 } from '../../app/services/reputation.service';
 
@@ -276,13 +277,17 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
     if (lieu.region)
       cibles.push([`region:${lieu.region}`, this.libelleRegion(lieu.region)]);
     try {
-      const session = (await this.herosService.getAllFromSession()).map(
-        (h) => h['nom'],
+      const session = (await this.herosService.getAllFromSession()).map((h) =>
+        heroReputation(h),
       );
       if (!session.length) return;
       const resultats = await Promise.all(
         cibles.map(async ([cible, libelle]) => {
-          const equipe = await this.reputationService.getEquipe(cible, session);
+          const equipe = await this.reputationService.getEquipe(
+            cible,
+            session,
+            lieu.region || undefined,
+          );
           return {
             libelle,
             valeur: equipe.moyenne,

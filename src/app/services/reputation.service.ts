@@ -8,13 +8,26 @@ import {
   setDoc,
 } from '@angular/fire/firestore';
 import { StorageKeys, StorageService } from './storage.service';
+import {
+  REPUTATION_BASE_ORIGINE,
+  REPUTATION_BONUS_METIER,
+} from './reputation-base.data';
 
-/** Réputation d'un personnage auprès d'une région, d'une ville ou d'une faction */
+/** Ce qu'il faut savoir d'un héros pour calculer sa réputation */
+export interface HeroReputation {
+  nom: string;
+  origine: string;
+  /** Métiers du parcours (codes) */
+  parcours: string[];
+}
+
+/** Points gagnés en jeu par un personnage auprès d'une région, d'une ville ou d'une faction */
 export interface Reputation {
   /** Nom du héros (id de son document) */
   hero: string;
   /** « region:nain », « lieu:origine-arathor », « faction:… » */
   cible: string;
+  /** Points gagnés ou perdus en jeu (la base d'origine et de métier s'y ajoute) */
   valeur: number;
   historique: EvenementReputation[];
 }
@@ -24,7 +37,8 @@ export interface ReputationEquipe {
   cible: string;
   /** Moyenne des membres, arrondie */
   moyenne: number;
-  membres: Array<{ hero: string; valeur: number }>;
+  /** Valeur de chaque membre : base + points gagnés en jeu */
+  membres: Array<{ hero: string; valeur: number; base: number; gagne: number }>;
   /** Membres au palier le plus bas (Ennemi juré) */
   pires: string[];
   /** Membres au palier le plus haut (Héros) */
@@ -112,6 +126,32 @@ export function palierDe(valeur: number): Palier {
   return [...PALIERS].reverse().find((p) => valeur >= p.min) ?? PALIERS[0];
 }
 
+/** Depuis un document de héros enregistré */
+export function heroReputation(hero: { [champ: string]: any }): HeroReputation {
+  return {
+    nom: hero['nom'],
+    origine: hero['origine'],
+    parcours: hero['parcours'] ?? [hero['metier']],
+  };
+}
+
+/**
+ * Réputation de départ : origine + bonus de métier. Une ville prend la base
+ * de sa région ; une faction part de Neutre.
+ */
+export function reputationBase(hero: HeroReputation, region?: string): number {
+  if (!region) return 0;
+  const origine = REPUTATION_BASE_ORIGINE[hero.origine]?.[region] ?? 0;
+  const metiers = REPUTATION_BONUS_METIER.filter((bonus) =>
+    bonus.metiers.some((m) => hero.parcours.includes(m)),
+  ).reduce(
+    (total, bonus) =>
+      total + (bonus.regions[region] ?? bonus.regions['*'] ?? 0),
+    0,
+  );
+  return borner(origine + metiers);
+}
+
 export function borner(valeur: number): number {
   return Math.max(REPUTATION_MIN, Math.min(REPUTATION_MAX, Math.round(valeur)));
 }
@@ -143,18 +183,30 @@ export class ReputationService {
     return { hero, cible, valeur: 0, historique: [] };
   }
 
-  /** Réputation moyenne des héros donnés, avec les membres aux extrêmes */
+  /**
+   * Réputation moyenne des héros donnés, avec les membres aux extrêmes.
+   * @param region région de la cible (la sienne pour une région, celle de la ville pour une ville)
+   */
   equipe(
     reputations: Reputation[],
     cible: string,
-    heros: string[],
+    heros: HeroReputation[],
+    region?: string,
   ): ReputationEquipe {
     const parHero = heros.map(
       (hero) =>
-        reputations.find((r) => r.hero === hero && r.cible === cible) ??
-        this.vide(hero, cible),
+        reputations.find((r) => r.hero === hero.nom && r.cible === cible) ??
+        this.vide(hero.nom, cible),
     );
-    const membres = parHero.map((r) => ({ hero: r.hero, valeur: r.valeur }));
+    const membres = parHero.map((r, i) => {
+      const base = reputationBase(heros[i], region);
+      return {
+        hero: r.hero,
+        base,
+        gagne: r.valeur,
+        valeur: borner(base + r.valeur),
+      };
+    });
     const moyenne = membres.length
       ? Math.round(membres.reduce((t, m) => t + m.valeur, 0) / membres.length)
       : 0;
@@ -191,8 +243,12 @@ export class ReputationService {
   }
 
   /** Réputation de l'équipe en session auprès d'une seule cible */
-  async getEquipe(cible: string, heros: string[]): Promise<ReputationEquipe> {
-    return this.equipe(await this.getAll(), cible, heros);
+  async getEquipe(
+    cible: string,
+    heros: HeroReputation[],
+    region?: string,
+  ): Promise<ReputationEquipe> {
+    return this.equipe(await this.getAll(), cible, heros, region);
   }
 
   /**
@@ -201,19 +257,23 @@ export class ReputationService {
    */
   async modifier(
     cible: string,
-    heros: string[],
+    heros: HeroReputation[],
     delta: number,
     raison: string,
+    region?: string,
   ): Promise<Reputation[]> {
     const toutes = await this.getAll();
     const date = Date.now();
 
     return Promise.all(
-      heros.map(async (hero) => {
+      heros.map(async (heroInfo) => {
+        const hero = heroInfo.nom;
         const actuelle =
           toutes.find((r) => r.hero === hero && r.cible === cible) ??
           this.vide(hero, cible);
-        const valeur = borner(actuelle.valeur + delta);
+        // La réputation totale (base + points) reste entre −100 et +100
+        const base = reputationBase(heroInfo, region);
+        const valeur = borner(base + actuelle.valeur + delta) - base;
         const reputation: Reputation = {
           hero,
           cible,

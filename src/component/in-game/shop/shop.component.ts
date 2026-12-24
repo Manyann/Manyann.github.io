@@ -4,6 +4,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   Palier,
   ReputationService,
+  heroReputation,
   palierDe,
 } from '../../../app/services/reputation.service';
 import { ActivatedRoute } from '@angular/router';
@@ -132,13 +133,14 @@ export class ShopComponent {
     this.reputationRegion = undefined;
     if (!this.selectedZone || !isPlatformBrowser(this.platformId)) return;
     try {
-      const session = (await this.herosService.getAllFromSession()).map(
-        (h) => h['nom'],
+      const session = (await this.herosService.getAllFromSession()).map((h) =>
+        heroReputation(h),
       );
       if (!session.length) return;
       const equipe = await this.reputationService.getEquipe(
         `region:${this.selectedZone}`,
         session,
+        this.selectedZone,
       );
       this.reputationRegion = {
         valeur: equipe.moyenne,
