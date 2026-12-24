@@ -73,5 +73,5 @@ export type MapAction =
 export interface Destination extends Point {
   name: string;
   markerId: string | null;
-  route?: RoutePoint[];
+  route?: RoutePoint[] | null;
 }

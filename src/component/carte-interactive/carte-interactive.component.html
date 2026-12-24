@@ -204,6 +204,7 @@
             >
               {{ t.name }}</button
             ><input
+              *ngIf="!t.blocked"
               type="number"
               min=".25"
               max="10"
@@ -211,13 +212,14 @@
               [attr.aria-label]="'Coefficient ' + t.name"
               [ngModel]="state.terrain.costs[i]"
               (ngModelChange)="cost(i, $event)"
-            /><span>×</span>
+            /><span *ngIf="!t.blocked">×</span>
+            <span *ngIf="t.blocked" class="terrain-blocked">Bloqué</span>
           </div>
         </div>
         <label class="terrain-size"
           >Taille du pinceau
-          <input type="range" min="1" max="18" [(ngModel)]="brush" />{{
-            brush
+          <input type="range" min="0.5" max="18" step="0.5" [(ngModel)]="brush" />{{
+            brush.toString().replace('.', ',')
           }}</label
         >
         <div class="terrain-tools">
@@ -237,8 +239,8 @@
           </button>
         </div>
         <p class="note">
-          La plaine efface le terrain peint. Tous les terrains sont
-          traversables.
+          La plaine efface le terrain peint. Les zones infranchissables bloquent
+          le trajet direct ; le mode automatique cherche un détour.
         </p>
       </section>
       <app-atlas-travel
