@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  Faction,
   PALIERS,
   Palier,
   REPUTATION_MAX,
@@ -20,17 +19,16 @@ import { HerosService } from '../../app/services/hero.service';
 import { VilleHelper } from '../model/villes';
 import { Toaster } from '../../utils/toaster';
 
-type Onglet = 'regions' | 'villes' | 'factions';
+type Onglet = 'regions' | 'villes';
 
 /** Une ligne de la page : la cible et sa réputation */
 interface Jauge {
   cible: string;
   nom: string;
   detail: string;
-  /** Région qui donne la réputation de base (aucune pour une faction) */
+  /** Région qui donne la réputation de base */
   region?: string;
   equipe: ReputationEquipe;
-  faction?: Faction;
 }
 
 const TYPES_VILLES = VilleHelper.getAll().map((v) => v.type);
@@ -55,14 +53,10 @@ export class ReputationComponent {
 
   regions: Jauge[] = [];
   villes: Jauge[] = [];
-  factions: Jauge[] = [];
 
   /** Raison saisie pour chaque cible avant de cliquer sur +/- */
   raisons: Record<string, string> = {};
   enCours: Record<string, boolean> = {};
-
-  // Nouvelle faction
-  nouvelleFaction: Faction | undefined;
 
   constructor(
     private reputationService: ReputationService,
@@ -77,10 +71,9 @@ export class ReputationComponent {
   private async charger(): Promise<void> {
     this.chargement = true;
     try {
-      const [reputations, lieux, factions, enSession] = await Promise.all([
+      const [reputations, lieux, enSession] = await Promise.all([
         this.reputationService.getAll(),
         this.carteService.getAll(),
-        this.reputationService.getFactions(),
         this.herosService.getAllFromSession(),
       ]);
       // Les villes viennent de l'atlas ; un ancien lieu qui a déjà une
@@ -132,16 +125,6 @@ export class ReputationComponent {
             .join(' · '),
           region: l.region || undefined,
           equipe: rep(`lieu:${l.id}`, l.region || undefined),
-        }))
-        .sort((a, b) => a.nom.localeCompare(b.nom));
-
-      this.factions = factions
-        .map((f) => ({
-          cible: `faction:${f.id}`,
-          nom: f.nom,
-          detail: f.description,
-          equipe: rep(`faction:${f.id}`),
-          faction: f,
         }))
         .sort((a, b) => a.nom.localeCompare(b.nom));
     } catch (error) {
@@ -248,58 +231,6 @@ export class ReputationComponent {
       day: 'numeric',
       month: 'short',
     });
-  }
-
-  //#endregion
-
-  //#region Factions
-
-  ouvrirNouvelleFaction(): void {
-    this.nouvelleFaction = {
-      id: crypto.randomUUID(),
-      nom: '',
-      description: '',
-    };
-  }
-
-  async enregistrerFaction(): Promise<void> {
-    const faction = this.nouvelleFaction;
-    if (!faction || !faction.nom.trim()) return;
-    faction.nom = faction.nom.trim();
-    faction.description = faction.description.trim();
-    try {
-      await this.reputationService.enregistrerFaction(faction);
-      this.factions = [
-        ...this.factions,
-        {
-          cible: `faction:${faction.id}`,
-          nom: faction.nom,
-          detail: faction.description,
-          equipe: this.reputationService.equipe(
-            this.reputations,
-            `faction:${faction.id}`,
-            this.session,
-          ),
-          faction,
-        },
-      ].sort((a, b) => a.nom.localeCompare(b.nom));
-      this.nouvelleFaction = undefined;
-    } catch (error) {
-      console.error(error);
-      this.toaster.danger("La faction n'a pas été enregistrée");
-    }
-  }
-
-  async supprimerFaction(jauge: Jauge): Promise<void> {
-    if (!jauge.faction) return;
-    if (!confirm(`Supprimer la faction « ${jauge.nom} » ?`)) return;
-    try {
-      await this.reputationService.supprimerFaction(jauge.faction);
-      this.factions = this.factions.filter((f) => f !== jauge);
-    } catch (error) {
-      console.error(error);
-      this.toaster.danger('La suppression a échoué');
-    }
   }
 
   //#endregion

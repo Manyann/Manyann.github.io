@@ -64,80 +64,15 @@
       <i class="pi pi-building"></i> Villes
       <span class="compte">{{ compte("villes") }}</span>
     </button>
-    <button
-      type="button"
-      role="tab"
-      [class.actif]="onglet === 'factions'"
-      [attr.aria-selected]="onglet === 'factions'"
-      (click)="onglet = 'factions'"
-    >
-      <i class="pi pi-flag"></i> Factions
-      <span class="compte">{{ compte("factions") }}</span>
-    </button>
   </div>
 
   <p class="vide" *ngIf="chargement">Chargement…</p>
-
-  <!-- Nouvelle faction -->
-  <ng-container *ngIf="onglet === 'factions' && !chargement">
-    <button
-      *ngIf="!nouvelleFaction"
-      type="button"
-      class="bouton principal ajout"
-      (click)="ouvrirNouvelleFaction()"
-    >
-      <i class="pi pi-plus"></i> Nouvelle faction
-    </button>
-
-    <form
-      class="carte formulaire"
-      *ngIf="nouvelleFaction as faction"
-      (ngSubmit)="enregistrerFaction()"
-    >
-      <label>
-        Nom
-        <input
-          type="text"
-          name="nom"
-          [(ngModel)]="faction.nom"
-          placeholder="Guilde des voleurs, Ordre de la Lumière…"
-          required
-        />
-      </label>
-      <label>
-        Description
-        <input
-          type="text"
-          name="description"
-          [(ngModel)]="faction.description"
-          placeholder="Qui sont-ils, où les trouver ?"
-        />
-      </label>
-      <div class="actions">
-        <button
-          type="submit"
-          class="bouton principal"
-          [disabled]="!faction.nom.trim()"
-        >
-          <i class="pi pi-check"></i> Créer
-        </button>
-        <button
-          type="button"
-          class="bouton"
-          (click)="nouvelleFaction = undefined"
-        >
-          Annuler
-        </button>
-      </div>
-    </form>
-  </ng-container>
 
   <p class="vide" *ngIf="!chargement && !jauges.length">
     <ng-container [ngSwitch]="onglet">
       <span *ngSwitchCase="'villes'"
         >Aucune ville sur la carte pour l'instant.</span
       >
-      <span *ngSwitchCase="'factions'">Aucune faction créée.</span>
       <span *ngSwitchDefault>Aucune région.</span>
     </ng-container>
   </p>
@@ -262,15 +197,6 @@
           </li>
         </ul>
       </details>
-
-      <button
-        *ngIf="jauge.faction"
-        type="button"
-        class="supprimer"
-        (click)="supprimerFaction(jauge)"
-      >
-        <i class="pi pi-trash"></i> Supprimer la faction
-      </button>
     </article>
   </div>
 </div>

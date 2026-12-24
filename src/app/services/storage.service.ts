@@ -40,7 +40,6 @@ export enum StorageKeys {
   STATS_SOINS = 'statistiques_soins',
   CARTE_LIEUX = 'carte_lieux',
   REPUTATIONS = 'reputations',
-  FACTIONS = 'factions',
   HEROS_TOTAUX = 'heros_totaux',
   STATS_SOINS_MAX = 'statistiques_soins_max',
 }

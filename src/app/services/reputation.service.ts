@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
   collection,
-  deleteDoc,
   doc,
   Firestore,
   getDocs,
@@ -22,11 +21,11 @@ export interface HeroReputation {
   parcours: string[];
 }
 
-/** Points gagnés en jeu par un personnage auprès d'une région, d'une ville ou d'une faction */
+/** Points gagnés en jeu par un personnage auprès d'une région ou d'une ville */
 export interface Reputation {
   /** Nom du héros (id de son document) */
   hero: string;
-  /** « region:nain », « lieu:origine-arathor », « faction:… » */
+  /** « region:nain » ou « lieu:origine-arathor » */
   cible: string;
   /** Points gagnés ou perdus en jeu (la base d'origine et de métier s'y ajoute) */
   valeur: number;
@@ -53,12 +52,6 @@ export interface EvenementReputation {
   raison: string;
   /** Horodatage (ms) */
   date: number;
-}
-
-export interface Faction {
-  id: string;
-  nom: string;
-  description: string;
 }
 
 export interface Palier {
@@ -138,7 +131,7 @@ export function heroReputation(hero: { [champ: string]: any }): HeroReputation {
 
 /**
  * Réputation de départ : origine + bonus de métier. Une ville prend la base
- * de sa région ; une faction part de Neutre.
+ * de sa région.
  */
 export function reputationBase(hero: HeroReputation, region?: string): number {
   if (!region) return 0;
@@ -312,42 +305,7 @@ export class ReputationService {
 
   //#endregion
 
-  //#region Factions
-
-  async getFactions(): Promise<Faction[]> {
-    return this.storage.charger(StorageKeys.FACTIONS, async () =>
-      (
-        await getDocs(collection(this.firestore, StorageKeys.FACTIONS))
-      ).docs.map((d) => ({ ...(d.data() as Faction), id: d.id })),
-    );
-  }
-
-  async enregistrerFaction(faction: Faction): Promise<void> {
-    await setDoc(
-      doc(this.firestore, StorageKeys.FACTIONS, faction.id),
-      faction,
-    );
-    this.storage.upsertElementInStorageGroup<Faction>(
-      StorageKeys.FACTIONS,
-      'id',
-      faction.id,
-      faction,
-    );
-  }
-
-  async supprimerFaction(faction: Faction): Promise<void> {
-    await deleteDoc(doc(this.firestore, StorageKeys.FACTIONS, faction.id));
-    const factions = this.storage.get<Faction[]>(StorageKeys.FACTIONS) ?? [];
-    this.storage.set(
-      StorageKeys.FACTIONS,
-      factions.filter((f) => f.id !== faction.id),
-    );
-  }
-
-  //#endregion
-
   resetStorage(): void {
     this.storage.remove(StorageKeys.REPUTATIONS);
-    this.storage.remove(StorageKeys.FACTIONS);
   }
 }

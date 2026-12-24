@@ -337,66 +337,8 @@
   cursor: pointer;
 }
 
-.bouton.principal {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #1a1409;
-}
-
 .bouton.discret {
   opacity: 0.75;
-}
-
-.bouton:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.ajout {
-  align-self: flex-start;
-}
-
-.supprimer {
-  align-self: flex-start;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--text-main);
-  font: inherit;
-  font-size: 0.8rem;
-  opacity: 0.5;
-  cursor: pointer;
-}
-
-.supprimer:hover {
-  opacity: 1;
-  color: #d9634c;
-}
-
-/* FORMULAIRE */
-.formulaire {
-  max-width: 40rem;
-}
-
-.formulaire label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  font-size: 0.85rem;
-}
-
-.formulaire input {
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
-  color: var(--text-main);
-  font: inherit;
-}
-
-.actions {
-  display: flex;
-  gap: 0.5rem;
 }
 
 /* ÉQUIPE EN SESSION */
