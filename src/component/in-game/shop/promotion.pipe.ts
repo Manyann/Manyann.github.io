@@ -4,7 +4,8 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 /**
  * Prix affiché en boutique : promotion du jour et réputation de l'équipe.
  * Les deux pourcentages s'additionnent sur le prix de base
- * (ex. promotion −10 % et Méfiant +10 % : prix de base).
+ * (ex. promotion −10 % et Méfiant +10 % : prix de base) et s'affichent
+ * en un seul badge, avec un drapeau quand la réputation compte.
  */
 @Pipe({
   name: 'promotion',
@@ -22,27 +23,33 @@ export class PromotionPipe implements PipeTransform {
     if (value === 0) {
       return '';
     }
-    let badge = '';
-
-    if (promotion === -20) {
-      badge = `<span class="shop-price-badge price-sale-strong">-20%</span>`;
-    } else if (promotion === -10) {
-      badge = `<span class="shop-price-badge price-sale">-10%</span>`;
-    } else if (promotion === 10) {
-      badge = `<span class="shop-price-badge price-up">+10%</span>`;
-    } else if (promotion === 20) {
-      badge = `<span class="shop-price-badge price-up-strong">+20%</span>`;
-    }
-
     // Le prix reçu contient déjà la promotion : on repart du prix de base
-    let prix = value;
-    if (reputation) {
-      prix = (value * (100 + promotion + reputation)) / (100 + promotion);
-      const classe = reputation < 0 ? 'price-sale' : 'price-up';
-      const signe = reputation > 0 ? '+' : '';
-      badge += `<span class="shop-price-badge price-reputation ${classe}" title="Réputation : ${palier}">
-        <i class="pi pi-flag"></i>${signe}${reputation}%
-      </span>`;
+    const prix = reputation
+      ? (value * (100 + promotion + reputation)) / (100 + promotion)
+      : value;
+
+    // Un seul badge : la variation totale, le détail au survol
+    const total = promotion + reputation;
+    const signe = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+    const details = [
+      promotion ? `Promotion ${signe(promotion)} %` : '',
+      reputation ? `Réputation ${palier} ${signe(reputation)} %` : '',
+    ].filter(Boolean);
+
+    let badge = '';
+    if (details.length) {
+      const classe =
+        total <= -20
+          ? 'price-sale-strong'
+          : total < 0
+            ? 'price-sale'
+            : total >= 20
+              ? 'price-up-strong'
+              : total > 0
+                ? 'price-up'
+                : 'price-neutre';
+      const drapeau = reputation ? '<i class="pi pi-flag"></i>' : '';
+      badge = `<span class="shop-price-badge ${classe}" title="${details.join(' · ')}">${drapeau}${total ? signe(total) + '%' : '±0%'}</span>`;
     }
 
     return this.sanitizer.bypassSecurityTrustHtml(`

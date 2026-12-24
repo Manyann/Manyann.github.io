@@ -430,13 +430,15 @@ p-inputswitch {
   border-color: rgba(255, 90, 90, 0.32);
 }
 
-.price-reputation {
-  gap: 0.2rem;
-  border-style: dashed;
+.shop-price-badge .pi {
+  margin-right: 0.2rem;
+  font-size: 0.6rem;
 }
 
-.price-reputation .pi {
-  font-size: 0.6rem;
+.price-neutre {
+  background: rgba(255, 255, 255, 0.06);
+  color: #c9c9c9;
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .td-price {
