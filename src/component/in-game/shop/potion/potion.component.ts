@@ -28,6 +28,10 @@ import { ItemHelper, PotionVente } from '../../../../services/items';
 export class PotionComponent {
   @Input() selectedVilleType: string = 'capitale';
   @Input() activeCategorieCodes: Array<string> = [];
+  /** Variation de prix liée à la réputation de l'équipe, en % */
+  @Input() reputation = 0;
+  /** Nom du palier, pour l'info-bulle du prix */
+  @Input() palierReputation = '';
 
   villes: Array<Ville>;
   items: Array<PotionVente> = [];

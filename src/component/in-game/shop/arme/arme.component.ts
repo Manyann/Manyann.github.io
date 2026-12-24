@@ -48,6 +48,10 @@ export class ArmeComponent {
   @Input() selectedVilleType: string = 'capitale';
   @Input() selectedRegion: string = 'commun';
   @Input() activeCategorieCodes: Array<string> = [];
+  /** Variation de prix liée à la réputation de l'équipe, en % */
+  @Input() reputation = 0;
+  /** Nom du palier, pour l'info-bulle du prix */
+  @Input() palierReputation = '';
 
   villes: Array<Ville>;
   items: Array<ArmeVente> = [];

@@ -60,6 +60,8 @@ export interface Palier {
   min: number;
   couleur: string;
   effet: string;
+  /** Variation du prix d'achat en boutique, en % (Ennemi juré : pas de commerce) */
+  achat: number;
 }
 
 export const REPUTATION_MIN = -100;
@@ -71,6 +73,7 @@ const HISTORIQUE_MAX = 20;
 export const PALIERS: Palier[] = [
   {
     nom: 'Ennemi juré',
+    achat: 0,
     min: -100,
     couleur: '#b3261e',
     effet:
@@ -78,6 +81,7 @@ export const PALIERS: Palier[] = [
   },
   {
     nom: 'Hostile',
+    achat: 20,
     min: -79,
     couleur: '#d9634c',
     effet:
@@ -85,18 +89,21 @@ export const PALIERS: Palier[] = [
   },
   {
     nom: 'Méfiant',
+    achat: 10,
     min: -39,
     couleur: '#d9a14c',
     effet: "Prix +10 % à l'achat.",
   },
   {
     nom: 'Neutre',
+    achat: 0,
     min: -9,
     couleur: '#9aa0a6',
     effet: 'Vous êtes des voyageurs comme les autres.',
   },
   {
     nom: 'Apprécié',
+    achat: 0,
     min: 10,
     couleur: '#8fbf6a',
     effet:
@@ -104,12 +111,14 @@ export const PALIERS: Palier[] = [
   },
   {
     nom: 'Honoré',
+    achat: -10,
     min: 40,
     couleur: '#4caf8f',
     effet: "Prix −10 % à l'achat.",
   },
   {
     nom: 'Héros',
+    achat: -20,
     min: 80,
     couleur: '#e6c15a',
     effet: "Prix −20 % à l'achat (−10 % de plus qu'Honoré). Un onguent offert.",

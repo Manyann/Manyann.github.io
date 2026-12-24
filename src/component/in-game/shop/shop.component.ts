@@ -153,6 +153,11 @@ export class ShopComponent {
     }
   }
 
+  /** Variation du prix d'achat selon la réputation de l'équipe, en % */
+  get reputationAchat(): number {
+    return this.reputationRegion?.palier.achat ?? 0;
+  }
+
   get libelleRegion(): string {
     return this.zones.find((z) => z.code === this.selectedZone)?.libelle ?? '';
   }

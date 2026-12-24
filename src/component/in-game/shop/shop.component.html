@@ -78,6 +78,8 @@
       <p-tabPanel header="Armes">
         <app-shop-arme
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [selectedRegion]="selectedZone"
           [activeCategorieCodes]="activeCategorieCodes"
         >
@@ -87,6 +89,8 @@
       <p-tabPanel header="Armures">
         <app-shop-armure
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [selectedRegion]="selectedZone"
           [activeCategorieCodes]="activeCategorieCodes"
         >
@@ -96,6 +100,8 @@
       <p-tabPanel header="Accessoire">
         <app-shop-accessoire
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [activeCategorieCodes]="activeCategorieCodes"
         ></app-shop-accessoire>
       </p-tabPanel>
@@ -103,6 +109,8 @@
       <p-tabPanel header="Potions">
         <app-shop-potion
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [activeCategorieCodes]="activeCategorieCodes"
         ></app-shop-potion>
       </p-tabPanel>
@@ -140,6 +148,8 @@
         </ng-template>
         <app-shop-arme
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [selectedRegion]="selectedZone"
           [activeCategorieCodes]="activeCategorieCodes"
         >
@@ -154,6 +164,8 @@
         </ng-template>
         <app-shop-armure
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [selectedRegion]="selectedZone"
           [activeCategorieCodes]="activeCategorieCodes"
         >
@@ -168,6 +180,8 @@
         </ng-template>
         <app-shop-accessoire
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [activeCategorieCodes]="activeCategorieCodes"
         ></app-shop-accessoire>
       </p-tabPanel>
@@ -180,6 +194,8 @@
         </ng-template>
         <app-shop-potion
           [selectedVilleType]="selectedVilleType"
+          [reputation]="reputationAchat"
+          [palierReputation]="reputationRegion?.palier?.nom ?? ''"
           [activeCategorieCodes]="activeCategorieCodes"
         ></app-shop-potion>
       </p-tabPanel>

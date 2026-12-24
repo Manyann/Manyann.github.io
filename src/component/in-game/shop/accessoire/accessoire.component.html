@@ -40,7 +40,10 @@
         <td>{{ item.accessoire.libelle }}</td>
         <td
           class="td-price"
-          [innerHTML]="item.accessoire.prix | promotion: item.promotion"
+          [innerHTML]="
+            item.accessoire.prix
+              | promotion: item.promotion : reputation : palierReputation
+          "
         ></td>
         <td [innerHTML]="item.accessoire.vie"></td>
         <td [innerHTML]="item.accessoire.mana"></td>

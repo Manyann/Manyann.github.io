@@ -43,7 +43,7 @@
           [innerHTML]="
             item.armure.prix
               | originePrix: item.armure.origine
-              | promotion: item.promotion
+              | promotion: item.promotion : reputation : palierReputation
           "
         ></td>
         <td
@@ -81,9 +81,14 @@
     <div class="mobile-stats-grid">
       <div class="mobile-stat">
         <span class="mobile-stat-label">PO</span>
-        <span class="stat-badge">
-          {{ item.prixReel }}
-        </span>
+        <span
+          class="stat-badge"
+          [innerHTML]="
+            item.armure.prix
+              | originePrix: item.armure.origine
+              | promotion: item.promotion : reputation : palierReputation
+          "
+        ></span>
       </div>
 
       @if (item.armure.armure !== "") {

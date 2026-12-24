@@ -40,7 +40,10 @@
         <td
           pFrozenColumn
           class="td-price"
-          [innerHTML]="item.potion.prix | promotion: item.promotion"
+          [innerHTML]="
+            item.potion.prix
+              | promotion: item.promotion : reputation : palierReputation
+          "
         ></td>
         <td [innerHTML]="item.potion.duree"></td>
         <td [innerHTML]="item.potion.vie"></td>
