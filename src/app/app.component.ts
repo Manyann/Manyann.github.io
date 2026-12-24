@@ -48,6 +48,11 @@ export class AppComponent {
         icon:"pi pi-map"
       },
       {
+        label :"Carte interactive",
+        routerLink:"/carte-interactive",
+        icon:"pi pi-map"
+      },
+      {
         label :"Réputation",
         routerLink:"/reputation",
         icon:"pi pi-flag"
@@ -65,3 +70,4 @@ export class AppComponent {
     ]
   }
 }
+
