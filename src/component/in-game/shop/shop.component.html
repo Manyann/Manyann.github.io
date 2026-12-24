@@ -40,6 +40,19 @@
         </select>
       </div>
     </div>
+    <div
+      class="reputation-region"
+      *ngIf="reputationRegion as rep"
+      [style.--couleur]="rep.palier.couleur"
+    >
+      <i class="pi pi-flag"></i>
+      <span>
+        Réputation en {{ libelleRegion }} :
+        <strong>{{ rep.palier.nom }}</strong>
+        ({{ rep.valeur > 0 ? "+" + rep.valeur : rep.valeur }})
+      </span>
+      <span class="reputation-effet">{{ rep.palier.effet }}</span>
+    </div>
     <div class="shop-categories">
       <div class="categories-grid">
         <div

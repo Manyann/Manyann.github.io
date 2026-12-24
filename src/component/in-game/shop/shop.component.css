@@ -178,3 +178,27 @@
     display: flex;
   }
 }
+
+/* Réputation du groupe dans la région choisie */
+.reputation-region {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--couleur);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.reputation-region .pi,
+.reputation-region strong {
+  color: var(--couleur);
+}
+
+.reputation-effet {
+  font-size: 0.88rem;
+  opacity: 0.8;
+}

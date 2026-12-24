@@ -1,0 +1,241 @@
+<div class="reputation-page">
+  <header class="entete">
+    <div>
+      <h1>Réputation du groupe</h1>
+      <p class="intro">
+        De −100 à +100. Le palier indique comment le groupe est reçu ; le MJ en
+        applique l'effet à la table.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="bouton discret"
+      title="Recharger depuis la base"
+      (click)="recharger()"
+    >
+      <i class="pi pi-refresh"></i> Recharger
+    </button>
+  </header>
+
+  <!-- Légende des paliers -->
+  <div class="legende">
+    <div
+      class="legende-palier"
+      *ngFor="let palier of paliers; let i = index"
+      [style.--couleur]="palier.couleur"
+    >
+      <span class="legende-nom">{{ palier.nom }}</span>
+      <span class="legende-plage">{{ plage(palier, i) }}</span>
+      <span class="legende-effet">{{ palier.effet }}</span>
+    </div>
+  </div>
+
+  <!-- Onglets -->
+  <div class="onglets" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      [class.actif]="onglet === 'regions'"
+      [attr.aria-selected]="onglet === 'regions'"
+      (click)="onglet = 'regions'"
+    >
+      <i class="pi pi-globe"></i> Régions
+      <span class="compte">{{ compte("regions") }}</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [class.actif]="onglet === 'villes'"
+      [attr.aria-selected]="onglet === 'villes'"
+      (click)="onglet = 'villes'"
+    >
+      <i class="pi pi-building"></i> Villes
+      <span class="compte">{{ compte("villes") }}</span>
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [class.actif]="onglet === 'factions'"
+      [attr.aria-selected]="onglet === 'factions'"
+      (click)="onglet = 'factions'"
+    >
+      <i class="pi pi-flag"></i> Factions
+      <span class="compte">{{ compte("factions") }}</span>
+    </button>
+  </div>
+
+  <p class="vide" *ngIf="chargement">Chargement…</p>
+
+  <!-- Nouvelle faction -->
+  <ng-container *ngIf="onglet === 'factions' && !chargement">
+    <button
+      *ngIf="!nouvelleFaction"
+      type="button"
+      class="bouton principal ajout"
+      (click)="ouvrirNouvelleFaction()"
+    >
+      <i class="pi pi-plus"></i> Nouvelle faction
+    </button>
+
+    <form
+      class="carte formulaire"
+      *ngIf="nouvelleFaction as faction"
+      (ngSubmit)="enregistrerFaction()"
+    >
+      <label>
+        Nom
+        <input
+          type="text"
+          name="nom"
+          [(ngModel)]="faction.nom"
+          placeholder="Guilde des voleurs, Ordre de la Lumière…"
+          required
+        />
+      </label>
+      <label>
+        Description
+        <input
+          type="text"
+          name="description"
+          [(ngModel)]="faction.description"
+          placeholder="Qui sont-ils, où les trouver ?"
+        />
+      </label>
+      <div class="actions">
+        <button
+          type="submit"
+          class="bouton principal"
+          [disabled]="!faction.nom.trim()"
+        >
+          <i class="pi pi-check"></i> Créer
+        </button>
+        <button
+          type="button"
+          class="bouton"
+          (click)="nouvelleFaction = undefined"
+        >
+          Annuler
+        </button>
+      </div>
+    </form>
+  </ng-container>
+
+  <p class="vide" *ngIf="!chargement && !jauges.length">
+    <ng-container [ngSwitch]="onglet">
+      <span *ngSwitchCase="'villes'"
+        >Aucune ville sur la carte pour l'instant.</span
+      >
+      <span *ngSwitchCase="'factions'">Aucune faction créée.</span>
+      <span *ngSwitchDefault>Aucune région.</span>
+    </ng-container>
+  </p>
+
+  <!-- Jauges -->
+  <div class="grille" *ngIf="!chargement">
+    <article
+      class="carte"
+      *ngFor="let jauge of jaugesTriees"
+      [style.--couleur]="palierDe(jauge.reputation.valeur).couleur"
+    >
+      <div class="carte-entete">
+        <div class="carte-titre">
+          <h2>{{ jauge.nom }}</h2>
+          <span class="carte-detail" *ngIf="jauge.detail">{{
+            jauge.detail
+          }}</span>
+        </div>
+        <div class="valeur">
+          <span class="valeur-nombre">{{
+            signe(jauge.reputation.valeur)
+          }}</span>
+          <span class="valeur-palier">{{
+            palierDe(jauge.reputation.valeur).nom
+          }}</span>
+        </div>
+      </div>
+
+      <div
+        class="jauge"
+        role="meter"
+        [attr.aria-valuemin]="-100"
+        [attr.aria-valuemax]="100"
+        [attr.aria-valuenow]="jauge.reputation.valeur"
+        [attr.aria-valuetext]="palierDe(jauge.reputation.valeur).nom"
+      >
+        <span
+          class="jauge-palier"
+          *ngFor="let palier of paliers; let i = index"
+          [style.width.%]="largeurPalier(palier, i)"
+          [style.background]="palier.couleur"
+        ></span>
+        <span
+          class="jauge-curseur"
+          [style.left.%]="position(jauge.reputation.valeur)"
+        ></span>
+      </div>
+
+      <p class="effet">{{ palierDe(jauge.reputation.valeur).effet }}</p>
+
+      <div class="controles">
+        <input
+          type="text"
+          class="raison"
+          [(ngModel)]="raisons[jauge.cible]"
+          [name]="'raison-' + jauge.cible"
+          placeholder="Raison (facultatif)"
+          aria-label="Raison du changement"
+        />
+        <div class="boutons-points">
+          <button
+            type="button"
+            class="point moins"
+            *ngFor="let delta of [-10, -5]"
+            [disabled]="enCours[jauge.cible]"
+            (click)="modifier(jauge, delta)"
+          >
+            {{ delta }}
+          </button>
+          <button
+            type="button"
+            class="point plus"
+            *ngFor="let delta of [5, 10]"
+            [disabled]="enCours[jauge.cible]"
+            (click)="modifier(jauge, delta)"
+          >
+            +{{ delta }}
+          </button>
+        </div>
+      </div>
+
+      <details class="historique" *ngIf="jauge.reputation.historique.length">
+        <summary>
+          Historique
+          <span class="compte">{{ jauge.reputation.historique.length }}</span>
+        </summary>
+        <ul>
+          <li *ngFor="let evenement of jauge.reputation.historique">
+            <span
+              class="delta"
+              [class.positif]="evenement.delta > 0"
+              [class.negatif]="evenement.delta < 0"
+              >{{ signe(evenement.delta) }}</span
+            >
+            <span class="raison-texte">{{
+              evenement.raison || "Sans raison"
+            }}</span>
+            <span class="date">{{ dateCourte(evenement.date) }}</span>
+          </li>
+        </ul>
+      </details>
+
+      <button
+        *ngIf="jauge.faction"
+        type="button"
+        class="supprimer"
+        (click)="supprimerFaction(jauge)"
+      >
+        <i class="pi pi-trash"></i> Supprimer la faction
+      </button>
+    </article>
+  </div>
+</div>

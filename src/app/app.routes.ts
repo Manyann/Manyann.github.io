@@ -16,10 +16,16 @@ import { StatistiqueComponent } from '../component/statistique/statistique.compo
 import { LootboxComponent } from '../component/in-game/lootbox/lootbox.component';
 import { CompetencesComponent } from '../component/competence/competence.component';
 import { CarteComponent } from '../component/carte/carte.component';
+import { ReputationComponent } from '../component/reputation/reputation.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, title: 'Accueil' },
   { path: 'carte', component: CarteComponent, title: 'Carte' },
+  {
+    path: 'reputation',
+    component: ReputationComponent,
+    title: 'Réputation',
+  },
   {
     path: 'documentation',
     pathMatch: 'full',

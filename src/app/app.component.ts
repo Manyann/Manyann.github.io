@@ -48,6 +48,11 @@ export class AppComponent {
         icon:"pi pi-map"
       },
       {
+        label :"Réputation",
+        routerLink:"/reputation",
+        icon:"pi pi-flag"
+      },
+      {
         label :"Butin",
         routerLink:"/loot",
         icon:"pi pi-gift"

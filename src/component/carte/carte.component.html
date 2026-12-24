@@ -47,6 +47,23 @@
       {{ lieu.description }}
     </p>
 
+    <div class="reputations" *ngIf="reputations.length">
+      <a class="reputations-titre" routerLink="/reputation">
+        <i class="pi pi-flag"></i> Réputation du groupe
+      </a>
+      <div
+        class="reputation"
+        *ngFor="let rep of reputations"
+        [style.--couleur]="rep.palier.couleur"
+      >
+        <span class="reputation-cible">{{ rep.libelle }}</span>
+        <span class="reputation-palier"
+          >{{ rep.palier.nom }} ({{ signe(rep.valeur) }})</span
+        >
+        <span class="reputation-effet">{{ rep.palier.effet }}</span>
+      </div>
+    </div>
+
     <div class="panneau-actions">
       <button
         *ngIf="type(lieu.type).boutique"

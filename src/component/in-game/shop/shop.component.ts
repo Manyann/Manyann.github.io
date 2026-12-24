@@ -1,3 +1,10 @@
+import { Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Palier,
+  ReputationService,
+  palierDe,
+} from '../../../app/services/reputation.service';
 import { ActivatedRoute } from '@angular/router';
 import { Component } from '@angular/core';
 import { TableModule } from 'primeng/table';
@@ -60,7 +67,14 @@ export class ShopComponent {
   categoryStates: Record<string, boolean> = {};
   activeIndex: number = 0;
 
-  constructor(route: ActivatedRoute) {
+  /** Réputation du groupe dans la région choisie (affichage seulement) */
+  reputationRegion: { valeur: number; palier: Palier } | undefined;
+
+  constructor(
+    route: ActivatedRoute,
+    private reputationService: ReputationService,
+    @Inject(PLATFORM_ID) private platformId: object,
+  ) {
     this.villes = VilleHelper.getAll().sort((x) => x.handicap);
     this.zones = VilleHelper.getAllZones();
     // Ouverte depuis la carte : taille de ville et région déjà choisies
@@ -71,6 +85,7 @@ export class ShopComponent {
       ? ville
       : '';
     this.selectedZone = this.zones.some((z) => z.code === region) ? region : '';
+    this.chargerReputation();
     this.categories = ItemHelper.getAllCategories();
     this.categoriesArmures = ItemHelper.getAllCategoriesArmure();
     this.categoriesPotions = ItemHelper.getAllCategoriesPotion();
@@ -106,6 +121,24 @@ export class ShopComponent {
     const target = event.target as HTMLSelectElement;
     const value = target.value;
     this.selectedZone = value;
+    this.chargerReputation();
+  }
+
+  private async chargerReputation(): Promise<void> {
+    this.reputationRegion = undefined;
+    if (!this.selectedZone || !isPlatformBrowser(this.platformId)) return;
+    try {
+      const { valeur } = await this.reputationService.get(
+        `region:${this.selectedZone}`,
+      );
+      this.reputationRegion = { valeur, palier: palierDe(valeur) };
+    } catch {
+      // Sans réputation, la boutique fonctionne comme avant
+    }
+  }
+
+  get libelleRegion(): string {
+    return this.zones.find((z) => z.code === this.selectedZone)?.libelle ?? '';
   }
 
   onTabChange(event: any) {

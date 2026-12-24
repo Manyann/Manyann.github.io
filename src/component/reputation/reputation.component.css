@@ -1,0 +1,400 @@
+:host {
+  display: block;
+}
+
+.reputation-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1rem;
+}
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.entete h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+
+.intro {
+  margin: 0.3rem 0 0;
+  max-width: 46rem;
+  opacity: 0.75;
+}
+
+/* LÉGENDE */
+.legende {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.legende-palier {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--couleur);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.legende-nom {
+  font-weight: 800;
+  color: var(--couleur);
+}
+
+.legende-plage {
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.legende-effet {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+
+/* ONGLETS */
+.onglets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+}
+
+.onglets button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.onglets button.actif {
+  background: var(--accent);
+  color: #1a1409;
+}
+
+.compte {
+  min-width: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.vide {
+  margin: 0;
+  padding: 1.5rem;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* CARTES */
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--couleur, var(--border));
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.03),
+    rgba(255, 255, 255, 0.01)
+  );
+}
+
+.carte-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.carte-titre h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.carte-detail {
+  font-size: 0.82rem;
+  opacity: 0.65;
+}
+
+.valeur {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.valeur-nombre {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--couleur);
+}
+
+.valeur-palier {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--couleur);
+}
+
+/* JAUGE */
+.jauge {
+  position: relative;
+  display: flex;
+  height: 0.6rem;
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.jauge-palier {
+  height: 100%;
+  opacity: 0.35;
+}
+
+.jauge-palier:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+.jauge-palier:last-of-type {
+  border-radius: 0 999px 999px 0;
+}
+
+.jauge-curseur {
+  position: absolute;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  border: 3px solid #121212;
+  border-radius: 50%;
+  background: var(--couleur);
+  box-shadow: 0 0 0 2px var(--couleur);
+  transform: translate(-50%, -50%);
+  transition: left 0.3s ease;
+}
+
+.effet {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+
+/* CONTRÔLES */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.raison {
+  flex: 1 1 10rem;
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.boutons-points {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.point {
+  min-width: 2.6rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.point.moins:hover:not(:disabled) {
+  border-color: #d9634c;
+  color: #d9634c;
+}
+
+.point.plus:hover:not(:disabled) {
+  border-color: #8fbf6a;
+  color: #8fbf6a;
+}
+
+.point:disabled {
+  opacity: 0.4;
+  cursor: wait;
+}
+
+/* HISTORIQUE */
+.historique summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+  cursor: pointer;
+  list-style: none;
+}
+
+.historique summary::-webkit-details-marker {
+  display: none;
+}
+
+.historique summary::before {
+  content: "▸";
+  transition: transform 0.15s ease;
+}
+
+.historique[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.historique ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.historique li {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr auto;
+  gap: 0.5rem;
+  align-items: baseline;
+  font-size: 0.85rem;
+}
+
+.delta {
+  font-weight: 800;
+  text-align: right;
+}
+
+.delta.positif {
+  color: #8fbf6a;
+}
+
+.delta.negatif {
+  color: #d9634c;
+}
+
+.date {
+  font-size: 0.75rem;
+  opacity: 0.55;
+}
+
+/* BOUTONS */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bouton.principal {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1a1409;
+}
+
+.bouton.discret {
+  opacity: 0.75;
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ajout {
+  align-self: flex-start;
+}
+
+.supprimer {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.8rem;
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.supprimer:hover {
+  opacity: 1;
+  color: #d9634c;
+}
+
+/* FORMULAIRE */
+.formulaire {
+  max-width: 40rem;
+}
+
+.formulaire label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.formulaire input {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-main);
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}

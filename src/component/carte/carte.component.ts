@@ -10,9 +10,20 @@ import {
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import type * as Leaflet from 'leaflet';
 import { CarteService, LieuCarte } from '../../app/services/carte.service';
+import {
+  Palier,
+  ReputationService,
+  palierDe,
+} from '../../app/services/reputation.service';
+
+interface ReputationAffichee {
+  libelle: string;
+  valeur: number;
+  palier: Palier;
+}
 import { VilleHelper } from '../model/villes';
 import { Toaster } from '../../utils/toaster';
 
@@ -54,7 +65,7 @@ const TYPES_LIEUX: TypeLieu[] = [
 @Component({
   selector: 'app-carte',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './carte.component.html',
   styleUrls: ['./carte.component.css'],
 })
@@ -69,6 +80,8 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
   /** Lieu en cours de création ou de modification */
   brouillon: LieuCarte | undefined;
   modeEdition = false;
+  /** Réputation du groupe dans la ville et sa région */
+  reputations: ReputationAffichee[] = [];
   enregistrement = false;
 
   private L: typeof Leaflet | undefined;
@@ -79,6 +92,7 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
   constructor(
     @Inject(PLATFORM_ID) private platformId: object,
     private carteService: CarteService,
+    private reputationService: ReputationService,
     private toaster: Toaster,
     private router: Router,
     private zone: NgZone,
@@ -247,6 +261,32 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
   selectionner(lieu: LieuCarte): void {
     this.annulerBrouillon();
     this.lieuSelectionne = lieu;
+    this.chargerReputations(lieu);
+  }
+
+  private async chargerReputations(lieu: LieuCarte): Promise<void> {
+    this.reputations = [];
+    const cibles: Array<[string, string]> = [];
+    if (this.type(lieu.type).boutique)
+      cibles.push([`lieu:${lieu.id}`, lieu.nom]);
+    if (lieu.region)
+      cibles.push([`region:${lieu.region}`, this.libelleRegion(lieu.region)]);
+    try {
+      const resultats = await Promise.all(
+        cibles.map(async ([cible, libelle]) => {
+          const { valeur } = await this.reputationService.get(cible);
+          return { libelle, valeur, palier: palierDe(valeur) };
+        }),
+      );
+      // La fiche a pu changer pendant le chargement
+      if (this.lieuSelectionne === lieu) this.reputations = resultats;
+    } catch {
+      // Sans réputation, la fiche reste utilisable
+    }
+  }
+
+  signe(n: number): string {
+    return n > 0 ? `+${n}` : `${n}`;
   }
 
   fermer(): void {
