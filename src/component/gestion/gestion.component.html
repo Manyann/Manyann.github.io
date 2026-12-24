@@ -20,8 +20,8 @@
         (onClick)="goToCombat()"
       />
       <p-button
-        label="Km / or"
-        icon="pi pi-chart-line"
+        label="Or"
+        icon="pi pi-wallet"
         severity="secondary"
         (onClick)="ouvrirStats($event)"
       />
@@ -303,9 +303,9 @@
     </div>
   </app-sidebar>
 
-  <!-- Km / or pour le groupe -->
+  <!-- Or pour le groupe (les km viennent des déplacements sur la carte) -->
   <app-sidebar [(visible)]="sidebarStatsVisible">
-    <div class="sidebar-origine-title">Ajouter des km et de l'or</div>
+    <div class="sidebar-origine-title">Ajouter de l'or</div>
     <div class="sidebar-form">
       <div class="sidebar-form-item">
         <span>Héros :</span>
@@ -316,11 +316,6 @@
           placeholder="Héros en session"
           class="w-12"
         />
-      </div>
-
-      <div class="sidebar-form-item">
-        <span>Kms :</span>
-        <p-inputNumber class="no-margin" [(ngModel)]="addKmParcourus" />
       </div>
 
       <div class="sidebar-form-item">

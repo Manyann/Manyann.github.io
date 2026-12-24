@@ -69,10 +69,9 @@ export class GestionComponent {
   addDestin = 0;
   addEnSession = true;
 
-  // Statistiques de groupe (km / or)
+  // Or du groupe (les km sont ajoutés par les déplacements de la carte)
   sidebarStatsVisible = false;
   addStatsHero: DocumentData[] = [];
-  addKmParcourus = 0;
   addOrs = 0;
 
   // Évolution de métier
@@ -273,16 +272,14 @@ export class GestionComponent {
 
   async validerStats() {
     this.sidebarStatsVisible = false;
-    const km = this.addKmParcourus;
     const ors = this.addOrs;
     const heros = this.addStatsHero;
 
     this.addStatsHero = [];
-    this.addKmParcourus = 0;
     this.addOrs = 0;
 
     const resultats = await Promise.all(
-      heros.map((h) => this.herosService.updateStats(h['nom'], km, ors)),
+      heros.map((h) => this.herosService.updateStats(h['nom'], 0, ors)),
     );
     resultats.forEach((trophes) => this.handleTrophes(trophes));
     await this.rafraichir();
