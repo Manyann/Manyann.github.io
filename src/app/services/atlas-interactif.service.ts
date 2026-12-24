@@ -154,7 +154,7 @@ export class AtlasInteractifService {
         if(snapshot.metadata.hasPendingWrites)return;
         const rows=snapshot.docs.map(d=>k==='heroes'?{id:d.id,hero:d.data()}:
           k==='places'?{...d.data(),id:d.id}:d.data())
-          .filter(row=>k!=='reputations'||!!row.hero);
+          .filter(row=>k!=='reputations'||!!row['hero']);
         if(snapshot.metadata.fromCache){
           if(entry.confirmed){entry.confirmed=false;entry.ready=new Promise<void>(resolve=>{entry.release=resolve});this.gameSubscribers.forEach(fn=>fn())}
           // Une requête vide hors ligne n'efface jamais un cache confirmé.
@@ -167,7 +167,7 @@ export class AtlasInteractifService {
           try{
             const all=this.storage.get<any[]>(StorageKeys.HEROS);
             if(all){
-              const active=new Map<string,any>(rows.map(r=>[String(r.hero.nom||r.id),r.hero]));
+              const active=new Map<string,any>(rows.map(r=>[String(r['hero'].nom||r['id']),r['hero']]));
               // Un héros absent de la requête active peut avoir été supprimé ou désactivé.
               // Dans ce seul cas (ou nouveau héros), une relecture complète est nécessaire.
               if(all.some(h=>h.actif&&!active.has(String(h.nom)))||[...active.keys()].some(n=>!all.some(h=>String(h.nom)===n)))this.storage.remove(StorageKeys.HEROS);
