@@ -15,6 +15,7 @@ import {
   palierDe,
 } from '../../app/services/reputation.service';
 import { CarteService } from '../../app/services/carte.service';
+import { AtlasInteractifService } from '../../app/services/atlas-interactif.service';
 import { HerosService } from '../../app/services/hero.service';
 import { VilleHelper } from '../model/villes';
 import { Toaster } from '../../utils/toaster';
@@ -66,6 +67,7 @@ export class ReputationComponent {
   constructor(
     private reputationService: ReputationService,
     private carteService: CarteService,
+    private atlas: AtlasInteractifService,
     private herosService: HerosService,
     private toaster: Toaster,
   ) {
@@ -81,6 +83,27 @@ export class ReputationComponent {
         this.reputationService.getFactions(),
         this.herosService.getAllFromSession(),
       ]);
+      // Les villes viennent de l'atlas ; un ancien lieu qui a déjà une
+      // réputation reste affiché pour ne rien perdre
+      const villesAtlas = await this.atlas.villes(lieux);
+      const idsAtlas = new Set(villesAtlas.map((v) => v.id));
+      const ciblesConnues = new Set(reputations.map((r) => r.cible));
+      const villes = [
+        ...villesAtlas,
+        ...lieux
+          .filter(
+            (l) =>
+              !idsAtlas.has(l.id) &&
+              !l.supprime &&
+              ciblesConnues.has(`lieu:${l.id}`),
+          )
+          .map((l) => ({
+            id: l.id,
+            nom: l.nom,
+            type: l.type,
+            region: l.region,
+          })),
+      ];
       this.reputations = reputations;
       this.session = enSession.map((h) => heroReputation(h));
       const rep = (cible: string, region?: string): ReputationEquipe =>
@@ -99,7 +122,7 @@ export class ReputationComponent {
         equipe: rep(`region:${r.code}`, r.code),
       }));
 
-      this.villes = lieux
+      this.villes = villes
         .filter((l) => TYPES_VILLES.includes(l.type))
         .map((l) => ({
           cible: `lieu:${l.id}`,
@@ -284,6 +307,7 @@ export class ReputationComponent {
   async recharger(): Promise<void> {
     this.reputationService.resetStorage();
     this.carteService.resetStorage();
+    this.atlas.oublierVilles();
     await this.charger();
   }
 }

@@ -17,6 +17,11 @@ import type {
   AtlasPlace,
   Trip,
 } from '../../component/carte-interactive/atlas.models';
+import {
+  initialAtlas,
+  parseAtlas,
+  upgradeAtlasMaps,
+} from '../../component/carte-interactive/atlas-state';
 import { StorageKeys, StorageService } from './storage.service';
 import { LieuCarte } from './carte.service';
 import { LIEUX_CARTE_ORIGINE } from './carte-origine.data';
@@ -26,6 +31,40 @@ import {
   heroReputation,
   palierDe,
 } from './reputation.service';
+
+/** Une ville de l'atlas telle que la voit la page Réputation */
+export interface VilleAtlas {
+  id: string;
+  nom: string;
+  type: string;
+  region: string;
+}
+
+type LieuAtlas = Pick<
+  AtlasPlace,
+  'name' | 'shopType' | 'shopRegion' | 'siteLieuId'
+>;
+/** Cache des lieux de l'atlas qui peuvent être des villes */
+const CLE_VILLES = 'atlas_villes';
+
+/** Lieux visibles de la carte du monde, plus la capitale d'Octavalis */
+function lieuxVilles(etat: AtlasState | null): LieuAtlas[] {
+  const atlas = etat ? parseAtlas(structuredClone(etat)) : initialAtlas();
+  upgradeAtlasMaps(atlas);
+  return [
+    ...atlas.maps['world'].places,
+    ...Object.values(atlas.maps).flatMap((m) =>
+      m.places.filter((p) => p.child === 'capital-octavalis'),
+    ),
+  ]
+    .filter((p) => !p.hidden)
+    .map(({ name, shopType, shopRegion, siteLieuId }) => ({
+      name,
+      shopType,
+      shopRegion,
+      siteLieuId,
+    }));
+}
 
 const WORLD = 'atlas_interactif';
 const IMAGES = 'atlas_images';
@@ -175,6 +214,12 @@ export class AtlasInteractifService {
     // Seules les versions confirmées par le serveur remplacent la sauvegarde persistante.
     const copy = JSON.parse(JSON.stringify(v)) as AtlasVersion;
     this.confirmed = copy;
+    // La page Réputation suit les villes ajoutées, renommées ou masquées
+    try {
+      this.storage.set(CLE_VILLES, lieuxVilles(copy.state));
+    } catch {
+      this.storage.remove(CLE_VILLES);
+    }
     this.cacheStateQueue = this.cacheStateQueue
       .then(() => this.cacheWrite('monde', copy, 'state'))
       .catch(() => {});
@@ -423,15 +468,7 @@ export class AtlasInteractifService {
         (l) => !LIEUX_CARTE_ORIGINE.some((o) => o.id === l.id),
       ),
     ].filter((l) => !l.supprime);
-    const existing = all.find(
-      (l: LieuCarte) =>
-        key(l.nom) === key(p.name) ||
-        (p.name.startsWith('Octavalis') && key(l.nom) === 'octavalis'),
-    );
-    const known = CITIES[key(p.name)];
-    const type = p.shopType ?? (known?.[0] || existing?.type || '');
-    const region = p.shopRegion ?? (known?.[1] || existing?.region || '');
-    const id = p.siteLieuId || existing?.id || 'atlas-' + key(p.name);
+    const { type, region, id } = this.lieuDe(p, all);
     const team = (heroes.rows ?? []).map((d) => heroReputation(d.hero));
     const reps =
       team.length && reputations.rows
@@ -462,6 +499,60 @@ export class AtlasInteractifService {
       heroesAvailable: !!heroes.rows,
     };
   }
+  /**
+   * Taille de ville, région et identifiant de réputation d'un lieu de l'atlas.
+   * Le même calcul sert à la fiche du lieu et à la page Réputation.
+   */
+  private lieuDe(
+    p: Pick<AtlasPlace, 'name' | 'shopType' | 'shopRegion' | 'siteLieuId'>,
+    lieux: LieuCarte[],
+  ) {
+    const existing = lieux.find(
+      (l: LieuCarte) =>
+        key(l.nom) === key(p.name) ||
+        (p.name.startsWith('Octavalis') && key(l.nom) === 'octavalis'),
+    );
+    const known = CITIES[key(p.name)];
+    const type = p.shopType ?? (known?.[0] || existing?.type || '');
+    const region = p.shopRegion ?? (known?.[1] || existing?.region || '');
+    const id = p.siteLieuId || existing?.id || 'atlas-' + key(p.name);
+    return { type, region, id };
+  }
+
+  /**
+   * Villes visibles de l'atlas (carte du monde et capitale d'Octavalis),
+   * pour la page Réputation. Une seule lecture, gardée en cache.
+   */
+  async villes(lieux: LieuCarte[]): Promise<VilleAtlas[]> {
+    const candidats = await this.storage.charger<LieuAtlas[]>(
+      CLE_VILLES,
+      async () => {
+        let etat = this.confirmed?.state ?? null;
+        if (!etat) {
+          try {
+            etat = this.version((await getDoc(this.root())).data()).state;
+          } catch {
+            // Hors ligne : on garde l'atlas d'origine
+          }
+        }
+        return lieuxVilles(etat);
+      },
+    );
+
+    const villes = new Map<string, VilleAtlas>();
+    for (const p of candidats) {
+      const lieu = this.lieuDe(p, lieux);
+      if (!lieu.type || villes.has(lieu.id)) continue;
+      villes.set(lieu.id, { ...lieu, nom: p.name });
+    }
+    return [...villes.values()];
+  }
+
+  /** Relira l'atlas au prochain affichage de la page Réputation */
+  oublierVilles(): void {
+    this.storage.remove(CLE_VILLES);
+  }
+
   async image(ref: string): Promise<string> {
     const match = REF.exec(ref);
     if (!match) throw Error('Référence image invalide.');
