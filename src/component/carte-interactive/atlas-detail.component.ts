@@ -33,8 +33,7 @@ export type CityInfo = Awaited<ReturnType<AtlasInteractifService['cityInfo']>>;
         <p class="sub" *ngIf="p.type">{{ p.type }}</p>
         <p class="description" *ngIf="p.description">{{ p.description }}</p>
         <div class="fact" *ngFor="let f of facts">
-          <span>{{ f.label }}</span
-          ><strong>{{ f.value }}</strong>
+          <span>{{ f.label }}</span><strong>{{ f.value }}</strong>
         </div>
       </ng-container>
       <img
@@ -55,8 +54,7 @@ export type CityInfo = Awaited<ReturnType<AtlasInteractifService['cityInfo']>>;
                     child.startsWith('capital-')
                   ? 'Ouvrir la carte de la ville'
                   : 'Ouvrir la carte détaillée'
-          }}</button
-        ><button class="secondary" (click)="focus.emit()">
+          }}</button><button class="secondary" (click)="focus.emit()">
           Centrer sur le lieu
         </button>
       </div>
@@ -201,8 +199,7 @@ export type CityInfo = Awaited<ReturnType<AtlasInteractifService['cityInfo']>>;
           </div>
           <ng-container *ngFor="let r of c.reps"
             ><div class="fact">
-              <span>{{ r.label }}</span
-              ><strong
+              <span>{{ r.label }}</span><strong
                 >{{ r.value > 0 ? '+' : '' }}{{ r.value }} ·
                 {{ r.palier }}</strong
               >

@@ -232,10 +232,10 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
   get route(): Point[] {
     if (!this.worldMap || !this.state.party) return [];
     if (this.trip) return tripRoute(this.trip);
-    return (
-      this.destination?.route === null ? [] : this.destination?.route ||
-      (this.destination ? [this.state.party, this.destination] : [])
-    );
+    return this.destination?.route === null
+      ? []
+      : this.destination?.route ||
+          (this.destination ? [this.state.party, this.destination] : []);
   }
   get covered(): RoutePoint[] {
     const t = this.trip;
@@ -252,10 +252,14 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
       return '';
     const r = this.destination.route;
     if (r === null)
-      return 'Vers ' + this.destination.name + ' · ' +
+      return (
+        'Vers ' +
+        this.destination.name +
+        ' · ' +
         (this.routeMode === 'direct'
           ? 'Trajet direct infranchissable. Essaie le mode automatique.'
-          : 'Aucun itinéraire praticable.');
+          : 'Aucun itinéraire praticable.')
+      );
     return (
       'Vers ' +
       this.destination.name +
@@ -643,7 +647,14 @@ export class CarteInteractiveComponent implements AfterViewInit, OnDestroy {
     }
   }
   cost(i: number, n: number) {
-    if (this.canEdit && !TERRAIN_TYPES[i]?.blocked && TERRAIN_TYPES[i] && Number.isFinite(n) && n >= 0.25 && n <= 10) {
+    if (
+      this.canEdit &&
+      !TERRAIN_TYPES[i]?.blocked &&
+      TERRAIN_TYPES[i] &&
+      Number.isFinite(n) &&
+      n >= 0.25 &&
+      n <= 10
+    ) {
       this.state.terrain.costs[i] = n;
       this.changed();
       this.routeChanged();

@@ -33,13 +33,19 @@ export function formatDistance(km: number) {
   );
 }
 // Une ancienne cellule (180 × 108) est divisée en quatre cellules.
-const LEGACY_W = 180, LEGACY_H = 108;
+const LEGACY_W = 180,
+  LEGACY_H = 108;
 export const TERRAIN_W = LEGACY_W * 2,
   TERRAIN_H = LEGACY_H * 2,
   TERRAIN_COUNT = TERRAIN_W * TERRAIN_H;
 // Les identifiants historiques sont conservés ; l’obstacle est ajouté en dernier.
 export const IMPASSABLE_TERRAIN = 7;
-export const TERRAIN_TYPES: { name: string; color: string; cost: number; blocked?: boolean }[] = [
+export const TERRAIN_TYPES: {
+  name: string;
+  color: string;
+  cost: number;
+  blocked?: boolean;
+}[] = [
   { name: 'Plaine / gomme', color: '#91bd71', cost: 1 },
   { name: 'Route', color: '#b98746', cost: 0.75 },
   { name: 'Forêt', color: '#24623b', cost: 1.5 },
@@ -57,8 +63,9 @@ export function readTerrain(value: any): Terrain {
     const legacy = source.length === LEGACY_W * LEGACY_H;
     if (legacy || source.length === TERRAIN_COUNT) {
       for (let i = 0; i < TERRAIN_COUNT; i++) {
-        const oldIndex = Math.floor(Math.floor(i / TERRAIN_W) / 2) * LEGACY_W
-          + Math.floor((i % TERRAIN_W) / 2);
+        const oldIndex =
+          Math.floor(Math.floor(i / TERRAIN_W) / 2) * LEGACY_W +
+          Math.floor((i % TERRAIN_W) / 2);
         const v = source[legacy ? oldIndex : i];
         if (Number.isInteger(v) && v >= 0 && v < TERRAIN_TYPES.length)
           cells[i] = v;
@@ -87,19 +94,34 @@ function gridCenter(i: number): Point {
   };
 }
 function cellCost(i: number, terrain: Terrain) {
-  return terrain.cells[i] === IMPASSABLE_TERRAIN ? Infinity : terrain.costs[terrain.cells[i]];
+  return terrain.cells[i] === IMPASSABLE_TERRAIN
+    ? Infinity
+    : terrain.costs[terrain.cells[i]];
 }
 // Découpe le segment aux frontières des cellules pour calculer son coût réel.
 // Interdit aussi de se glisser en diagonale entre des cellules bloquées.
 function blockedTransition(a: number, b: number, terrain: Terrain) {
-  if (!Number.isFinite(cellCost(a, terrain)) || !Number.isFinite(cellCost(b, terrain))) return true;
-  const ax = a % TERRAIN_W, ay = Math.floor(a / TERRAIN_W);
-  const bx = b % TERRAIN_W, by = Math.floor(b / TERRAIN_W);
-  return ax !== bx && ay !== by &&
+  if (
+    !Number.isFinite(cellCost(a, terrain)) ||
+    !Number.isFinite(cellCost(b, terrain))
+  )
+    return true;
+  const ax = a % TERRAIN_W,
+    ay = Math.floor(a / TERRAIN_W);
+  const bx = b % TERRAIN_W,
+    by = Math.floor(b / TERRAIN_W);
+  return (
+    ax !== bx &&
+    ay !== by &&
     (!Number.isFinite(cellCost(ay * TERRAIN_W + bx, terrain)) ||
-     !Number.isFinite(cellCost(by * TERRAIN_W + ax, terrain)));
+      !Number.isFinite(cellCost(by * TERRAIN_W + ax, terrain)))
+  );
 }
-function segmentParts(a: Point, b: Point, terrain: Terrain): RoutePoint[] | null {
+function segmentParts(
+  a: Point,
+  b: Point,
+  terrain: Terrain,
+): RoutePoint[] | null {
   const dx = b.x - a.x,
     dy = b.y - a.y,
     ts = [0, 1];
@@ -157,12 +179,19 @@ export function planRoute(
   terrain: Terrain,
   mode: RouteMode = 'direct',
 ) {
-  const start = gridCell(a), goal = gridCell(b);
-  if (!Number.isFinite(cellCost(start, terrain)) || !Number.isFinite(cellCost(goal, terrain))) return null;
+  const start = gridCell(a),
+    goal = gridCell(b);
+  if (
+    !Number.isFinite(cellCost(start, terrain)) ||
+    !Number.isFinite(cellCost(goal, terrain))
+  )
+    return null;
   const direct = fullRoute([a, b], terrain);
   if (mode !== 'auto' || start === goal) return direct;
   // A* minimise le coût en excluant les zones infranchissables.
-  const minCost = Math.min(...terrain.costs.filter((_, i) => !TERRAIN_TYPES[i]?.blocked)),
+  const minCost = Math.min(
+      ...terrain.costs.filter((_, i) => !TERRAIN_TYPES[i]?.blocked),
+    ),
     g = new Float64Array(TERRAIN_COUNT).fill(Infinity),
     prev = new Int32Array(TERRAIN_COUNT).fill(-1),
     heap: { n: number; f: number }[] = [];
@@ -241,7 +270,9 @@ export function planRoute(
   const route = fullRoute([a, ...ids.map(gridCenter), b], terrain);
   // Conserve le trajet direct si son coût est inférieur ou égal.
   if (!route) return direct;
-  return !direct || route.at(-1)!.cost + 1e-7 < direct.at(-1)!.cost ? route : direct;
+  return !direct || route.at(-1)!.cost + 1e-7 < direct.at(-1)!.cost
+    ? route
+    : direct;
 }
 export function validatedRoute(path: unknown): RoutePoint[] | null {
   if (

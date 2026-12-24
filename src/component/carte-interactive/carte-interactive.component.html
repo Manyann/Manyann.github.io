@@ -8,8 +8,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <span id="onlineStatus" role="status">{{ session.status }}</span
-      ><button
+      <span id="onlineStatus" role="status">{{ session.status }}</span><button
         *ngIf="places.length"
         class="secondary"
         (click)="browse = !browse; closeDetail()"
@@ -45,8 +44,7 @@
       </nav>
       <div class="floors" *ngIf="levels.length">
         <button [class.active]="!levelId" (click)="floor(groupId)">
-          {{ group.levelName || group.name }}</button
-        ><button
+          {{ group.levelName || group.name }}</button><button
           *ngFor="let id of levels"
           [class.active]="id === levelId"
           (click)="floor(id)"
@@ -118,8 +116,9 @@
           [disabled]="!!state.trip || !canEdit"
           (click)="setAction('party')"
         >
-          {{ state.party ? "Déplacer le groupe" : "Placer le groupe" }}</button
-        ><button
+          {{
+            state.party ? "Déplacer le groupe" : "Placer le groupe"
+          }}</button><button
           *ngIf="worldMap && state.party"
           class="secondary"
           [disabled]="!!state.trip || !canEdit"
@@ -202,8 +201,7 @@
               [style.border-left-color]="t.color"
               (click)="terrainChoice = i; action = 'terrain'"
             >
-              {{ t.name }}</button
-            ><input
+              {{ t.name }}</button><input
               *ngIf="!t.blocked"
               type="number"
               min=".25"
@@ -218,9 +216,13 @@
         </div>
         <label class="terrain-size"
           >Taille du pinceau
-          <input type="range" min="0.5" max="18" step="0.5" [(ngModel)]="brush" />{{
-            brush.toString().replace('.', ',')
-          }}</label
+          <input
+            type="range"
+            min="0.5"
+            max="18"
+            step="0.5"
+            [(ngModel)]="brush"
+          />{{ brush.toString().replace(".", ",") }}</label
         >
         <div class="terrain-tools">
           <button
@@ -386,8 +388,9 @@
             *ngFor="let id of levelIds; index as i; last as last"
           >
             <div class="level-row-head">
-              <strong>{{ i ? "Niveau " + (i + 1) : "Plan principal" }}</strong
-              ><span class="note">{{
+              <strong>{{
+                i ? "Niveau " + (i + 1) : "Plan principal"
+              }}</strong><span class="note">{{
                 maps[id].hidden ? "Masqué" : "Visible"
               }}</span>
             </div>
