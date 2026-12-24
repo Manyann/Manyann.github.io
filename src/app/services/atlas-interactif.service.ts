@@ -3,6 +3,7 @@ import {
   Firestore, collection, doc, getDoc, getDocs, onSnapshot, runTransaction,
   writeBatch, query, where, serverTimestamp,
 } from '@angular/fire/firestore';
+import type { AtlasState, AtlasPlace, Trip } from '../../component/carte-interactive/atlas.models';
 import { StorageKeys, StorageService } from './storage.service';
 import { LieuCarte } from './carte.service';
 import { LIEUX_CARTE_ORIGINE } from './carte-origine.data';
@@ -16,7 +17,7 @@ const LIMIT = 750000;
 const MAX_IMAGE = 5 * 1024 * 1024;
 const REF = /^atlas-fs:([a-f0-9]{64})$/;
 const DATA = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/;
-export interface AtlasVersion { revision: number; state: any | null; writer?: string; cached?: boolean; }
+export interface AtlasVersion { revision: number; state: AtlasState | null; writer?: string; cached?: boolean; }
 type GameKey = 'heroes' | 'reputations' | 'places';
 type GameCache = { rows?: any[]; confirmed:boolean; ready:Promise<void>; release:()=>void };
 const GAME_KEYS: Record<GameKey,string> = {
@@ -206,7 +207,7 @@ export class AtlasInteractifService {
     if(!heroes.confirmed)throw Error('Liste des héros non confirmée : réessaie après synchronisation.');
     return (heroes.rows??[]).map(d=>({id:d.id,nom:String(d.hero.nom||d.id)}));
   }
-  async cityInfo(p: any) {
+  async cityInfo(p: Pick<AtlasPlace,'name'|'shopType'|'shopRegion'|'siteLieuId'>) {
     const [heroes,reputations,places]=await this.gameData(['heroes','reputations','places']);
     const registered=(places.rows??[]) as LieuCarte[];
     const perId=new Map(registered.map(l=>[l.id,l]));
@@ -276,7 +277,7 @@ export class AtlasInteractifService {
     this.keepImage(id,Promise.resolve(src));await this.cacheWrite(id,src);
     return ref;
   }
-  async save(state: any, revision: number, writer: string, closing?: string): Promise<AtlasVersion> {
+  async save(state: AtlasState, revision: number, writer: string, closing?: string): Promise<AtlasVersion> {
     // Les images ne transitent pas dans le document de synchronisation.
     const clean = JSON.parse(JSON.stringify(state));
     if(!clean.maps?.world || clean.version!==1) throw Error('Atlas invalide.');
@@ -325,7 +326,7 @@ export class AtlasInteractifService {
     if(!this.confirmed||this.confirmed.revision<version.revision)this.remember(version);
     return version;
   }
-  private travelKm(t: any): number {
+  private travelKm(t: Trip): number {
     const route=t.route;
     if(!Array.isArray(route)||route.length<2||!Array.isArray(t.rolls))return 0;
     const last=route[route.length-1];
@@ -343,7 +344,7 @@ export class AtlasInteractifService {
     // Les listes de trophées sont aussi mises en cache par joueur.
     if(typeof localStorage!=='undefined')Object.keys(localStorage).filter(k=>k.startsWith(StorageKeys.TROPHES+'_')).forEach(k=>this.storage.remove(k));
   }
-  async published(state:any): Promise<Record<string,string>> {
+  async published(state:AtlasState): Promise<Record<string,string>> {
     const result:Record<string,string>={};
     const refs=[...new Set((Object.values(state.maps) as any[]).map(m=>m.image).filter(x=>REF.test(x)))];
     for(const ref of refs){

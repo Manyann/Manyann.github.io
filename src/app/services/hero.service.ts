@@ -4,15 +4,16 @@ import {
   doc,
   DocumentData,
   Firestore,
-  getDoc,
   getDocs,
   increment,
   query,
   setDoc,
+  writeBatch,
   where,
 } from '@angular/fire/firestore';
 import { Critique } from './statistiques.service';
 import { StorageKeys, StorageService } from './storage.service';
+import { CompteursService } from './compteurs.service';
 import { TrophesService } from './trophes.service';
 
 @Injectable({
@@ -23,6 +24,7 @@ export class HerosService {
     private firestore: Firestore,
     private storage: StorageService,
     private trophesService: TrophesService,
+    private compteurs: CompteursService,
   ) {}
 
   //#region All
@@ -117,10 +119,29 @@ export class HerosService {
         x['nom'] !== nom &&
         x['actif'],
     );
-    await Promise.all([
-      ...autresActifs.map((x) => this.updateSession(x['nom'], false)),
-      this.updateSession(nom, true),
-    ]);
+    // Une seule écriture pour tout le changement de personnage
+    const lot = writeBatch(this.firestore);
+    const changements: Array<[string, boolean]> = [
+      ...autresActifs.map((x) => [x['nom'], false] as [string, boolean]),
+      [nom, true],
+    ];
+    for (const [heroNom, actif] of changements) {
+      lot.set(
+        doc(this.firestore, 'heros', heroNom),
+        { actif },
+        { merge: true },
+      );
+    }
+    await lot.commit();
+    for (const [heroNom, actif] of changements) {
+      this.storage.updatePropertyInStorage<DocumentData, boolean>(
+        StorageKeys.HEROS,
+        'nom',
+        heroNom,
+        'actif',
+        actif,
+      );
+    }
   }
 
   /** Fait évoluer le héros vers un sous-métier, en gardant son parcours */
@@ -464,6 +485,9 @@ export class HerosService {
       tour: tour,
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer(nom, { type: 'degats', valeur: degats });
     await setDoc(
       doc(this.firestore, 'heros_degats', crypto.randomUUID()),
       document,
@@ -475,12 +499,10 @@ export class HerosService {
 
     let joueur = heros[0]['code_joueur'];
 
-    // Le coup qu'on vient de saisir compte dans le total
-    const allDegats = await this.getAllHerosDegat();
-    allDegats.push(document);
     this.storage.addElementInStorageGroup(StorageKeys.HERO_DEGATS, document);
 
-    const trophes = await this.trophesDegats(joueur, allDegats);
+    // Les compteurs comptent déjà le coup qu'on vient de saisir
+    const trophes = await this.trophesDegats(joueur);
     //#endregion trophes
 
     return trophes;
@@ -498,6 +520,9 @@ export class HerosService {
       tour: tour,
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer(nom, { type: 'soins', valeur: soins });
     await setDoc(
       doc(this.firestore, 'heros_soins', crypto.randomUUID()),
       document,
@@ -509,12 +534,10 @@ export class HerosService {
 
     let joueur = heros[0]['code_joueur'];
 
-    // Le soin qu'on vient de saisir compte dans le total
-    const allSoins = await this.getAllHerosSoins();
-    allSoins.push(document);
     this.storage.addElementInStorageGroup(StorageKeys.HERO_SOINS, document);
 
-    const trophes = await this.trophesSoins(joueur, allSoins);
+    // Les compteurs comptent déjà le soin qu'on vient de saisir
+    const trophes = await this.trophesSoins(joueur);
     //#endregion trophes
 
     return trophes;
@@ -645,6 +668,7 @@ export class HerosService {
     nombre: number,
   ): Promise<string[]> {
     const hero = doc(this.firestore, 'heros_mobs', nom);
+    await this.compteurs.enregistrer(nom, { type: 'mob', nom: mob, nombre });
     await setDoc(hero, { [mob]: increment(nombre) }, { merge: true });
 
     //#region trophes
@@ -670,11 +694,8 @@ export class HerosService {
 
     let trophes = [];
 
-    // Compteurs du héros, relus après l'incrément : { gobelin: 12, ... }
-    const snapshot = await getDoc(hero);
-    const compteurs = Object.values(snapshot.data() ?? {}).filter(
-      (valeur): valeur is number => typeof valeur === 'number',
-    );
+    // Ennemis vaincus par ce héros, d'après ses compteurs : { gobelin: 12, ... }
+    const compteurs = Object.values((await this.compteurs.get(nom)).mobs);
 
     if (compteurs.some((valeur) => valeur >= 50)) {
       trophes.push(await this.setTrophe(joueur, "En voie d'extinction"));
@@ -704,6 +725,13 @@ export class HerosService {
       tour: tour,
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer(nom, {
+      type: 'critique',
+      intensite,
+      tour,
+    });
     await setDoc(
       doc(this.firestore, 'heros_critiques', crypto.randomUUID()),
       document,
@@ -735,6 +763,9 @@ export class HerosService {
       tour: tour,
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer(nom, { type: 'parade', intensite });
     await setDoc(
       doc(this.firestore, 'heros_parades', crypto.randomUUID()),
       document,
@@ -766,6 +797,9 @@ export class HerosService {
       tour: tour,
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer(nom, { type: 'echec', intensite });
     await setDoc(
       doc(this.firestore, 'heros_echecs', crypto.randomUUID()),
       document,
@@ -797,6 +831,9 @@ export class HerosService {
       tour: tour,
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer(nom, { type: 'entropique' });
     await setDoc(
       doc(this.firestore, 'heros_entropiques', crypto.randomUUID()),
       document,
@@ -834,6 +871,9 @@ export class HerosService {
       date: new Date(),
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer('MJ', { type: 'critique', intensite });
     await setDoc(
       doc(this.firestore, 'heros_critiques', crypto.randomUUID()),
       document,
@@ -849,6 +889,9 @@ export class HerosService {
       date: new Date(),
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer('MJ', { type: 'parade', intensite });
     await setDoc(
       doc(this.firestore, 'heros_parades', crypto.randomUUID()),
       document,
@@ -864,6 +907,9 @@ export class HerosService {
       date: new Date(),
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer('MJ', { type: 'echec', intensite });
     await setDoc(
       doc(this.firestore, 'heros_echecs', crypto.randomUUID()),
       document,
@@ -879,6 +925,9 @@ export class HerosService {
       date: new Date(),
     };
 
+    // Compteurs d'abord : s'ils doivent être construits depuis l'historique,
+    // ce jet n'y est pas encore et ne sera pas compté deux fois
+    await this.compteurs.enregistrer('MJ', { type: 'entropique' });
     await setDoc(
       doc(this.firestore, 'heros_entropiques', crypto.randomUUID()),
       document,
@@ -903,6 +952,8 @@ export class HerosService {
    * @returns les trophées nouvellement attribués, par joueur
    */
   async recalculerTrophes(): Promise<Record<string, string[]>> {
+    // Les compteurs sont refaits depuis l'historique complet avant de juger
+    await this.compteurs.reconstruire();
     const heros = await this.getAll();
     const joueurs = [...new Set(heros.map((h) => h['code_joueur']))].filter(
       (j): j is string => !!j,
@@ -980,11 +1031,8 @@ export class HerosService {
 
       // Bestiaire, héros par héros
       for (const hero of herosJoueur) {
-        const snapshot = await getDoc(
-          doc(this.firestore, 'heros_mobs', hero['nom']),
-        );
-        const compteurs = Object.values(snapshot.data() ?? {}).filter(
-          (valeur): valeur is number => typeof valeur === 'number',
+        const compteurs = Object.values(
+          (await this.compteurs.get(hero['nom'])).mobs,
         );
         if (compteurs.some((valeur) => valeur >= 50)) {
           trophes.push(await this.setTrophe(joueur, "En voie d'extinction"));
@@ -1001,40 +1049,48 @@ export class HerosService {
     return resultat;
   }
 
-  private async trophesCritiques(joueur: string): Promise<string[]> {
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosCritique(); // 1 seule lecture
-    const noms = new Set(allHeros.map((h) => h['nom'])); // noms des héros du joueur
-    const heroCritiques = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x as Critique);
+  /** Compteurs de tous les héros du joueur, additionnés */
+  private async compteursJoueur(joueur: string) {
+    const heros = await this.getAllHeroOfJoueur(joueur);
+    const liste = await this.compteurs.getPour(heros.map((h) => h['nom']));
+    const somme = (
+      champ:
+        'critiques_intensites' | 'parades_intensites' | 'echecs_intensites',
+      intensites: number[],
+    ) =>
+      liste.reduce(
+        (total, c) =>
+          total +
+          intensites.reduce((t, i) => t + (c[champ]?.[String(i)] ?? 0), 0),
+        0,
+      );
+    return {
+      liste,
+      critiques: (...i: number[]) => somme('critiques_intensites', i),
+      parades: (...i: number[]) => somme('parades_intensites', i),
+      echecs: (...i: number[]) => somme('echecs_intensites', i),
+      total: (valeur: (c: (typeof liste)[number]) => number) =>
+        liste.reduce((t, c) => t + valeur(c), 0),
+      max: (valeur: (c: (typeof liste)[number]) => number) =>
+        Math.max(0, ...liste.map(valeur)),
+    };
+  }
 
-    if (
-      [19, 20].some((e) => heroCritiques.map((x) => x.intensite).includes(e))
-    ) {
+  private async trophesCritiques(joueur: string): Promise<string[]> {
+    const trophes: string[] = [];
+    const c = await this.compteursJoueur(joueur);
+    const critiquesMax = c.critiques(19, 20);
+
+    if (critiquesMax > 0) {
       trophes.push(await this.setTrophe(joueur, 'Mort instantanée'));
     }
-    if (
-      heroCritiques.filter((x) => x.intensite == 19 || x.intensite == 20)
-        .length >= 10
-    ) {
+    if (critiquesMax >= 10) {
       trophes.push(await this.setTrophe(joueur, 'Highlander'));
     }
-    if (
-      heroCritiques.filter((x) => x.intensite == 19 || x.intensite == 20)
-        .length >= 100
-    ) {
+    if (critiquesMax >= 100) {
       trophes.push(await this.setTrophe(joueur, 'One punch man'));
     }
-    if (
-      [19, 20].some((e) =>
-        heroCritiques
-          .filter((x) => x.tour == 1)
-          .map((x) => x.intensite)
-          .includes(e),
-      )
-    ) {
+    if (c.total((h) => h.critiques_premier_tour ?? 0) > 0) {
       trophes.push(await this.setTrophe(joueur, 'Pas de temps à perdre'));
     }
 
@@ -1042,18 +1098,13 @@ export class HerosService {
   }
 
   private async trophesParades(joueur: string): Promise<string[]> {
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosParade();
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const heroParades = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x as Critique);
+    const trophes: string[] = [];
+    const c = await this.compteursJoueur(joueur);
 
-    if (heroParades.length > 0) {
+    if (c.total((h) => h.parades) > 0) {
       trophes.push(await this.setTrophe(joueur, 'The Hail Mary'));
     }
-    if ([19, 20].some((e) => heroParades.map((x) => x.intensite).includes(e))) {
+    if (c.parades(19, 20) > 0) {
       trophes.push(await this.setTrophe(joueur, 'La chatasse ultime'));
     }
 
@@ -1061,38 +1112,23 @@ export class HerosService {
   }
 
   private async trophesEchecs(joueur: string): Promise<string[]> {
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosEchec(); // (et pas Parade)
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const heroEchecs = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x['intensite'] as number);
-
-    if (heroEchecs.includes(19)) {
-      trophes.push(await this.setTrophe(joueur, 'Pourquoi moi ?!'));
+    const trophes: string[] = [];
+    const c = await this.compteursJoueur(joueur);
+    const regles: Array<[number[], string]> = [
+      [[19], 'Pourquoi moi ?!'],
+      [[10, 11, 12], 'Expelliarmus'],
+      [[8, 9], 'Mon fidèle bras droit'],
+      [[6, 7], 'Mon fidèle bras gauche'],
+      [[13, 14, 15], 'Façon elle était moche cette arme'],
+      [[16, 17, 18], 'Sacrieur'],
+      [[3, 4, 5], 'Petite sieste reposante'],
+    ];
+    for (const [intensites, titre] of regles) {
+      if (c.echecs(...intensites) > 0) {
+        trophes.push(await this.setTrophe(joueur, titre));
+      }
     }
-    if ([10, 11, 12].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Expelliarmus'));
-    }
-    if ([8, 9].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Mon fidèle bras droit'));
-    }
-    if ([6, 7].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Mon fidèle bras gauche'));
-    }
-    if ([13, 14, 15].some((e) => heroEchecs.includes(e))) {
-      trophes.push(
-        await this.setTrophe(joueur, 'Façon elle était moche cette arme'),
-      );
-    }
-    if ([16, 17, 18].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Sacrieur'));
-    }
-    if ([3, 4, 5].some((e) => heroEchecs.includes(e))) {
-      trophes.push(await this.setTrophe(joueur, 'Petite sieste reposante'));
-    }
-    if (heroEchecs.length > 0) {
+    if (c.total((h) => h.echecs) > 0) {
       trophes.push(await this.setTrophe(joueur, "C'est un échec"));
     }
 
@@ -1100,15 +1136,10 @@ export class HerosService {
   }
 
   private async trophesEntropiques(joueur: string): Promise<string[]> {
-    let trophes = [];
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const all = await this.getAllHerosEntropique(); // (et pas Parade)
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const heroEntropiques = all
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => x as Critique);
+    const trophes: string[] = [];
+    const c = await this.compteursJoueur(joueur);
 
-    if (heroEntropiques.length > 100) {
+    if (c.total((h) => h.entropiques) > 100) {
       trophes.push(await this.setTrophe(joueur, 'Agent du chaos'));
     }
 
@@ -1116,17 +1147,10 @@ export class HerosService {
   }
 
   /** Plus gros coup et total de dégâts de tous les héros du joueur */
-  private async trophesDegats(
-    joueur: string,
-    allDegats?: DocumentData[],
-  ): Promise<string[]> {
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const degats = (allDegats ?? (await this.getAllHerosDegat()))
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => Number(x['intensite']) || 0);
-    const max = Math.max(0, ...degats);
-    const total = degats.reduce((t, d) => t + d, 0);
+  private async trophesDegats(joueur: string): Promise<string[]> {
+    const c = await this.compteursJoueur(joueur);
+    const max = c.max((h) => h.degats_max);
+    const total = c.total((h) => h.degats_total);
 
     const trophes: string[] = [];
     if (max >= 10) {
@@ -1158,17 +1182,10 @@ export class HerosService {
   }
 
   /** Plus gros soin et total des soins de tous les héros du joueur */
-  private async trophesSoins(
-    joueur: string,
-    allSoins?: DocumentData[],
-  ): Promise<string[]> {
-    const allHeros = await this.getAllHeroOfJoueur(joueur);
-    const noms = new Set(allHeros.map((h) => h['nom']));
-    const soins = (allSoins ?? (await this.getAllHerosSoins()))
-      .filter((x) => noms.has(x['hero_nom']))
-      .map((x) => Number(x['intensite']) || 0);
-    const max = Math.max(0, ...soins);
-    const total = soins.reduce((t, d) => t + d, 0);
+  private async trophesSoins(joueur: string): Promise<string[]> {
+    const c = await this.compteursJoueur(joueur);
+    const max = c.max((h) => h.soins_max);
+    const total = c.total((h) => h.soins_total);
 
     const trophes: string[] = [];
     if (max >= 5) {
@@ -1228,14 +1245,12 @@ export class HerosService {
   }
   //#endregion
 
+  /** Lit une collection une seule fois, même si plusieurs écrans la demandent en même temps */
   private async getCachedCollection(key: StorageKeys): Promise<DocumentData[]> {
-    const cached = this.storage.get<DocumentData[]>(key);
-    if (cached) return cached;
-
-    const data = (await getDocs(collection(this.firestore, key))).docs.map(
-      (d) => d.data(),
+    return this.storage.charger(key, async () =>
+      (await getDocs(collection(this.firestore, key))).docs.map((d) =>
+        d.data(),
+      ),
     );
-    this.storage.set(key, data);
-    return data;
   }
 }

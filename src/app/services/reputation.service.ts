@@ -5,6 +5,7 @@ import {
   doc,
   Firestore,
   getDocs,
+  writeBatch,
   setDoc,
 } from '@angular/fire/firestore';
 import { StorageKeys, StorageService } from './storage.service';
@@ -166,17 +167,12 @@ export class ReputationService {
   //#region Réputations
 
   async getAll(): Promise<Reputation[]> {
-    const cache = this.storage.get<Reputation[]>(StorageKeys.REPUTATIONS);
-    if (cache) return cache;
-
-    const reputations = (
-      await getDocs(collection(this.firestore, StorageKeys.REPUTATIONS))
-    ).docs
-      .map((d) => d.data() as Reputation)
-      // Les anciennes réputations « de groupe » n'avaient pas de héros
-      .filter((r) => !!r.hero);
-    this.storage.set(StorageKeys.REPUTATIONS, reputations);
-    return reputations;
+    return this.storage.charger(StorageKeys.REPUTATIONS, async () =>
+      (await getDocs(collection(this.firestore, StorageKeys.REPUTATIONS))).docs
+        .map((d) => d.data() as Reputation)
+        // Les anciennes réputations « de groupe » n'avaient pas de héros
+        .filter((r) => !!r.hero),
+    );
   }
 
   private vide(hero: string, cible: string): Reputation {
@@ -265,36 +261,38 @@ export class ReputationService {
     const toutes = await this.getAll();
     const date = Date.now();
 
-    return Promise.all(
-      heros.map(async (heroInfo) => {
-        const hero = heroInfo.nom;
-        const actuelle =
-          toutes.find((r) => r.hero === hero && r.cible === cible) ??
-          this.vide(hero, cible);
-        // La réputation totale (base + points) reste entre −100 et +100
-        const base = reputationBase(heroInfo, region);
-        const valeur = borner(base + actuelle.valeur + delta) - base;
-        const reputation: Reputation = {
-          hero,
-          cible,
-          valeur,
-          historique: [
-            { delta: valeur - actuelle.valeur, raison: raison.trim(), date },
-            ...actuelle.historique,
-          ].slice(0, HISTORIQUE_MAX),
-        };
-        await setDoc(
-          doc(
-            this.firestore,
-            StorageKeys.REPUTATIONS,
-            this.idDocument(hero, cible),
-          ),
-          reputation,
-        );
-        this.majCache(reputation);
-        return reputation;
-      }),
-    );
+    // Tous les héros de la session en une seule écriture
+    const lot = writeBatch(this.firestore);
+    const resultats = heros.map((heroInfo) => {
+      const hero = heroInfo.nom;
+      const actuelle =
+        toutes.find((r) => r.hero === hero && r.cible === cible) ??
+        this.vide(hero, cible);
+      // La réputation totale (base + points) reste entre −100 et +100
+      const base = reputationBase(heroInfo, region);
+      const valeur = borner(base + actuelle.valeur + delta) - base;
+      const reputation: Reputation = {
+        hero,
+        cible,
+        valeur,
+        historique: [
+          { delta: valeur - actuelle.valeur, raison: raison.trim(), date },
+          ...actuelle.historique,
+        ].slice(0, HISTORIQUE_MAX),
+      };
+      lot.set(
+        doc(
+          this.firestore,
+          StorageKeys.REPUTATIONS,
+          this.idDocument(hero, cible),
+        ),
+        reputation,
+      );
+      return reputation;
+    });
+    await lot.commit();
+    resultats.forEach((r) => this.majCache(r));
+    return resultats;
   }
 
   private majCache(reputation: Reputation): void {
@@ -317,14 +315,11 @@ export class ReputationService {
   //#region Factions
 
   async getFactions(): Promise<Faction[]> {
-    const cache = this.storage.get<Faction[]>(StorageKeys.FACTIONS);
-    if (cache) return cache;
-
-    const factions = (
-      await getDocs(collection(this.firestore, StorageKeys.FACTIONS))
-    ).docs.map((d) => ({ ...(d.data() as Faction), id: d.id }));
-    this.storage.set(StorageKeys.FACTIONS, factions);
-    return factions;
+    return this.storage.charger(StorageKeys.FACTIONS, async () =>
+      (
+        await getDocs(collection(this.firestore, StorageKeys.FACTIONS))
+      ).docs.map((d) => ({ ...(d.data() as Faction), id: d.id })),
+    );
   }
 
   async enregistrerFaction(faction: Faction): Promise<void> {

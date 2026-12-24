@@ -1,25 +1,26 @@
 import { Injectable } from '@angular/core';
-import { collection, DocumentData, Firestore, getDocs, query } from '@angular/fire/firestore';
+import {
+  collection,
+  DocumentData,
+  Firestore,
+  getDocs,
+} from '@angular/fire/firestore';
 import { StorageKeys, StorageService } from './storage.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class JoueursService {
-
   constructor(
     public firestore: Firestore,
-    public storage: StorageService
-  ) { }
+    public storage: StorageService,
+  ) {}
 
-  async getAll(){
-    if(!this.storage.get(StorageKeys.JOUEURS)){
-      const heros = (await getDocs(query(collection(this.firestore,'joueurs')))).docs.map((entries) => entries.data());
-      this.storage.set<DocumentData[]>(StorageKeys.JOUEURS,heros);
-    }
-        
-    return this.storage.get<DocumentData[]>(StorageKeys.JOUEURS) ?? [];
+  async getAll() {
+    return this.storage.charger<DocumentData[]>(StorageKeys.JOUEURS, async () =>
+      (await getDocs(collection(this.firestore, 'joueurs'))).docs.map((d) =>
+        d.data(),
+      ),
+    );
   }
-
-
 }

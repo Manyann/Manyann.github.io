@@ -296,7 +296,7 @@ export class GestionComponent {
     this.confirmationService.confirm({
       header: 'Recalculer les trophées ?',
       message:
-        'Repasse sur tous les héros et attribue les trophées qui auraient dû tomber. Les trophées déjà obtenus ne changent pas.',
+        'Recompte tous les jets enregistrés, puis attribue les trophées qui auraient dû tomber. Les trophées déjà obtenus ne changent pas.',
       icon: 'pi pi-crown',
       acceptLabel: 'Recalculer',
       rejectLabel: 'Annuler',

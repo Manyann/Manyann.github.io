@@ -41,6 +41,7 @@ export enum StorageKeys {
   CARTE_LIEUX = 'carte_lieux',
   REPUTATIONS = 'reputations',
   FACTIONS = 'factions',
+  HEROS_TOTAUX = 'heros_totaux',
   STATS_SOINS_MAX = 'statistiques_soins_max',
 }
 
@@ -85,6 +86,35 @@ export class StorageService {
     // Infinity n'est pas sérialisable en JSON (devient null) : on stocke null
     const payload: StoredEnvelope<T> = { v: 1, expiresAt: null, value };
     this.write(key, payload);
+  }
+
+  /** Chargements en cours, pour ne pas lire deux fois la même collection en même temps */
+  private enCours = new Map<string, Promise<unknown>>();
+
+  /**
+   * Renvoie la valeur en cache, sinon la charge une seule fois (même si
+   * plusieurs composants la demandent en même temps) puis la met en cache.
+   */
+  async charger<T>(
+    key: StorageKey,
+    chargement: () => Promise<T>,
+    ttlMinutes?: number,
+  ): Promise<T> {
+    const cache = this.get<T>(key);
+    if (cache !== null) return cache;
+
+    const existant = this.enCours.get(key) as Promise<T> | undefined;
+    if (existant) return existant;
+
+    const promesse = chargement()
+      .then((valeur) => {
+        if (ttlMinutes === undefined) this.set<T>(key, valeur);
+        else this.set<T>(key, valeur, ttlMinutes);
+        return valeur;
+      })
+      .finally(() => this.enCours.delete(key));
+    this.enCours.set(key, promesse);
+    return promesse;
   }
 
   get<T>(key: StorageKey): T | null {
