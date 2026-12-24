@@ -1,18 +1,14 @@
 import { Injectable } from '@angular/core';
 import {
   collection,
-  doc,
   DocumentData,
   Firestore,
-  getDoc,
   getDocs,
-  query,
-  where,
 } from '@angular/fire/firestore';
 import { CodeValeur } from '../../component/model/code-libelle';
 import { StorageKeys, StorageService } from './storage.service';
 import { HerosService } from './hero.service';
-import { ItemsService } from './items.service';
+import { Compteurs, CompteursService } from './compteurs.service';
 
 @Injectable({
   providedIn: 'root',
@@ -21,52 +17,66 @@ export class StatistiquesService {
   constructor(
     private firestore: Firestore,
     private storage: StorageService,
-    private itemsService: ItemsService,
     private herosService: HerosService,
+    private compteurs: CompteursService,
   ) {}
 
-  async getAllOrigines() {
-    if (!this.storage.get(StorageKeys.ORIGINES)) {
-      const origines = (
-        await getDocs(query(collection(this.firestore, 'origines')))
-      ).docs.map((entries) => entries.data());
-      this.storage.set<DocumentData[]>(StorageKeys.ORIGINES, origines);
-    }
+  //#region Compteurs (un document de totaux par héros)
 
-    return this.storage.get<DocumentData[]>(StorageKeys.ORIGINES) ?? [];
+  /** Classement des héros sur un compteur, du plus grand au plus petit */
+  private async classement(
+    valeur: (c: Compteurs) => number,
+    slice: number | null,
+  ): Promise<CodeValeur[]> {
+    const values = (await this.compteurs.getAll())
+      .map((c) => ({ code: c.hero, valeur: valeur(c) }))
+      .filter((v) => v.valeur > 0)
+      .sort((a, b) => b.valeur - a.valeur);
+    return slice === null ? values : values.slice(0, slice);
+  }
+
+  /** Héros du joueur ayant la plus grande valeur, et cette valeur */
+  private async meilleurHero(
+    joueur: string,
+    valeur: (c: Compteurs) => number,
+  ): Promise<{ hero: string; valeur: number }> {
+    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
+    const compteurs = await this.compteurs.getPour(heros.map((h) => h['nom']));
+    return compteurs.reduce(
+      (meilleur, c) =>
+        valeur(c) > meilleur.valeur
+          ? { hero: c.hero, valeur: valeur(c) }
+          : meilleur,
+      { hero: '', valeur: 0 },
+    );
+  }
+
+  /** Somme d'un compteur sur tous les héros du joueur */
+  private async totalJoueur(
+    joueur: string,
+    valeur: (c: Compteurs) => number,
+  ): Promise<number> {
+    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
+    const compteurs = await this.compteurs.getPour(heros.map((h) => h['nom']));
+    return compteurs.reduce((total, c) => total + valeur(c), 0);
+  }
+
+  //#endregion
+
+  async getAllOrigines() {
+    return this.storage.charger(StorageKeys.ORIGINES, async () =>
+      (await getDocs(collection(this.firestore, 'origines'))).docs.map((d) =>
+        d.data(),
+      ),
+    );
   }
 
   async getAllMetiers() {
-    if (!this.storage.get(StorageKeys.METIERS)) {
-      const metiers = (
-        await getDocs(query(collection(this.firestore, 'metiers')))
-      ).docs.map((entries) => entries.data());
-      this.storage.set<DocumentData[]>(StorageKeys.METIERS, metiers);
-    }
-
-    return this.storage.get<DocumentData[]>(StorageKeys.METIERS) ?? [];
-  }
-
-  async getAllArmes() {
-    if (!this.storage.get(StorageKeys.HERO_ARMES)) {
-      const armes = (
-        await getDocs(query(collection(this.firestore, 'heros_armes')))
-      ).docs.map((entries) => entries.data());
-      this.storage.set<DocumentData[]>(StorageKeys.HERO_ARMES, armes);
-    }
-
-    return this.storage.get<DocumentData[]>(StorageKeys.HERO_ARMES) ?? [];
-  }
-
-  async getAllArmures() {
-    if (!this.storage.get(StorageKeys.HERO_ARMURES)) {
-      const armures = (
-        await getDocs(query(collection(this.firestore, 'heros_armures')))
-      ).docs.map((entries) => entries.data());
-      this.storage.set<DocumentData[]>(StorageKeys.HERO_ARMURES, armures);
-    }
-
-    return this.storage.get<DocumentData[]>(StorageKeys.HERO_ARMURES) ?? [];
+    return this.storage.charger(StorageKeys.METIERS, async () =>
+      (await getDocs(collection(this.firestore, 'metiers'))).docs.map((d) =>
+        d.data(),
+      ),
+    );
   }
 
   async getOrigines(joueur: string, slice: number | null = null) {
@@ -137,307 +147,40 @@ export class StatistiquesService {
     return values.sort((n1, n2) => n2.valeur - n1.valeur);
   }
 
-  async getArmes() {
-    if (!this.storage.get(StorageKeys.STATS_ARMES)) {
-      let herosArmes = await this.getAllArmes();
-      let armes = await this.itemsService.getAllArmes();
-
-      let statistiques: CodeValeur[] = [];
-      let libelle = '';
-
-      herosArmes.forEach((heroArme) => {
-        libelle =
-          armes.find((x) => x['code'] == heroArme['arme_code'])!['libelle'] ??
-          heroArme['arme_code'];
-        if (statistiques.find((x) => x.code == libelle) === undefined) {
-          statistiques.push({ code: libelle, valeur: 0 });
-        }
-        statistiques.find((x) => x.code == libelle)!.valeur++;
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_ARMES, statistiques);
-    }
-
-    return this.storage.get<CodeValeur[]>(StorageKeys.STATS_ARMES);
-  }
-
-  async getArmures() {
-    if (!this.storage.get(StorageKeys.STATS_ARMURES)) {
-      let herosArmures = await this.getAllArmures();
-      let armures = await this.itemsService.getAllArmures();
-
-      let statistiques: CodeValeur[] = [];
-      let libelle = '';
-
-      herosArmures.forEach((heroArme) => {
-        libelle =
-          armures.find((x) => x['code'] == heroArme['armure_code'])![
-            'libelle'
-          ] ?? heroArme['armure_code'];
-
-        if (statistiques.find((x) => x.code == libelle) === undefined) {
-          statistiques.push({ code: libelle, valeur: 0 });
-        }
-        statistiques.find((x) => x.code == libelle)!.valeur++;
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_ARMURES, statistiques);
-    }
-
-    return this.storage.get<CodeValeur[]>(StorageKeys.STATS_ARMURES);
-  }
-
   async getCrits(slice: number | null = null) {
-    if (!this.storage.get(StorageKeys.STATS_CRITS)) {
-      let critiques = (
-        await getDocs(query(collection(this.firestore, 'heros_critiques')))
-      ).docs.map((entries) => entries.data());
-
-      let statistiques: CodeValeur[] = [];
-
-      critiques.forEach((critique) => {
-        if (
-          statistiques.find((x) => x.code == critique['hero_nom']) === undefined
-        ) {
-          statistiques.push({ code: critique['hero_nom'], valeur: 0 });
-        }
-        statistiques.find((x) => x.code == critique['hero_nom'])!.valeur++;
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_CRITS, statistiques);
-    }
-
-    let values: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_CRITS) ?? [];
-
-    if (slice !== null) {
-      values = values.sort((n1, n2) => n2.valeur - n1.valeur).slice(0, slice);
-    }
-
-    return values.sort((n1, n2) => n2.valeur - n1.valeur);
+    return this.classement((c) => c.critiques, slice);
   }
 
+  /** Échecs critiques et entropiques réunis */
   async getEchecCrits(slice: number | null = null) {
-    if (!this.storage.get(StorageKeys.STATS_ECHECS)) {
-      let echecs = (
-        await getDocs(query(collection(this.firestore, 'heros_echecs')))
-      ).docs.map((entries) => entries.data());
-      let statistiques: CodeValeur[] = [];
-
-      echecs.forEach((critique) => {
-        if (
-          statistiques.find((x) => x.code == critique['hero_nom']) === undefined
-        ) {
-          statistiques.push({ code: critique['hero_nom'], valeur: 0 });
-        }
-        statistiques.find((x) => x.code == critique['hero_nom'])!.valeur++;
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_ECHECS, statistiques);
-    }
-    if (!this.storage.get(StorageKeys.STATS_ENTROPIQUES)) {
-      let echecs = (
-        await getDocs(query(collection(this.firestore, 'heros_entropiques')))
-      ).docs.map((entries) => entries.data());
-      let statistiques: CodeValeur[] = [];
-
-      echecs.forEach((critique) => {
-        if (
-          statistiques.find((x) => x.code == critique['hero_nom']) === undefined
-        ) {
-          statistiques.push({ code: critique['hero_nom'], valeur: 0 });
-        }
-        statistiques.find((x) => x.code == critique['hero_nom'])!.valeur++;
-      });
-
-      this.storage.set<CodeValeur[]>(
-        StorageKeys.STATS_ENTROPIQUES,
-        statistiques,
-      );
-    }
-
-    let valuesEchecs: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_ECHECS) ?? [];
-    let valuesEntropiques: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_ENTROPIQUES) ?? [];
-
-    const resultMap = new Map<string, number>();
-
-    // Combiner les deux listes
-    [...valuesEchecs, ...valuesEntropiques].forEach((item) => {
-      resultMap.set(item.code, (resultMap.get(item.code) || 0) + item.valeur);
-    });
-
-    // Convertir en tableau et trier
-    let result = Array.from(resultMap.entries()).map(([code, valeur]) => ({
-      code,
-      valeur,
-    }));
-
-    // Trier par valeur décroissante
-    result.sort((a, b) => b.valeur - a.valeur);
-
-    // Appliquer le slice si nécessaire
-    if (slice !== null) {
-      result = result.slice(0, slice);
-    }
-
-    return result;
+    return this.classement((c) => c.echecs + c.entropiques, slice);
   }
 
   async getDegatsTotaux(slice: number | null = null) {
-    if (!this.storage.get(StorageKeys.STATS_DEGATS)) {
-      let degats = (
-        await getDocs(query(collection(this.firestore, 'heros_degats')))
-      ).docs.map((entries) => entries.data());
-
-      let statistiques: CodeValeur[] = [];
-
-      degats.forEach((degat) => {
-        if (
-          statistiques.find((x) => x.code == degat['hero_nom']) === undefined
-        ) {
-          statistiques.push({ code: degat['hero_nom'], valeur: 0 });
-        }
-        statistiques.find((x) => x.code == degat['hero_nom'])!.valeur +=
-          degat['intensite'];
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_DEGATS, statistiques);
-    }
-
-    let values: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_DEGATS) ?? [];
-
-    if (slice !== null) {
-      values = values.sort((n1, n2) => n2.valeur - n1.valeur).slice(0, slice);
-    }
-
-    return values.sort((n1, n2) => n2.valeur - n1.valeur);
+    return this.classement((c) => c.degats_total, slice);
   }
 
   async getSoinsTotaux(slice: number | null = null) {
-    if (!this.storage.get(StorageKeys.STATS_SOINS)) {
-      let soins = (
-        await getDocs(query(collection(this.firestore, 'heros_soins')))
-      ).docs.map((entries) => entries.data());
-
-      let statistiques: CodeValeur[] = [];
-
-      soins.forEach((soin) => {
-        if (
-          statistiques.find((x) => x.code == soin['hero_nom']) === undefined
-        ) {
-          statistiques.push({ code: soin['hero_nom'], valeur: 0 });
-        }
-        statistiques.find((x) => x.code == soin['hero_nom'])!.valeur +=
-          soin['intensite'];
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_SOINS, statistiques);
-    }
-
-    let values: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_SOINS) ?? [];
-
-    if (slice !== null) {
-      values = values.sort((n1, n2) => n2.valeur - n1.valeur).slice(0, slice);
-    }
-
-    return values.sort((n1, n2) => n2.valeur - n1.valeur);
+    return this.classement((c) => c.soins_total, slice);
   }
 
   async getDegatsMax(slice: number | null = null) {
-    if (!this.storage.get(StorageKeys.STATS_DEGATS_MAX)) {
-      let degats = (
-        await getDocs(query(collection(this.firestore, 'heros_degats')))
-      ).docs.map((entries) => entries.data());
-
-      let statistiques: CodeValeur[] = [];
-
-      degats.forEach((degat) => {
-        if (
-          statistiques.find((x) => x.code == degat['hero_nom']) === undefined
-        ) {
-          statistiques.push({ code: degat['hero_nom'], valeur: 0 });
-        }
-        if (
-          statistiques.find((x) => x.code == degat['hero_nom'])!.valeur <
-          degat['intensite']
-        ) {
-          statistiques.find((x) => x.code == degat['hero_nom'])!.valeur =
-            degat['intensite'];
-        }
-      });
-
-      this.storage.set<CodeValeur[]>(
-        StorageKeys.STATS_DEGATS_MAX,
-        statistiques,
-      );
-    }
-
-    let values: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_DEGATS_MAX) ?? [];
-
-    if (slice !== null) {
-      values = values.sort((n1, n2) => n2.valeur - n1.valeur).slice(0, slice);
-    }
-
-    return values.sort((n1, n2) => n2.valeur - n1.valeur);
+    return this.classement((c) => c.degats_max, slice);
   }
 
   async getSoinsMax(slice: number | null = null) {
-    if (!this.storage.get(StorageKeys.STATS_SOINS_MAX)) {
-      let soins = (
-        await getDocs(query(collection(this.firestore, 'heros_soins')))
-      ).docs.map((entries) => entries.data());
-
-      let statistiques: CodeValeur[] = [];
-
-      soins.forEach((soin) => {
-        if (
-          statistiques.find((x) => x.code == soin['hero_nom']) === undefined
-        ) {
-          statistiques.push({ code: soin['hero_nom'], valeur: 0 });
-        }
-        if (
-          statistiques.find((x) => x.code == soin['hero_nom'])!.valeur <
-          soin['intensite']
-        ) {
-          statistiques.find((x) => x.code == soin['hero_nom'])!.valeur =
-            soin['intensite'];
-        }
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_SOINS_MAX, statistiques);
-    }
-
-    let values: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_SOINS_MAX) ?? [];
-
-    if (slice !== null) {
-      values = values.sort((n1, n2) => n2.valeur - n1.valeur).slice(0, slice);
-    }
-
-    return values.sort((n1, n2) => n2.valeur - n1.valeur);
+    return this.classement((c) => c.soins_max, slice);
   }
 
   async getEnnemis(slice: number | null = null) {
-    if (!this.storage.get(StorageKeys.STATS_MOBS)) {
-      let mobs = (
-        await getDocs(query(collection(this.firestore, 'mobs')))
-      ).docs.map((entries) => entries.data());
-
-      let statistiques: CodeValeur[] = [];
-      mobs.forEach((mob) => {
-        statistiques.push({ code: mob['libelle'], valeur: mob['apparition'] });
-      });
-
-      this.storage.set<CodeValeur[]>(StorageKeys.STATS_MOBS, statistiques);
-    }
-
-    let values: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_MOBS) ?? [];
+    let values: CodeValeur[] = await this.storage.charger(
+      StorageKeys.STATS_MOBS,
+      async () =>
+        (await getDocs(collection(this.firestore, 'mobs'))).docs.map((d) => ({
+          code: d.data()['libelle'],
+          valeur: d.data()['apparition'],
+        })),
+    );
 
     if (slice !== null) {
       values = values.sort((n1, n2) => n2.valeur - n1.valeur).slice(0, slice);
@@ -544,12 +287,19 @@ export class StatistiquesService {
   }
 
   async getRapportCritiquesEchecs(slice: number | null = null) {
-    let valuesEchecs: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_ECHECS) ?? [];
-    let valuesCritiques: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_CRITS) ?? [];
-    let valuesEntropiques: CodeValeur[] =
-      this.storage.get<CodeValeur[]>(StorageKeys.STATS_ENTROPIQUES) ?? [];
+    const compteurs = await this.compteurs.getAll();
+    let valuesEchecs: CodeValeur[] = compteurs.map((c) => ({
+      code: c.hero,
+      valeur: c.echecs,
+    }));
+    let valuesCritiques: CodeValeur[] = compteurs.map((c) => ({
+      code: c.hero,
+      valeur: c.critiques,
+    }));
+    let valuesEntropiques: CodeValeur[] = compteurs.map((c) => ({
+      code: c.hero,
+      valeur: c.entropiques,
+    }));
 
     const allEchecs = new Map<string, number>();
 
@@ -630,14 +380,25 @@ export class StatistiquesService {
   async getJoueurStatistiqueCritique(joueur: string) {
     let key: string = StorageKeys.STATS_JOUEUR_CRIT + '_' + joueur;
     if (!this.storage.has(key)) {
-      let totalCritiques = await this.getTotalCritiquesJoueur(joueur);
-      let totalEchecs = await this.getTotalEchecsJoueur(joueur);
-      let totalEntropiques = await this.getTotalEntropiquesJoueur(joueur);
-      let totalParades = await this.getTotalParadesJoueur(joueur);
-      let heroCritiques = await this.getHeroCritiqueJoueur(joueur);
-      let heroEchecs = await this.getHeroEchecsJoueur(joueur);
-      let heroEntropiques = await this.getHeroEntropiquesJoueur(joueur);
-      let heroParades = await this.getHeroParadesJoueur(joueur);
+      const [
+        totalCritiques,
+        totalEchecs,
+        totalEntropiques,
+        totalParades,
+        heroCritiques,
+        heroEchecs,
+        heroEntropiques,
+        heroParades,
+      ] = await Promise.all([
+        this.getTotalCritiquesJoueur(joueur),
+        this.getTotalEchecsJoueur(joueur),
+        this.getTotalEntropiquesJoueur(joueur),
+        this.getTotalParadesJoueur(joueur),
+        this.getHeroCritiqueJoueur(joueur),
+        this.getHeroEchecsJoueur(joueur),
+        this.getHeroEntropiquesJoueur(joueur),
+        this.getHeroParadesJoueur(joueur),
+      ]);
 
       let statistiques: JoueurStatistique = {
         details: [
@@ -661,12 +422,21 @@ export class StatistiquesService {
   async getJoueurStatistiqueCombat(joueur: string) {
     let key: string = StorageKeys.STATS_JOUEUR_COMBAT + '_' + joueur;
     if (!this.storage.has(key)) {
-      let totalDegats = await this.getTotalDegatsJoueur(joueur);
-      let maxDegat = await this.getMaxDegatsJoueur(joueur);
-      let totalSoins = await this.getTotalSoinsJoueur(joueur);
-      let maxSoins = await this.getMaxSoinsJoueur(joueur);
-      let totalEnnemis = await this.getTotalEnnemisJoueur(joueur);
-      let maxEnnemis = await this.getMaxEnnemisJoueur(joueur);
+      const [
+        totalDegats,
+        maxDegat,
+        totalSoins,
+        maxSoins,
+        totalEnnemis,
+        maxEnnemis,
+      ] = await Promise.all([
+        this.getTotalDegatsJoueur(joueur),
+        this.getMaxDegatsJoueur(joueur),
+        this.getTotalSoinsJoueur(joueur),
+        this.getMaxSoinsJoueur(joueur),
+        this.getTotalEnnemisJoueur(joueur),
+        this.getMaxEnnemisJoueur(joueur),
+      ]);
 
       let statistiques: JoueurStatistique = {
         details: [
@@ -786,135 +556,41 @@ export class StatistiquesService {
   }
 
   async getHeroCritiqueJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
-
-    let heroNom = '';
-    let critiqueCount = 0;
-    let currentHeroNom = '';
-    let currentCritiqueCount = 0;
-
-    for (const hero of heros) {
-      currentHeroNom = hero['nom'];
-      let heroCritiques = (
-        await getDocs(
-          query(
-            collection(this.firestore, 'heros_critiques'),
-            where('hero_nom', '==', hero['nom']),
-          ),
-        )
-      ).docs.map((entries) => entries.data());
-      currentCritiqueCount = heroCritiques.length;
-      if (currentCritiqueCount > critiqueCount) {
-        critiqueCount = currentCritiqueCount;
-        heroNom = currentHeroNom;
-      }
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    const { hero, valeur } = await this.meilleurHero(
+      joueur,
+      (c) => c.critiques,
+    );
+    return {
       libelle: 'Héros avec le plus de critiques',
-      valeur: heroNom + ' ( ' + critiqueCount + ' )',
-    };
-
-    return details;
+      valeur: hero ? `${hero} ( ${valeur} )` : '—',
+    } as JoueurStatistiqueDetails;
   }
 
   async getHeroEchecsJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
-
-    let heroNom = '';
-    let critiqueCount = 0;
-    let currentHeroNom = '';
-    let currentCritiqueCount = 0;
-
-    for (const hero of heros) {
-      currentHeroNom = hero['nom'];
-      let heroCritiques = (
-        await getDocs(
-          query(
-            collection(this.firestore, 'heros_echecs'),
-            where('hero_nom', '==', hero['nom']),
-          ),
-        )
-      ).docs.map((entries) => entries.data());
-      currentCritiqueCount = heroCritiques.length;
-      if (currentCritiqueCount > critiqueCount) {
-        critiqueCount = currentCritiqueCount;
-        heroNom = currentHeroNom;
-      }
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    const { hero, valeur } = await this.meilleurHero(joueur, (c) => c.echecs);
+    return {
       libelle: "Héros avec le plus d'échecs critiques",
-      valeur: heroNom + ' ( ' + critiqueCount + ' )',
-    };
-
-    return details;
+      valeur: hero ? `${hero} ( ${valeur} )` : '—',
+    } as JoueurStatistiqueDetails;
   }
 
   async getHeroEntropiquesJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
-
-    let heroNom = '';
-    let critiqueCount = 0;
-    let currentHeroNom = '';
-    let currentCritiqueCount = 0;
-
-    for (const hero of heros) {
-      currentHeroNom = hero['nom'];
-      let heroCritiques = (
-        await getDocs(
-          query(
-            collection(this.firestore, 'heros_entropiques'),
-            where('hero_nom', '==', hero['nom']),
-          ),
-        )
-      ).docs.map((entries) => entries.data());
-      currentCritiqueCount = heroCritiques.length;
-      if (currentCritiqueCount > critiqueCount) {
-        critiqueCount = currentCritiqueCount;
-        heroNom = currentHeroNom;
-      }
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    const { hero, valeur } = await this.meilleurHero(
+      joueur,
+      (c) => c.entropiques,
+    );
+    return {
       libelle: "Héros avec le plus d'entropiques",
-      valeur: heroNom + ' ( ' + critiqueCount + ' )',
-    };
-
-    return details;
+      valeur: hero ? `${hero} ( ${valeur} )` : '—',
+    } as JoueurStatistiqueDetails;
   }
 
   async getHeroParadesJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
-
-    let heroNom = '';
-    let critiqueCount = 0;
-    let currentHeroNom = '';
-    let currentCritiqueCount = 0;
-
-    for (const hero of heros) {
-      currentHeroNom = hero['nom'];
-      let heroCritiques = (
-        await getDocs(
-          query(
-            collection(this.firestore, 'heros_parades'),
-            where('hero_nom', '==', hero['nom']),
-          ),
-        )
-      ).docs.map((entries) => entries.data());
-      currentCritiqueCount = heroCritiques.length;
-      if (currentCritiqueCount > critiqueCount) {
-        critiqueCount = currentCritiqueCount;
-        heroNom = currentHeroNom;
-      }
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    const { hero, valeur } = await this.meilleurHero(joueur, (c) => c.parades);
+    return {
       libelle: 'Héros avec le plus de parades exceptionnelles',
-      valeur: heroNom + ' ( ' + critiqueCount + ' )',
-    };
-
-    return details;
+      valeur: hero ? `${hero} ( ${valeur} )` : '—',
+    } as JoueurStatistiqueDetails;
   }
 
   async getMaxLevelJoueur(joueur: string) {
@@ -938,96 +614,44 @@ export class StatistiquesService {
   }
 
   async getMaxEnnemisJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
+    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
+    const compteurs = await this.compteurs.getPour(heros.map((h) => h['nom']));
 
-    let totalMobByName: Record<string, number> = {};
-
-    let topMobName = null;
-    let topMobCount = 0;
-
-    for (const hero of heros) {
-      const docRef = doc(this.firestore, 'heros_mobs', hero['nom']);
-      const docSnap = await getDoc(docRef);
-
-      const mobs = docSnap.exists() ? docSnap.data() : null;
-      if (!mobs) continue;
-
-      for (const [mobName, count] of Object.entries(mobs)) {
-        totalMobByName[mobName] =
-          (totalMobByName[mobName] || 0) + (count as number);
+    const totalParMob: Record<string, number> = {};
+    for (const c of compteurs) {
+      for (const [mob, nombre] of Object.entries(c.mobs)) {
+        totalParMob[mob] = (totalParMob[mob] ?? 0) + nombre;
       }
     }
+    const [mob, nombre] = Object.entries(totalParMob).sort(
+      (a, b) => b[1] - a[1],
+    )[0] ?? ['—', 0];
 
-    for (const [mobName, total] of Object.entries(totalMobByName)) {
-      if (total > topMobCount) {
-        topMobName = mobName;
-        topMobCount = total ?? 0;
-      }
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    return {
       libelle: 'Ennemi le plus rencontré',
-      valeur: topMobName + ' ( ' + topMobCount + ' ) ',
-    };
-
-    return details;
+      valeur: `${mob} ( ${nombre} ) `,
+    } as JoueurStatistiqueDetails;
   }
 
   async getMaxDegatsJoueur(joueur: string) {
-    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
-    const noms = new Set(heros.map((h) => h['nom']));
-
-    const degats = (
-      await getDocs(collection(this.firestore, 'heros_degats'))
-    ).docs.map((d) => d.data());
-
-    let heroNom = '';
-    let maxDegat = -Infinity;
-
-    for (const d of degats) {
-      const hn = d['hero_nom'];
-      if (!noms.has(hn)) continue;
-      const val = d['intensite'] ?? 0;
-      if (val > maxDegat) {
-        maxDegat = val;
-        heroNom = hn;
-      }
-    }
-
+    const { hero, valeur } = await this.meilleurHero(
+      joueur,
+      (c) => c.degats_max,
+    );
     return {
       libelle: 'Plus gros dégâts infligés',
-      valeur: `${maxDegat} ( ${heroNom} )`,
+      valeur: hero ? `${valeur} ( ${hero} )` : '—',
     } as JoueurStatistiqueDetails;
   }
 
   async getMaxSoinsJoueur(joueur: string) {
-    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
-    const noms = new Set(heros.map((h) => h['nom']));
-
-    const degats = (
-      await getDocs(collection(this.firestore, 'heros_soins'))
-    ).docs.map((d) => d.data());
-
-    let heroNom = '';
-    let maxDegat = -Infinity;
-
-    for (const d of degats) {
-      const hn = d['hero_nom'];
-      if (!noms.has(hn)) continue;
-      const val = d['intensite'] ?? 0;
-      if (val > maxDegat) {
-        maxDegat = val;
-        heroNom = hn;
-      }
-    }
-
-    if (maxDegat === Number.NEGATIVE_INFINITY) {
-      maxDegat = 0;
-    }
-
+    const { hero, valeur } = await this.meilleurHero(
+      joueur,
+      (c) => c.soins_max,
+    );
     return {
       libelle: 'Plus gros soins donnés',
-      valeur: `${maxDegat} ( ${heroNom} )`,
+      valeur: hero ? `${valeur} ( ${hero} )` : '—',
     } as JoueurStatistiqueDetails;
   }
 
@@ -1113,7 +737,8 @@ export class StatistiquesService {
 
     let details: JoueurStatistiqueDetails = {
       libelle: 'Héros avec le plus de bons points',
-      valeur: maxDestinHero['bon_point'] + ' ( ' + maxDestinHero['nom'] + ' )',
+      valeur:
+        (maxDestinHero['bon_point'] ?? 0) + ' ( ' + maxDestinHero['nom'] + ' )',
     };
 
     return details;
@@ -1149,22 +774,17 @@ export class StatistiquesService {
     let details: JoueurStatistiqueDetails = {
       libelle: 'Héros avec le plus de mauvais points',
       valeur:
-        maxDestinHero['mauvais_point'] + ' ( ' + maxDestinHero['nom'] + ' )',
+        (maxDestinHero['mauvais_point'] ?? 0) +
+        ' ( ' +
+        maxDestinHero['nom'] +
+        ' )',
     };
 
     return details;
   }
 
   async getTotalCritiquesJoueur(joueur: string) {
-    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
-    const noms = new Set(heros.map((h) => h['nom']));
-
-    const critiques = (
-      await getDocs(collection(this.firestore, 'heros_critiques'))
-    ).docs.map((d) => d.data());
-
-    const total = critiques.filter((c) => noms.has(c['hero_nom'])).length;
-
+    const total = await this.totalJoueur(joueur, (c) => c.critiques);
     return {
       libelle: 'Total de critiques',
       valeur: String(total),
@@ -1172,15 +792,7 @@ export class StatistiquesService {
   }
 
   async getTotalEntropiquesJoueur(joueur: string) {
-    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
-    const noms = new Set(heros.map((h) => h['nom']));
-
-    const critiques = (
-      await getDocs(collection(this.firestore, 'heros_entropiques'))
-    ).docs.map((d) => d.data());
-
-    const total = critiques.filter((c) => noms.has(c['hero_nom'])).length;
-
+    const total = await this.totalJoueur(joueur, (c) => c.entropiques);
     return {
       libelle: 'Total entropiques',
       valeur: String(total),
@@ -1188,15 +800,7 @@ export class StatistiquesService {
   }
 
   async getTotalParadesJoueur(joueur: string) {
-    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
-    const noms = new Set(heros.map((h) => h['nom']));
-
-    const critiques = (
-      await getDocs(collection(this.firestore, 'heros_parades'))
-    ).docs.map((d) => d.data());
-
-    const total = critiques.filter((c) => noms.has(c['hero_nom'])).length;
-
+    const total = await this.totalJoueur(joueur, (c) => c.parades);
     return {
       libelle: 'Total de parades exceptionnelles',
       valeur: String(total),
@@ -1204,15 +808,7 @@ export class StatistiquesService {
   }
 
   async getTotalEchecsJoueur(joueur: string) {
-    const heros = await this.herosService.getAllHeroOfJoueur(joueur);
-    const noms = new Set(heros.map((h) => h['nom']));
-
-    const critiques = (
-      await getDocs(collection(this.firestore, 'heros_echecs'))
-    ).docs.map((d) => d.data());
-
-    const total = critiques.filter((c) => noms.has(c['hero_nom'])).length;
-
+    const total = await this.totalJoueur(joueur, (c) => c.echecs);
     return {
       libelle: "Total d'echecs critiques",
       valeur: String(total),
@@ -1220,81 +816,29 @@ export class StatistiquesService {
   }
 
   async getTotalDegatsJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
-
-    let total = 0;
-
-    for (const hero of heros) {
-      let degats = (
-        await getDocs(
-          query(
-            collection(this.firestore, 'heros_degats'),
-            where('hero_nom', '==', hero['nom']),
-          ),
-        )
-      ).docs.map((entries) => entries.data());
-      degats.forEach((element) => {
-        total += element['intensite'];
-      });
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    const total = await this.totalJoueur(joueur, (c) => c.degats_total);
+    return {
       libelle: 'Dégâts totaux infligés',
-      valeur: total.toString(),
-    };
-
-    return details;
+      valeur: String(total),
+    } as JoueurStatistiqueDetails;
   }
 
   async getTotalSoinsJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
-
-    let total = 0;
-
-    for (const hero of heros) {
-      let degats = (
-        await getDocs(
-          query(
-            collection(this.firestore, 'heros_soins'),
-            where('hero_nom', '==', hero['nom']),
-          ),
-        )
-      ).docs.map((entries) => entries.data());
-      degats.forEach((element) => {
-        total += element['intensite'];
-      });
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    const total = await this.totalJoueur(joueur, (c) => c.soins_total);
+    return {
       libelle: 'Soins totaux donnés',
-      valeur: total.toString(),
-    };
-
-    return details;
+      valeur: String(total),
+    } as JoueurStatistiqueDetails;
   }
 
   async getTotalEnnemisJoueur(joueur: string) {
-    let heros = await this.herosService.getAllHeroOfJoueur(joueur);
-
-    let total = 0;
-
-    for (const hero of heros) {
-      const docRef = doc(this.firestore, 'heros_mobs', hero['nom']);
-      const docSnap = await getDoc(docRef);
-
-      const mobs = docSnap.exists() ? docSnap.data() : null;
-
-      total += mobs
-        ? Object.values(mobs).reduce((sum, val) => sum + val, 0)
-        : 0;
-    }
-
-    let details: JoueurStatistiqueDetails = {
+    const total = await this.totalJoueur(joueur, (c) =>
+      Object.values(c.mobs).reduce((t, n) => t + n, 0),
+    );
+    return {
       libelle: 'Nombre total d’ennemis rencontrés',
-      valeur: total.toString(),
-    };
-
-    return details;
+      valeur: String(total),
+    } as JoueurStatistiqueDetails;
   }
 
   async getJoueurTrophes(joueur: string) {
@@ -1303,10 +847,17 @@ export class StatistiquesService {
       //tous les trophés du joueurs
       let trophesJoueur = await this.getInnerJoueurTrophes(joueur);
 
-      //tous les trophés
+      // Catalogue des trophées : il change rarement, gardé une journée
       const trophes = (
-        await getDocs(query(collection(this.firestore, 'trophes')))
-      ).docs.map((entries) => entries.data() as Trophe);
+        await this.storage.charger(
+          'trophes_catalogue',
+          async () =>
+            (await getDocs(collection(this.firestore, 'trophes'))).docs.map(
+              (d) => d.data() as Trophe,
+            ),
+          24 * 60,
+        )
+      ).map((t) => ({ ...t }));
 
       let trophesFiltered = [];
       for (let troph of trophes) {
@@ -1334,13 +885,11 @@ export class StatistiquesService {
   }
 
   async getAllTrophes(): Promise<DocumentData[]> {
-    if (!this.storage.has(StorageKeys.TROPHES)) {
-      const trophes = (
-        await getDocs(query(collection(this.firestore, 'joueurs_trophes')))
-      ).docs.map((entries) => entries.data());
-      this.storage.set<DocumentData[]>(StorageKeys.TROPHES, trophes);
-    }
-    return this.storage.get<DocumentData[]>(StorageKeys.TROPHES) ?? [];
+    return this.storage.charger(StorageKeys.TROPHES, async () =>
+      (await getDocs(collection(this.firestore, 'joueurs_trophes'))).docs.map(
+        (d) => d.data(),
+      ),
+    );
   }
 
   //#endregion Trophes

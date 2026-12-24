@@ -50,14 +50,11 @@ export class CarteService {
   }
 
   private async getEnregistres(): Promise<LieuCarte[]> {
-    const cache = this.storage.get<LieuCarte[]>(StorageKeys.CARTE_LIEUX);
-    if (cache) return cache;
-
-    const lieux = (
-      await getDocs(collection(this.firestore, StorageKeys.CARTE_LIEUX))
-    ).docs.map((d) => ({ ...(d.data() as LieuCarte), id: d.id }));
-    this.storage.set(StorageKeys.CARTE_LIEUX, lieux);
-    return lieux;
+    return this.storage.charger(StorageKeys.CARTE_LIEUX, async () =>
+      (
+        await getDocs(collection(this.firestore, StorageKeys.CARTE_LIEUX))
+      ).docs.map((d) => ({ ...(d.data() as LieuCarte), id: d.id })),
+    );
   }
 
   /** Crée ou met à jour un lieu */
