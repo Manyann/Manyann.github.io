@@ -1,30 +1,510 @@
 <div class="atlas-page" (keydown.escape)="escape()">
- <header><div class="brand"><span class="seal" aria-hidden="true">✦</span><div><h1>Atlas du monde</h1><p>JDR · Carte interactive</p></div></div>
- <div class="top-actions"><span id="onlineStatus" role="status">{{session.status}}</span><button *ngIf="places.length" class="secondary" (click)="browse=!browse;closeDetail()">Rechercher un lieu</button><button class="secondary" id="worldBtn" (click)="world()">Carte du monde</button><button class="mode-button" id="modeBtn" [disabled]="!session.ready" [attr.aria-pressed]="mj" (click)="switchMode()">{{mj?'Vue joueur':'Mode MJ'}}</button><button class="secondary" aria-label="Aide" (click)="dialog='help'">?</button></div></header>
- <main>
- <div class="nav"><nav aria-label="Fil d’Ariane"><ng-container *ngFor="let id of path;index as i;last as last"><span *ngIf="i">›</span><strong *ngIf="last">{{maps[id].name}}{{mj&&maps[id].hidden?' · Masquée':''}}</strong><button *ngIf="!last" (click)="crumb(i)">{{maps[id].name}}</button></ng-container></nav>
- <div class="floors" *ngIf="levels.length"><button [class.active]="!levelId" (click)="floor(groupId)">{{group.levelName||group.name}}</button><button *ngFor="let id of levels" [class.active]="id===levelId" (click)="floor(id)">{{maps[id].name}}{{mj&&maps[id].hidden?' · Masqué':''}}</button></div>
- <div class="travel-tools" *ngIf="worldMap&&state.party">
- <label *ngIf="mj" class="route-select">Itinéraire <select [(ngModel)]="routeMode" (ngModelChange)="routeChanged()"><option value="direct">Direct · terrains difficiles</option><option value="auto">Automatique · moindre coût</option></select></label>
- <button *ngIf="mj||trip" class="mode-button" [disabled]="closing" (click)="toggleTrip()">Déplacement</button><button class="secondary" [disabled]="!!trip" [class.active]="action==='measure'" (click)="setAction('measure')">Mesurer une distance</button><button *ngIf="destination&&!trip" class="secondary" (click)="destination=null;action=null">Effacer la mesure</button></div></div>
- <div class="editor-bar" *ngIf="mj"><div class="editor-group"><span class="mj-tag">ÉDITION MJ</span><button id="addMarker" [disabled]="!canEdit" [class.active]="action==='add'" (click)="setAction('add')">＋ Marqueur</button><button class="secondary" [disabled]="!selected||!canEdit" [class.active]="action==='move'" (click)="setAction('move')">Déplacer</button><button id="deleteMarker" class="secondary danger" [disabled]="!selected||!canEdit" (click)="deleteMarker()">Supprimer</button></div>
- <div class="editor-group"><button *ngIf="worldMap" class="secondary" [disabled]="!!state.trip||!canEdit" (click)="setAction('party')">{{state.party?'Déplacer le groupe':'Placer le groupe'}}</button><button *ngIf="worldMap&&state.party" class="secondary" [disabled]="!!state.trip||!canEdit" (click)="clearParty()">Retirer le repère</button><button *ngIf="worldMap" class="secondary" [class.active]="terrainOpen" [disabled]="!canEdit" (click)="toggleTerrain()">Terrains</button><button *ngIf="!worldMap" class="secondary" [class.danger]="map.hidden" [disabled]="!canEdit" (click)="toggleHidden()">{{map.hidden?'Révéler la carte':'Masquer la carte'}}</button><button *ngIf="groupId!=='world'" class="secondary" [disabled]="!canEdit" (click)="manageLevels()">Niveaux</button><button class="secondary" [disabled]="!canEdit" (click)="manageMaps()">Cartes</button><button class="secondary" (click)="heroes()">Héros</button><button class="secondary" (click)="dialog='export';exportStatus=''">Sauvegarde / partage</button></div></div>
- <section class="workspace">
- <app-atlas-map [src]="mapSrc" [name]="map.name" [places]="places" [selectedId]="selectedId" [mj]="mj" [marks]="marks" [hiddenIds]="hiddenIds" [action]="action" [terrain]="terrainOpen&&mj&&worldMap?state.terrain:null" [paintVersion]="paintVersion" [party]="worldMap?state.party:null" [destination]="routeEnd" [route]="route" [covered]="covered" [summary]="summary" [hint]="hint" (point)="handlePoint($event)" (place)="select($event)" (empty)="empty()" (stroke)="stroke($event)" (strokeEnd)="strokeEnd()"></app-atlas-map>
- <section id="terrainPanel" *ngIf="mj&&worldMap&&terrainOpen"><div class="trip-heading"><div><h2>Terrains</h2><p>Coût en points pour 1 km réel.</p></div><button class="plain" aria-label="Fermer" (click)="toggleTerrain()">×</button></div><div id="terrainChoices"><div class="terrain-row" *ngFor="let t of terrainTypes;index as i"><button class="secondary" [class.chosen]="terrainChoice===i" [style.border-left-color]="t.color" (click)="terrainChoice=i;action='terrain'">{{t.name}}</button><input type="number" min=".25" max="10" step=".25" [attr.aria-label]="'Coefficient '+t.name" [ngModel]="state.terrain.costs[i]" (ngModelChange)="cost(i,$event)"><span>×</span></div></div>
- <label class="terrain-size">Taille du pinceau <input type="range" min="1" max="18" [(ngModel)]="brush">{{brush}}</label><div class="terrain-tools"><button [class.active]="action==='terrain'" (click)="action='terrain'">Peindre</button><button class="secondary" (click)="action=null">Déplacer la carte</button><button class="secondary" [disabled]="!terrainUndo" (click)="undoTerrain()">Annuler le trait</button></div><p class="note">La plaine efface le terrain peint. Tous les terrains sont traversables.</p></section>
- <app-atlas-travel *ngIf="(worldMap&&tripOpen)?trip:null as t" [trip]="t" [mj]="canEdit" [closing]="closing" [feedback]="feedback" (close)="tripOpen=false" (addRoll)="roll($event)" (undo)="undoRoll()" (end)="endTrip()"></app-atlas-travel>
- <app-atlas-detail *ngIf="selected as p" [p]="p" [mapName]="map.name" [mj]="canEdit" [distance]="cityDistance" [child]="child" [preview]="previewSrc" [facts]="facts" [links]="links" [official]="hasOfficial" [city]="city" [cityApplicable]="cityApplicable" [cityError]="cityError" (close)="closeDetail()" (changed)="changed()" (open)="openChild($event)" (focus)="mapView?.focus(p)" (move)="setAction('move')" (importMap)="linkImage()" (associateOfficial)="official()" (refresh)="refreshCity()" (shop)="shop($event)" (heroes)="heroes()"></app-atlas-detail>
- <div id="browse" class="browse-popover" *ngIf="browse"><h2>Explorer les lieux</h2><label class="search"><span>⌕</span><input aria-label="Rechercher un lieu" placeholder="Rechercher un lieu…" [(ngModel)]="search"></label><label class="toggle"><input type="checkbox" [(ngModel)]="marks"> Afficher les zones cliquables</label><div id="list"><button class="place" *ngFor="let p of list" (click)="select(p,true)">{{p.name}}<small>{{p.child&&(mj||!p.hideLink)?'Carte':''}}{{mj&&hiddenIds.includes(p.id)?' · Masqué':''}}</small></button><p class="note" *ngIf="!list.length">Aucun lieu à afficher.</p></div></div>
- </section></main>
- <div class="overlay-dialog" *ngIf="dialog" (click)="$event.target===$event.currentTarget ? dialog=null : null">
- <dialog open [attr.aria-label]="dialog" [ngSwitch]="dialog">
- <ng-container *ngSwitchCase="'help'"><h2>Explorer l’atlas</h2><p>Clique sur un lieu pour ouvrir sa fiche. Zoome à la molette ou avec les boutons, puis fais glisser la carte. Sur mobile, pince avec deux doigts.</p><p>Le fil d’Ariane permet de remonter dans les cartes. Le MJ peut placer le groupe, peindre les terrains et saisir les D20. La distance Arathor–Ormeval est de 60 km.</p><button (click)="dialog=null">Compris</button></ng-container>
- <ng-container *ngSwitchCase="'maps'"><div class="dialog-head"><h2>Gestion des cartes</h2><button class="plain" aria-label="Fermer" (click)="dialog=null">×</button></div><label class="form-field">Carte à ouvrir<select [(ngModel)]="mapSelect"><option *ngFor="let m of allMaps" [value]="m.id">{{m.name}}{{m.hidden?' · Masquée':''}}</option></select></label><button class="secondary" (click)="openMap(mapSelect)">Ouvrir cette carte</button><hr><h3>Carte affichée</h3><label class="form-field">Nom<input [(ngModel)]="mapTitle"></label><label class="editor-check"><input type="checkbox" [ngModel]="map.hidden||false" (ngModelChange)="toggleHidden()" [disabled]="worldMap"> Masquer entièrement cette carte aux joueurs</label><button class="secondary" (click)="renameMap()">Renommer</button><button class="secondary" (click)="chooseImage({kind:'replace',id:activeId})">Remplacer l’image</button><hr><h3>Nouvelle carte</h3><label class="form-field">Nom<input [(ngModel)]="newName"></label><button [disabled]="!newName.trim()" (click)="chooseImage({kind:'new',name:newName.trim()})">Importer une nouvelle carte</button></ng-container>
- <ng-container *ngSwitchCase="'levels'"><div class="dialog-head"><h2>Gestion des niveaux</h2><button class="plain" aria-label="Fermer" (click)="dialog=null">×</button></div><p>{{group.name}}</p><div class="map-manager-list"><div class="level-row" *ngFor="let id of levelIds;index as i;last as last"><div class="level-row-head"><strong>{{i?'Niveau '+(i+1):'Plan principal'}}</strong><span class="note">{{maps[id].hidden?'Masqué':'Visible'}}</span></div><div class="level-name-row"><input [ngModel]="i?maps[id].name:group.levelName||group.name" (change)="renameLevel(id,$any($event.target).value)" aria-label="Nom du niveau"><button class="secondary" (click)="floor(id);dialog=null">Ouvrir</button></div><div class="level-row-controls" *ngIf="i"><button class="secondary" [disabled]="i===1" (click)="moveLevel(id,-1)">↑</button><button class="secondary" [disabled]="last" (click)="moveLevel(id,1)">↓</button><button class="secondary" (click)="maps[id].hidden=!maps[id].hidden;changed()">{{maps[id].hidden?'Révéler':'Masquer'}}</button><button class="secondary danger" (click)="removeLevel(id)">Supprimer</button></div></div></div><hr><h3>Ajouter un niveau</h3><label class="form-field">Nom<input [(ngModel)]="newName" maxlength="100"></label><label class="editor-check"><input type="checkbox" [(ngModel)]="levelHidden"> Masquer ce niveau aux joueurs</label><button [disabled]="!newName.trim()" (click)="newLevel()">Importer le plan et ajouter</button></ng-container>
- <ng-container *ngSwitchCase="'export'"><div class="dialog-head"><h2>Sauvegarde et partage</h2><button class="plain" aria-label="Fermer" (click)="dialog=null">×</button></div><p>Conserve une sauvegarde MJ avant toute restauration.</p><div class="detail-actions"><button [disabled]="busy" (click)="backup()">Exporter la sauvegarde MJ (.json)</button><button class="secondary" [disabled]="busy||!canEdit" (click)="backupInput.click()">Restaurer une sauvegarde MJ</button></div><hr><h3>Version destinée aux joueurs</h3><p class="note">Seuls les lieux et informations visibles sont exportés. Les éléments dessinés dans les images restent visibles.</p><button [disabled]="busy" (click)="playerExport()">Exporter l’atlas joueur (.html)</button><hr><h3>Transfert vers GitHub</h3><button [disabled]="busy||!canEdit" (click)="archive()">Exporter les nouvelles cartes (.zip)</button><button class="secondary" [disabled]="busy||!canEdit" (click)="migrate()">Vérifier et transférer</button><p class="note">Ne publie pas les images secrètes sur un dépôt public. Seuls les fichiers identiques seront transférés.</p><p role="status">{{exportStatus}}</p></ng-container>
- </dialog></div>
- <div class="overlay-dialog" *ngIf="confirmation as c" style="z-index:101"><dialog open aria-label="Confirmation"><h2>{{c.title}}</h2><p>{{c.message}}</p><div class="detail-actions"><button class="danger" id="confirmDelete" (click)="confirmYes()">Confirmer</button><button class="secondary" (click)="confirmation=null">Annuler</button></div></dialog></div>
- <input #imageInput type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="importImage($event)">
- <input #backupInput type="file" accept=".json,application/json" hidden (change)="restore($event)">
+  <header>
+    <div class="brand">
+      <span class="seal" aria-hidden="true">✦</span>
+      <div>
+        <h1>Atlas du monde</h1>
+        <p>JDR · Carte interactive</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="onlineStatus" role="status">{{ session.status }}</span
+      ><button
+        *ngIf="places.length"
+        class="secondary"
+        (click)="browse = !browse; closeDetail()"
+      >
+        Rechercher un lieu</button
+      ><button class="secondary" id="worldBtn" (click)="world()">
+        Carte du monde</button
+      ><button
+        class="mode-button"
+        id="modeBtn"
+        [disabled]="!session.ready"
+        [attr.aria-pressed]="mj"
+        (click)="switchMode()"
+      >
+        {{ mj ? "Vue joueur" : "Mode MJ" }}</button
+      ><button class="secondary" aria-label="Aide" (click)="dialog = 'help'">
+        ?
+      </button>
+    </div>
+  </header>
+  <main>
+    <div class="nav">
+      <nav aria-label="Fil d’Ariane">
+        <ng-container *ngFor="let id of path; index as i; last as last"
+          ><span *ngIf="i">›</span
+          ><strong *ngIf="last"
+            >{{ maps[id].name
+            }}{{ mj && maps[id].hidden ? " · Masquée" : "" }}</strong
+          ><button *ngIf="!last" (click)="crumb(i)">
+            {{ maps[id].name }}
+          </button></ng-container
+        >
+      </nav>
+      <div class="floors" *ngIf="levels.length">
+        <button [class.active]="!levelId" (click)="floor(groupId)">
+          {{ group.levelName || group.name }}</button
+        ><button
+          *ngFor="let id of levels"
+          [class.active]="id === levelId"
+          (click)="floor(id)"
+        >
+          {{ maps[id].name }}{{ mj && maps[id].hidden ? " · Masqué" : "" }}
+        </button>
+      </div>
+      <div class="travel-tools" *ngIf="worldMap && state.party">
+        <label *ngIf="mj" class="route-select"
+          >Itinéraire
+          <select [(ngModel)]="routeMode" (ngModelChange)="routeChanged()">
+            <option value="direct">Direct · terrains difficiles</option>
+            <option value="auto">Automatique · moindre coût</option>
+          </select></label
+        >
+        <button
+          *ngIf="mj || trip"
+          class="mode-button"
+          [disabled]="closing"
+          (click)="toggleTrip()"
+        >
+          Déplacement</button
+        ><button
+          class="secondary"
+          [disabled]="!!trip"
+          [class.active]="action === 'measure'"
+          (click)="setAction('measure')"
+        >
+          Mesurer une distance</button
+        ><button
+          *ngIf="destination && !trip"
+          class="secondary"
+          (click)="destination = null; action = null"
+        >
+          Effacer la mesure
+        </button>
+      </div>
+    </div>
+    <div class="editor-bar" *ngIf="mj">
+      <div class="editor-group">
+        <span class="mj-tag">ÉDITION MJ</span
+        ><button
+          id="addMarker"
+          [disabled]="!canEdit"
+          [class.active]="action === 'add'"
+          (click)="setAction('add')"
+        >
+          ＋ Marqueur</button
+        ><button
+          class="secondary"
+          [disabled]="!selected || !canEdit"
+          [class.active]="action === 'move'"
+          (click)="setAction('move')"
+        >
+          Déplacer</button
+        ><button
+          id="deleteMarker"
+          class="secondary danger"
+          [disabled]="!selected || !canEdit"
+          (click)="deleteMarker()"
+        >
+          Supprimer
+        </button>
+      </div>
+      <div class="editor-group">
+        <button
+          *ngIf="worldMap"
+          class="secondary"
+          [disabled]="!!state.trip || !canEdit"
+          (click)="setAction('party')"
+        >
+          {{ state.party ? "Déplacer le groupe" : "Placer le groupe" }}</button
+        ><button
+          *ngIf="worldMap && state.party"
+          class="secondary"
+          [disabled]="!!state.trip || !canEdit"
+          (click)="clearParty()"
+        >
+          Retirer le repère</button
+        ><button
+          *ngIf="worldMap"
+          class="secondary"
+          [class.active]="terrainOpen"
+          [disabled]="!canEdit"
+          (click)="toggleTerrain()"
+        >
+          Terrains</button
+        ><button
+          *ngIf="!worldMap"
+          class="secondary"
+          [class.danger]="map.hidden"
+          [disabled]="!canEdit"
+          (click)="toggleHidden()"
+        >
+          {{ map.hidden ? "Révéler la carte" : "Masquer la carte" }}</button
+        ><button
+          *ngIf="groupId !== 'world'"
+          class="secondary"
+          [disabled]="!canEdit"
+          (click)="manageLevels()"
+        >
+          Niveaux</button
+        ><button class="secondary" [disabled]="!canEdit" (click)="manageMaps()">
+          Cartes</button
+        ><button class="secondary" (click)="heroes()">Héros</button
+        ><button
+          class="secondary"
+          (click)="dialog = 'export'; exportStatus = ''"
+        >
+          Sauvegarde / partage
+        </button>
+      </div>
+    </div>
+    <section class="workspace">
+      <app-atlas-map
+        [src]="mapSrc"
+        [name]="map.name"
+        [places]="places"
+        [selectedId]="selectedId"
+        [mj]="mj"
+        [marks]="marks"
+        [hiddenIds]="hiddenIds"
+        [action]="action"
+        [terrain]="terrainOpen && mj && worldMap ? state.terrain : null"
+        [paintVersion]="paintVersion"
+        [party]="worldMap ? state.party : null"
+        [destination]="routeEnd"
+        [route]="route"
+        [covered]="covered"
+        [summary]="summary"
+        [hint]="hint"
+        (point)="handlePoint($event)"
+        (place)="select($event)"
+        (empty)="empty()"
+        (stroke)="stroke($event)"
+        (strokeEnd)="strokeEnd()"
+      ></app-atlas-map>
+      <section id="terrainPanel" *ngIf="mj && worldMap && terrainOpen">
+        <div class="trip-heading">
+          <div>
+            <h2>Terrains</h2>
+            <p>Coût en points pour 1 km réel.</p>
+          </div>
+          <button class="plain" aria-label="Fermer" (click)="toggleTerrain()">
+            ×
+          </button>
+        </div>
+        <div id="terrainChoices">
+          <div class="terrain-row" *ngFor="let t of terrainTypes; index as i">
+            <button
+              class="secondary"
+              [class.chosen]="terrainChoice === i"
+              [style.border-left-color]="t.color"
+              (click)="terrainChoice = i; action = 'terrain'"
+            >
+              {{ t.name }}</button
+            ><input
+              type="number"
+              min=".25"
+              max="10"
+              step=".25"
+              [attr.aria-label]="'Coefficient ' + t.name"
+              [ngModel]="state.terrain.costs[i]"
+              (ngModelChange)="cost(i, $event)"
+            /><span>×</span>
+          </div>
+        </div>
+        <label class="terrain-size"
+          >Taille du pinceau
+          <input type="range" min="1" max="18" [(ngModel)]="brush" />{{
+            brush
+          }}</label
+        >
+        <div class="terrain-tools">
+          <button
+            [class.active]="action === 'terrain'"
+            (click)="action = 'terrain'"
+          >
+            Peindre</button
+          ><button class="secondary" (click)="action = null">
+            Déplacer la carte</button
+          ><button
+            class="secondary"
+            [disabled]="!terrainUndo"
+            (click)="undoTerrain()"
+          >
+            Annuler le trait
+          </button>
+        </div>
+        <p class="note">
+          La plaine efface le terrain peint. Tous les terrains sont
+          traversables.
+        </p>
+      </section>
+      <app-atlas-travel
+        *ngIf="worldMap && tripOpen ? trip : null as t"
+        [trip]="t"
+        [mj]="canEdit"
+        [closing]="closing"
+        [feedback]="feedback"
+        (close)="tripOpen = false"
+        (addRoll)="roll($event)"
+        (undo)="undoRoll()"
+        (end)="endTrip()"
+      ></app-atlas-travel>
+      <app-atlas-detail
+        *ngIf="selected as p"
+        [p]="p"
+        [mapName]="map.name"
+        [mj]="canEdit"
+        [distance]="cityDistance"
+        [child]="child"
+        [preview]="previewSrc"
+        [facts]="facts"
+        [links]="links"
+        [official]="hasOfficial"
+        [city]="city"
+        [cityApplicable]="cityApplicable"
+        [cityError]="cityError"
+        (close)="closeDetail()"
+        (changed)="changed()"
+        (open)="openChild($event)"
+        (focus)="mapView?.focus(p)"
+        (move)="setAction('move')"
+        (importMap)="linkImage()"
+        (associateOfficial)="official()"
+        (refresh)="refreshCity()"
+        (shop)="shop($event)"
+        (heroes)="heroes()"
+      ></app-atlas-detail>
+      <div id="browse" class="browse-popover" *ngIf="browse">
+        <h2>Explorer les lieux</h2>
+        <label class="search"
+          ><span>⌕</span
+          ><input
+            aria-label="Rechercher un lieu"
+            placeholder="Rechercher un lieu…"
+            [(ngModel)]="search" /></label
+        ><label class="toggle"
+          ><input type="checkbox" [(ngModel)]="marks" /> Afficher les zones
+          cliquables</label
+        >
+        <div id="list">
+          <button
+            class="place"
+            *ngFor="let p of list"
+            (click)="select(p, true)"
+          >
+            {{ p.name
+            }}<small
+              >{{ p.child && (mj || !p.hideLink) ? "Carte" : ""
+              }}{{ mj && hiddenIds.includes(p.id) ? " · Masqué" : "" }}</small
+            >
+          </button>
+          <p class="note" *ngIf="!list.length">Aucun lieu à afficher.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div
+    class="overlay-dialog"
+    *ngIf="dialog"
+    (click)="$event.target === $event.currentTarget ? (dialog = null) : null"
+  >
+    <dialog open [attr.aria-label]="dialog" [ngSwitch]="dialog">
+      <ng-container *ngSwitchCase="'help'"
+        ><h2>Explorer l’atlas</h2>
+        <p>
+          Clique sur un lieu pour ouvrir sa fiche. Zoome à la molette ou avec
+          les boutons, puis fais glisser la carte. Sur mobile, pince avec deux
+          doigts.
+        </p>
+        <p>
+          Le fil d’Ariane permet de remonter dans les cartes. Le MJ peut placer
+          le groupe, peindre les terrains et saisir les D20. La distance
+          Arathor–Ormeval est de 60 km.
+        </p>
+        <button (click)="dialog = null">Compris</button></ng-container
+      >
+      <ng-container *ngSwitchCase="'maps'"
+        ><div class="dialog-head">
+          <h2>Gestion des cartes</h2>
+          <button class="plain" aria-label="Fermer" (click)="dialog = null">
+            ×
+          </button>
+        </div>
+        <label class="form-field"
+          >Carte à ouvrir<select [(ngModel)]="mapSelect">
+            <option *ngFor="let m of allMaps" [value]="m.id">
+              {{ m.name }}{{ m.hidden ? " · Masquée" : "" }}
+            </option>
+          </select></label
+        ><button class="secondary" (click)="openMap(mapSelect)">
+          Ouvrir cette carte
+        </button>
+        <hr />
+        <h3>Carte affichée</h3>
+        <label class="form-field">Nom<input [(ngModel)]="mapTitle" /></label
+        ><label class="editor-check"
+          ><input
+            type="checkbox"
+            [ngModel]="map.hidden || false"
+            (ngModelChange)="toggleHidden()"
+            [disabled]="worldMap"
+          />
+          Masquer entièrement cette carte aux joueurs</label
+        ><button class="secondary" (click)="renameMap()">Renommer</button
+        ><button
+          class="secondary"
+          (click)="chooseImage({ kind: 'replace', id: activeId })"
+        >
+          Remplacer l’image
+        </button>
+        <hr />
+        <h3>Nouvelle carte</h3>
+        <label class="form-field">Nom<input [(ngModel)]="newName" /></label
+        ><button
+          [disabled]="!newName.trim()"
+          (click)="chooseImage({ kind: 'new', name: newName.trim() })"
+        >
+          Importer une nouvelle carte
+        </button></ng-container
+      >
+      <ng-container *ngSwitchCase="'levels'"
+        ><div class="dialog-head">
+          <h2>Gestion des niveaux</h2>
+          <button class="plain" aria-label="Fermer" (click)="dialog = null">
+            ×
+          </button>
+        </div>
+        <p>{{ group.name }}</p>
+        <div class="map-manager-list">
+          <div
+            class="level-row"
+            *ngFor="let id of levelIds; index as i; last as last"
+          >
+            <div class="level-row-head">
+              <strong>{{ i ? "Niveau " + (i + 1) : "Plan principal" }}</strong
+              ><span class="note">{{
+                maps[id].hidden ? "Masqué" : "Visible"
+              }}</span>
+            </div>
+            <div class="level-name-row">
+              <input
+                [ngModel]="i ? maps[id].name : group.levelName || group.name"
+                (change)="renameLevel(id, $any($event.target).value)"
+                aria-label="Nom du niveau"
+              /><button class="secondary" (click)="floor(id); dialog = null">
+                Ouvrir
+              </button>
+            </div>
+            <div class="level-row-controls" *ngIf="i">
+              <button
+                class="secondary"
+                [disabled]="i === 1"
+                (click)="moveLevel(id, -1)"
+              >
+                ↑</button
+              ><button
+                class="secondary"
+                [disabled]="last"
+                (click)="moveLevel(id, 1)"
+              >
+                ↓</button
+              ><button
+                class="secondary"
+                (click)="maps[id].hidden = !maps[id].hidden; changed()"
+              >
+                {{ maps[id].hidden ? "Révéler" : "Masquer" }}</button
+              ><button class="secondary danger" (click)="removeLevel(id)">
+                Supprimer
+              </button>
+            </div>
+          </div>
+        </div>
+        <hr />
+        <h3>Ajouter un niveau</h3>
+        <label class="form-field"
+          >Nom<input [(ngModel)]="newName" maxlength="100" /></label
+        ><label class="editor-check"
+          ><input type="checkbox" [(ngModel)]="levelHidden" /> Masquer ce niveau
+          aux joueurs</label
+        ><button [disabled]="!newName.trim()" (click)="newLevel()">
+          Importer le plan et ajouter
+        </button></ng-container
+      >
+      <ng-container *ngSwitchCase="'export'"
+        ><div class="dialog-head">
+          <h2>Sauvegarde et partage</h2>
+          <button class="plain" aria-label="Fermer" (click)="dialog = null">
+            ×
+          </button>
+        </div>
+        <p>Conserve une sauvegarde MJ avant toute restauration.</p>
+        <div class="detail-actions">
+          <button [disabled]="busy" (click)="backup()">
+            Exporter la sauvegarde MJ (.json)</button
+          ><button
+            class="secondary"
+            [disabled]="busy || !canEdit"
+            (click)="backupInput.click()"
+          >
+            Restaurer une sauvegarde MJ
+          </button>
+        </div>
+        <hr />
+        <h3>Version destinée aux joueurs</h3>
+        <p class="note">
+          Seuls les lieux et informations visibles sont exportés. Les éléments
+          dessinés dans les images restent visibles.
+        </p>
+        <button [disabled]="busy" (click)="playerExport()">
+          Exporter l’atlas joueur (.html)
+        </button>
+        <hr />
+        <h3>Transfert vers GitHub</h3>
+        <button [disabled]="busy || !canEdit" (click)="archive()">
+          Exporter les nouvelles cartes (.zip)</button
+        ><button
+          class="secondary"
+          [disabled]="busy || !canEdit"
+          (click)="migrate()"
+        >
+          Vérifier et transférer
+        </button>
+        <p class="note">
+          Ne publie pas les images secrètes sur un dépôt public. Seuls les
+          fichiers identiques seront transférés.
+        </p>
+        <p role="status">{{ exportStatus }}</p></ng-container
+      >
+    </dialog>
+  </div>
+  <div class="overlay-dialog" *ngIf="confirmation as c" style="z-index: 101">
+    <dialog open aria-label="Confirmation">
+      <h2>{{ c.title }}</h2>
+      <p>{{ c.message }}</p>
+      <div class="detail-actions">
+        <button class="danger" id="confirmDelete" (click)="confirmYes()">
+          Confirmer</button
+        ><button class="secondary" (click)="confirmation = null">
+          Annuler
+        </button>
+      </div>
+    </dialog>
+  </div>
+  <input
+    #imageInput
+    type="file"
+    accept="image/png,image/jpeg,image/webp"
+    hidden
+    (change)="importImage($event)"
+  />
+  <input
+    #backupInput
+    type="file"
+    accept=".json,application/json"
+    hidden
+    (change)="restore($event)"
+  />
 </div>
