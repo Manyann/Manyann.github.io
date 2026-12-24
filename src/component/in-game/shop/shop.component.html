@@ -47,11 +47,17 @@
     >
       <i class="pi pi-flag"></i>
       <span>
-        Réputation en {{ libelleRegion }} :
+        Réputation de l'équipe en {{ libelleRegion }} :
         <strong>{{ rep.palier.nom }}</strong>
         ({{ rep.valeur > 0 ? "+" + rep.valeur : rep.valeur }})
       </span>
       <span class="reputation-effet">{{ rep.palier.effet }}</span>
+      <span class="reputation-alerte" *ngIf="rep.pires.length">
+        ⚠ <span class="noms">{{ rep.pires.join(", ") }}</span> : Ennemi juré
+      </span>
+      <span class="reputation-alerte meilleur" *ngIf="rep.meilleurs.length">
+        ★ <span class="noms">{{ rep.meilleurs.join(", ") }}</span> : Héros
+      </span>
     </div>
     <div class="shop-categories">
       <div class="categories-grid">

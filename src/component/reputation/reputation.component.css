@@ -398,3 +398,93 @@
   display: flex;
   gap: 0.5rem;
 }
+
+/* ÉQUIPE EN SESSION */
+.session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.session-titre {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 0.3rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.membre {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid rgba(200, 170, 110, 0.4);
+  border-radius: 999px;
+  background: rgba(200, 170, 110, 0.08);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.session-vide {
+  opacity: 0.7;
+  font-size: 0.9rem;
+}
+
+.valeur-legende {
+  font-size: 0.68rem;
+  opacity: 0.6;
+}
+
+.alerte {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.alerte.pire {
+  background: rgba(179, 38, 30, 0.15);
+  color: #f08a80;
+}
+
+.alerte.meilleur {
+  background: rgba(230, 193, 90, 0.15);
+  color: #e6c15a;
+}
+
+.membres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.membre-valeur {
+  padding: 0.15rem 0.55rem;
+  border-left: 3px solid var(--couleur-membre);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.membre-valeur strong {
+  color: var(--couleur-membre);
+}
+
+.raison-texte small {
+  display: block;
+  font-size: 0.72rem;
+  opacity: 0.55;
+  text-transform: capitalize;
+}
+
+.noms {
+  text-transform: capitalize;
+}

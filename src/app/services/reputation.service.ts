@@ -9,12 +9,28 @@ import {
 } from '@angular/fire/firestore';
 import { StorageKeys, StorageService } from './storage.service';
 
-/** Réputation du groupe auprès d'une région, d'une ville ou d'une faction */
+/** Réputation d'un personnage auprès d'une région, d'une ville ou d'une faction */
 export interface Reputation {
+  /** Nom du héros (id de son document) */
+  hero: string;
   /** « region:nain », « lieu:origine-arathor », « faction:… » */
   cible: string;
   valeur: number;
   historique: EvenementReputation[];
+}
+
+/** Réputation de l'équipe en session auprès d'une cible */
+export interface ReputationEquipe {
+  cible: string;
+  /** Moyenne des membres, arrondie */
+  moyenne: number;
+  membres: Array<{ hero: string; valeur: number }>;
+  /** Membres au palier le plus bas (Ennemi juré) */
+  pires: string[];
+  /** Membres au palier le plus haut (Héros) */
+  meilleurs: string[];
+  /** Changements des membres, regroupés quand ils ont été faits ensemble */
+  historique: Array<EvenementReputation & { heros: string[] }>;
 }
 
 export interface EvenementReputation {
@@ -117,56 +133,125 @@ export class ReputationService {
 
     const reputations = (
       await getDocs(collection(this.firestore, StorageKeys.REPUTATIONS))
-    ).docs.map((d) => d.data() as Reputation);
+    ).docs
+      .map((d) => d.data() as Reputation)
+      // Les anciennes réputations « de groupe » n'avaient pas de héros
+      .filter((r) => !!r.hero);
     this.storage.set(StorageKeys.REPUTATIONS, reputations);
     return reputations;
   }
 
-  async get(cible: string): Promise<Reputation> {
-    return (
-      (await this.getAll()).find((r) => r.cible === cible) ?? {
-        cible,
-        valeur: 0,
-        historique: [],
-      }
-    );
+  private vide(hero: string, cible: string): Reputation {
+    return { hero, cible, valeur: 0, historique: [] };
   }
 
-  /** Ajoute (ou retire) des points, avec la raison donnée par le MJ */
+  /** Réputation moyenne des héros donnés, avec les membres aux extrêmes */
+  equipe(
+    reputations: Reputation[],
+    cible: string,
+    heros: string[],
+  ): ReputationEquipe {
+    const parHero = heros.map(
+      (hero) =>
+        reputations.find((r) => r.hero === hero && r.cible === cible) ??
+        this.vide(hero, cible),
+    );
+    const membres = parHero.map((r) => ({ hero: r.hero, valeur: r.valeur }));
+    const moyenne = membres.length
+      ? Math.round(membres.reduce((t, m) => t + m.valeur, 0) / membres.length)
+      : 0;
+    const plusBas = PALIERS[0];
+    const plusHaut = PALIERS[PALIERS.length - 1];
+
+    const evenements = new Map<
+      string,
+      EvenementReputation & { heros: string[] }
+    >();
+    for (const r of parHero) {
+      for (const e of r.historique) {
+        const cle = `${e.date}|${e.delta}|${e.raison}`;
+        const existant = evenements.get(cle);
+        if (existant) existant.heros.push(r.hero);
+        else evenements.set(cle, { ...e, heros: [r.hero] });
+      }
+    }
+
+    return {
+      cible,
+      moyenne,
+      membres,
+      pires: membres
+        .filter((m) => palierDe(m.valeur) === plusBas)
+        .map((m) => m.hero),
+      meilleurs: membres
+        .filter((m) => palierDe(m.valeur) === plusHaut)
+        .map((m) => m.hero),
+      historique: [...evenements.values()]
+        .sort((a, b) => b.date - a.date)
+        .slice(0, HISTORIQUE_MAX),
+    };
+  }
+
+  /** Réputation de l'équipe en session auprès d'une seule cible */
+  async getEquipe(cible: string, heros: string[]): Promise<ReputationEquipe> {
+    return this.equipe(await this.getAll(), cible, heros);
+  }
+
+  /**
+   * Ajoute (ou retire) des points à chaque héros donné : seuls les
+   * personnages en session sont concernés par ce qui vient de se passer.
+   */
   async modifier(
     cible: string,
+    heros: string[],
     delta: number,
     raison: string,
-  ): Promise<Reputation> {
-    const actuelle = await this.get(cible);
-    const valeur = borner(actuelle.valeur + delta);
-    const evenement: EvenementReputation = {
-      delta: valeur - actuelle.valeur,
-      raison: raison.trim(),
-      date: Date.now(),
-    };
-    const reputation: Reputation = {
-      cible,
-      valeur,
-      historique: [evenement, ...actuelle.historique].slice(0, HISTORIQUE_MAX),
-    };
+  ): Promise<Reputation[]> {
+    const toutes = await this.getAll();
+    const date = Date.now();
 
-    await setDoc(
-      doc(this.firestore, StorageKeys.REPUTATIONS, this.idDocument(cible)),
-      reputation,
+    return Promise.all(
+      heros.map(async (hero) => {
+        const actuelle =
+          toutes.find((r) => r.hero === hero && r.cible === cible) ??
+          this.vide(hero, cible);
+        const valeur = borner(actuelle.valeur + delta);
+        const reputation: Reputation = {
+          hero,
+          cible,
+          valeur,
+          historique: [
+            { delta: valeur - actuelle.valeur, raison: raison.trim(), date },
+            ...actuelle.historique,
+          ].slice(0, HISTORIQUE_MAX),
+        };
+        await setDoc(
+          doc(
+            this.firestore,
+            StorageKeys.REPUTATIONS,
+            this.idDocument(hero, cible),
+          ),
+          reputation,
+        );
+        this.majCache(reputation);
+        return reputation;
+      }),
     );
-    this.storage.upsertElementInStorageGroup<Reputation>(
-      StorageKeys.REPUTATIONS,
-      'cible',
-      cible,
-      reputation,
-    );
-    return reputation;
   }
 
-  /** Firestore n'accepte pas « / » dans un id : on garde le reste tel quel */
-  private idDocument(cible: string): string {
-    return cible.replace(/\//g, '_');
+  private majCache(reputation: Reputation): void {
+    const cache = this.storage.get<Reputation[]>(StorageKeys.REPUTATIONS) ?? [];
+    this.storage.set(StorageKeys.REPUTATIONS, [
+      ...cache.filter(
+        (r) => !(r.hero === reputation.hero && r.cible === reputation.cible),
+      ),
+      reputation,
+    ]);
+  }
+
+  /** Firestore n'accepte pas « / » dans un id */
+  private idDocument(hero: string, cible: string): string {
+    return `${hero}__${cible}`.replace(/\//g, '_');
   }
 
   //#endregion

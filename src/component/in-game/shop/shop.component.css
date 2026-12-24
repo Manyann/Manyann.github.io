@@ -202,3 +202,17 @@
   font-size: 0.88rem;
   opacity: 0.8;
 }
+
+.reputation-alerte {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f08a80;
+}
+
+.reputation-alerte.meilleur {
+  color: #e6c15a;
+}
+
+.reputation-alerte .noms {
+  text-transform: capitalize;
+}

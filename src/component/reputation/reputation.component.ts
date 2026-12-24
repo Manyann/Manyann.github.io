@@ -8,10 +8,12 @@ import {
   REPUTATION_MAX,
   REPUTATION_MIN,
   Reputation,
+  ReputationEquipe,
   ReputationService,
   palierDe,
 } from '../../app/services/reputation.service';
 import { CarteService } from '../../app/services/carte.service';
+import { HerosService } from '../../app/services/hero.service';
 import { VilleHelper } from '../model/villes';
 import { Toaster } from '../../utils/toaster';
 
@@ -22,7 +24,7 @@ interface Jauge {
   cible: string;
   nom: string;
   detail: string;
-  reputation: Reputation;
+  equipe: ReputationEquipe;
   faction?: Faction;
 }
 
@@ -42,6 +44,10 @@ export class ReputationComponent {
   onglet: Onglet = 'regions';
   chargement = true;
 
+  /** Héros en session : ce sont eux que les changements concernent */
+  session: string[] = [];
+  private reputations: Reputation[] = [];
+
   regions: Jauge[] = [];
   villes: Jauge[] = [];
   factions: Jauge[] = [];
@@ -56,6 +62,7 @@ export class ReputationComponent {
   constructor(
     private reputationService: ReputationService,
     private carteService: CarteService,
+    private herosService: HerosService,
     private toaster: Toaster,
   ) {
     this.charger();
@@ -64,17 +71,16 @@ export class ReputationComponent {
   private async charger(): Promise<void> {
     this.chargement = true;
     try {
-      const [reputations, lieux, factions] = await Promise.all([
+      const [reputations, lieux, factions, enSession] = await Promise.all([
         this.reputationService.getAll(),
         this.carteService.getAll(),
         this.reputationService.getFactions(),
+        this.herosService.getAllFromSession(),
       ]);
-      const rep = (cible: string): Reputation =>
-        reputations.find((r) => r.cible === cible) ?? {
-          cible,
-          valeur: 0,
-          historique: [],
-        };
+      this.reputations = reputations;
+      this.session = enSession.map((h) => h['nom']);
+      const rep = (cible: string): ReputationEquipe =>
+        this.reputationService.equipe(reputations, cible, this.session);
       const regions = VilleHelper.getAllZones();
       const libelleRegion = (code: string) =>
         regions.find((r) => r.code === code)?.libelle ?? '';
@@ -85,7 +91,7 @@ export class ReputationComponent {
         cible: `region:${r.code}`,
         nom: r.libelle,
         detail: '',
-        reputation: rep(`region:${r.code}`),
+        equipe: rep(`region:${r.code}`),
       }));
 
       this.villes = lieux
@@ -96,7 +102,7 @@ export class ReputationComponent {
           detail: [libelleVille(l.type), libelleRegion(l.region)]
             .filter(Boolean)
             .join(' · '),
-          reputation: rep(`lieu:${l.id}`),
+          equipe: rep(`lieu:${l.id}`),
         }))
         .sort((a, b) => a.nom.localeCompare(b.nom));
 
@@ -105,7 +111,7 @@ export class ReputationComponent {
           cible: `faction:${f.id}`,
           nom: f.nom,
           detail: f.description,
-          reputation: rep(`faction:${f.id}`),
+          equipe: rep(`faction:${f.id}`),
           faction: f,
         }))
         .sort((a, b) => a.nom.localeCompare(b.nom));
@@ -125,8 +131,8 @@ export class ReputationComponent {
   get jaugesTriees(): Jauge[] {
     return [...this.jauges].sort(
       (a, b) =>
-        Number(b.reputation.historique.length > 0) -
-        Number(a.reputation.historique.length > 0),
+        Number(b.equipe.historique.length > 0) -
+        Number(a.equipe.historique.length > 0),
     );
   }
 
@@ -162,22 +168,35 @@ export class ReputationComponent {
   }
 
   async modifier(jauge: Jauge, delta: number): Promise<void> {
-    if (this.enCours[jauge.cible]) return;
-    const avant = palierDe(jauge.reputation.valeur);
+    if (this.enCours[jauge.cible] || !this.session.length) return;
+    const avant = palierDe(jauge.equipe.moyenne);
 
     this.enCours[jauge.cible] = true;
     try {
-      jauge.reputation = await this.reputationService.modifier(
+      const modifiees = await this.reputationService.modifier(
         jauge.cible,
+        this.session,
         delta,
         this.raisons[jauge.cible] ?? '',
       );
+      this.reputations = [
+        ...this.reputations.filter(
+          (r) =>
+            !modifiees.some((m) => m.hero === r.hero && m.cible === r.cible),
+        ),
+        ...modifiees,
+      ];
+      jauge.equipe = this.reputationService.equipe(
+        this.reputations,
+        jauge.cible,
+        this.session,
+      );
       this.raisons[jauge.cible] = '';
 
-      const apres = palierDe(jauge.reputation.valeur);
+      const apres = palierDe(jauge.equipe.moyenne);
       if (apres !== avant) {
         this.toaster.info(
-          `${jauge.nom} : vous êtes désormais ${apres.nom}`,
+          `${jauge.nom} : l'équipe est désormais ${apres.nom}`,
           'flag',
         );
       }
@@ -221,11 +240,11 @@ export class ReputationComponent {
           cible: `faction:${faction.id}`,
           nom: faction.nom,
           detail: faction.description,
-          reputation: {
-            cible: `faction:${faction.id}`,
-            valeur: 0,
-            historique: [],
-          },
+          equipe: this.reputationService.equipe(
+            this.reputations,
+            `faction:${faction.id}`,
+            this.session,
+          ),
           faction,
         },
       ].sort((a, b) => a.nom.localeCompare(b.nom));

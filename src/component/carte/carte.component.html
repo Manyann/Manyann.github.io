@@ -49,7 +49,7 @@
 
     <div class="reputations" *ngIf="reputations.length">
       <a class="reputations-titre" routerLink="/reputation">
-        <i class="pi pi-flag"></i> Réputation du groupe
+        <i class="pi pi-flag"></i> Réputation de l'équipe
       </a>
       <div
         class="reputation"
@@ -61,6 +61,12 @@
           >{{ rep.palier.nom }} ({{ signe(rep.valeur) }})</span
         >
         <span class="reputation-effet">{{ rep.palier.effet }}</span>
+        <span class="reputation-alerte pire" *ngIf="rep.pires.length">
+          ⚠ <span class="noms">{{ rep.pires.join(", ") }}</span> : Ennemi juré
+        </span>
+        <span class="reputation-alerte meilleur" *ngIf="rep.meilleurs.length">
+          ★ <span class="noms">{{ rep.meilleurs.join(", ") }}</span> : Héros
+        </span>
       </div>
     </div>
 

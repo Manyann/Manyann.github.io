@@ -1,10 +1,11 @@
 <div class="reputation-page">
   <header class="entete">
     <div>
-      <h1>Réputation du groupe</h1>
+      <h1>Réputation</h1>
       <p class="intro">
-        De −100 à +100. Le palier indique comment le groupe est reçu ; le MJ en
-        applique l'effet à la table.
+        Chaque personnage a sa réputation, de −100 à +100. La page affiche la
+        moyenne de l'équipe en session, et les changements ne concernent que ses
+        membres. Le MJ applique l'effet du palier à la table.
       </p>
     </div>
     <button
@@ -16,6 +17,16 @@
       <i class="pi pi-refresh"></i> Recharger
     </button>
   </header>
+
+  <!-- Équipe en session -->
+  <div class="session" *ngIf="!chargement">
+    <span class="session-titre"><i class="pi pi-users"></i> En session</span>
+    <span class="membre" *ngFor="let hero of session">{{ hero }}</span>
+    <span class="session-vide" *ngIf="!session.length">
+      Aucun héros en session : mets-en dans la page Gestion pour modifier les
+      réputations.
+    </span>
+  </div>
 
   <!-- Légende des paliers -->
   <div class="legende">
@@ -135,7 +146,7 @@
     <article
       class="carte"
       *ngFor="let jauge of jaugesTriees"
-      [style.--couleur]="palierDe(jauge.reputation.valeur).couleur"
+      [style.--couleur]="palierDe(jauge.equipe.moyenne).couleur"
     >
       <div class="carte-entete">
         <div class="carte-titre">
@@ -145,11 +156,9 @@
           }}</span>
         </div>
         <div class="valeur">
-          <span class="valeur-nombre">{{
-            signe(jauge.reputation.valeur)
-          }}</span>
+          <span class="valeur-nombre">{{ signe(jauge.equipe.moyenne) }}</span>
           <span class="valeur-palier">{{
-            palierDe(jauge.reputation.valeur).nom
+            palierDe(jauge.equipe.moyenne).nom
           }}</span>
         </div>
       </div>
@@ -159,8 +168,8 @@
         role="meter"
         [attr.aria-valuemin]="-100"
         [attr.aria-valuemax]="100"
-        [attr.aria-valuenow]="jauge.reputation.valeur"
-        [attr.aria-valuetext]="palierDe(jauge.reputation.valeur).nom"
+        [attr.aria-valuenow]="jauge.equipe.moyenne"
+        [attr.aria-valuetext]="palierDe(jauge.equipe.moyenne).nom"
       >
         <span
           class="jauge-palier"
@@ -170,11 +179,34 @@
         ></span>
         <span
           class="jauge-curseur"
-          [style.left.%]="position(jauge.reputation.valeur)"
+          [style.left.%]="position(jauge.equipe.moyenne)"
         ></span>
       </div>
 
-      <p class="effet">{{ palierDe(jauge.reputation.valeur).effet }}</p>
+      <p class="effet">{{ palierDe(jauge.equipe.moyenne).effet }}</p>
+
+      <!-- Membres aux extrêmes -->
+      <p class="alerte pire" *ngIf="jauge.equipe.pires.length">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span class="noms">{{ jauge.equipe.pires.join(", ") }}</span>
+        {{ jauge.equipe.pires.length > 1 ? "sont" : "est" }} Ennemi juré ici
+      </p>
+      <p class="alerte meilleur" *ngIf="jauge.equipe.meilleurs.length">
+        <i class="pi pi-star-fill"></i>
+        <span class="noms">{{ jauge.equipe.meilleurs.join(", ") }}</span>
+        {{ jauge.equipe.meilleurs.length > 1 ? "sont" : "est" }} Héros ici
+      </p>
+
+      <!-- Détail par membre -->
+      <div class="membres" *ngIf="session.length > 1">
+        <span
+          class="membre-valeur"
+          *ngFor="let membre of jauge.equipe.membres"
+          [style.--couleur-membre]="palierDe(membre.valeur).couleur"
+        >
+          {{ membre.hero }} <strong>{{ signe(membre.valeur) }}</strong>
+        </span>
+      </div>
 
       <div class="controles">
         <input
@@ -190,7 +222,7 @@
             type="button"
             class="point moins"
             *ngFor="let delta of [-10, -5]"
-            [disabled]="enCours[jauge.cible]"
+            [disabled]="enCours[jauge.cible] || !session.length"
             (click)="modifier(jauge, delta)"
           >
             {{ delta }}
@@ -199,7 +231,7 @@
             type="button"
             class="point plus"
             *ngFor="let delta of [5, 10]"
-            [disabled]="enCours[jauge.cible]"
+            [disabled]="enCours[jauge.cible] || !session.length"
             (click)="modifier(jauge, delta)"
           >
             +{{ delta }}
@@ -207,22 +239,23 @@
         </div>
       </div>
 
-      <details class="historique" *ngIf="jauge.reputation.historique.length">
+      <details class="historique" *ngIf="jauge.equipe.historique.length">
         <summary>
           Historique
-          <span class="compte">{{ jauge.reputation.historique.length }}</span>
+          <span class="compte">{{ jauge.equipe.historique.length }}</span>
         </summary>
         <ul>
-          <li *ngFor="let evenement of jauge.reputation.historique">
+          <li *ngFor="let evenement of jauge.equipe.historique">
             <span
               class="delta"
               [class.positif]="evenement.delta > 0"
               [class.negatif]="evenement.delta < 0"
               >{{ signe(evenement.delta) }}</span
             >
-            <span class="raison-texte">{{
-              evenement.raison || "Sans raison"
-            }}</span>
+            <span class="raison-texte"
+              >{{ evenement.raison || "Sans raison" }}
+              <small>{{ evenement.heros.join(", ") }}</small></span
+            >
             <span class="date">{{ dateCourte(evenement.date) }}</span>
           </li>
         </ul>

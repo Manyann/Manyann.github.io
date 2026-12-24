@@ -1,3 +1,4 @@
+import { HerosService } from '../../../app/services/hero.service';
 import { Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import {
@@ -68,11 +69,14 @@ export class ShopComponent {
   activeIndex: number = 0;
 
   /** Réputation du groupe dans la région choisie (affichage seulement) */
-  reputationRegion: { valeur: number; palier: Palier } | undefined;
+  reputationRegion:
+    | { valeur: number; palier: Palier; pires: string[]; meilleurs: string[] }
+    | undefined;
 
   constructor(
     route: ActivatedRoute,
     private reputationService: ReputationService,
+    private herosService: HerosService,
     @Inject(PLATFORM_ID) private platformId: object,
   ) {
     this.villes = VilleHelper.getAll().sort((x) => x.handicap);
@@ -128,10 +132,20 @@ export class ShopComponent {
     this.reputationRegion = undefined;
     if (!this.selectedZone || !isPlatformBrowser(this.platformId)) return;
     try {
-      const { valeur } = await this.reputationService.get(
-        `region:${this.selectedZone}`,
+      const session = (await this.herosService.getAllFromSession()).map(
+        (h) => h['nom'],
       );
-      this.reputationRegion = { valeur, palier: palierDe(valeur) };
+      if (!session.length) return;
+      const equipe = await this.reputationService.getEquipe(
+        `region:${this.selectedZone}`,
+        session,
+      );
+      this.reputationRegion = {
+        valeur: equipe.moyenne,
+        palier: palierDe(equipe.moyenne),
+        pires: equipe.pires,
+        meilleurs: equipe.meilleurs,
+      };
     } catch {
       // Sans réputation, la boutique fonctionne comme avant
     }

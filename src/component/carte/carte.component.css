@@ -220,6 +220,20 @@
   opacity: 0.75;
 }
 
+.reputation-alerte {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.reputation-alerte.pire {
+  color: #f08a80;
+}
+
+.reputation-alerte.meilleur {
+  color: #e6c15a;
+}
+
 /* FORMULAIRE */
 .formulaire {
   display: flex;
@@ -425,4 +439,8 @@
     width: calc(100% - 2rem);
     text-align: center;
   }
+}
+
+.reputation-alerte .noms {
+  text-transform: capitalize;
 }

@@ -13,6 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type * as Leaflet from 'leaflet';
 import { CarteService, LieuCarte } from '../../app/services/carte.service';
+import { HerosService } from '../../app/services/hero.service';
 import {
   Palier,
   ReputationService,
@@ -23,6 +24,8 @@ interface ReputationAffichee {
   libelle: string;
   valeur: number;
   palier: Palier;
+  pires: string[];
+  meilleurs: string[];
 }
 import { VilleHelper } from '../model/villes';
 import { Toaster } from '../../utils/toaster';
@@ -93,6 +96,7 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: object,
     private carteService: CarteService,
     private reputationService: ReputationService,
+    private herosService: HerosService,
     private toaster: Toaster,
     private router: Router,
     private zone: NgZone,
@@ -272,10 +276,20 @@ export class CarteComponent implements AfterViewInit, OnDestroy {
     if (lieu.region)
       cibles.push([`region:${lieu.region}`, this.libelleRegion(lieu.region)]);
     try {
+      const session = (await this.herosService.getAllFromSession()).map(
+        (h) => h['nom'],
+      );
+      if (!session.length) return;
       const resultats = await Promise.all(
         cibles.map(async ([cible, libelle]) => {
-          const { valeur } = await this.reputationService.get(cible);
-          return { libelle, valeur, palier: palierDe(valeur) };
+          const equipe = await this.reputationService.getEquipe(cible, session);
+          return {
+            libelle,
+            valeur: equipe.moyenne,
+            palier: palierDe(equipe.moyenne),
+            pires: equipe.pires,
+            meilleurs: equipe.meilleurs,
+          };
         }),
       );
       // La fiche a pu changer pendant le chargement
