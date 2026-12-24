@@ -16,13 +16,13 @@ import { StatistiqueComponent } from '../component/statistique/statistique.compo
 import { LootboxComponent } from '../component/in-game/lootbox/lootbox.component';
 import { CompetencesComponent } from '../component/competence/competence.component';
 import { CarteInteractiveComponent } from '../component/carte-interactive/carte-interactive.component';
-import { CarteComponent } from '../component/carte/carte.component';
 import { ReputationComponent } from '../component/reputation/reputation.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent, title: 'Accueil' },
-  { path: 'carte', component: CarteComponent, title: 'Carte' },
-  { path: 'carte-interactive', component: CarteInteractiveComponent, title: 'Carte interactive' },
+  { path: 'carte', component: CarteInteractiveComponent, title: 'Carte' },
+  // Ancienne adresse de la carte interactive
+  { path: 'carte-interactive', redirectTo: 'carte' },
   {
     path: 'reputation',
     component: ReputationComponent,
@@ -87,4 +87,3 @@ export const routes: Routes = [
   // au lieu d'une erreur « Cannot match any routes » et d'une page vide.
   { path: '**', redirectTo: '' },
 ];
-
